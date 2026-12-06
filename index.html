@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6f5b">
+<title>כתיבה</title>
+<meta name="description" content="קטעי כתיבה לקריאה ולשמירה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--text:#23352f;--head:#17503f;--ink:#1f6f5b;--paper:#f2f5ee;--paper2:#e6eee3;--card:#ffffff;--line:#d9e3d6;--gold:#d4b86a;--accent:#8a6b22;--muted:#5f736a;--error:#b04040;--ok:#2f7a54;--tint:#e4efe7;--shadow:rgba(20,70,55,.12);--g1:#16503f;--g2:#1f6f5b;--g3:#2a806a;--b1:#24806a;--b2:#1b6552;--warn:#8a5a00;--warn-bg:#fff4e0;--field:#ffffff;--soft:#f7f9f4}
+body.dark{--text:#e6efe9;--head:#8fd0b9;--ink:#237b65;--paper:#0f1a17;--paper2:#0a1210;--card:#16241f;--line:#264038;--gold:#c9ad6e;--accent:#d9bc6d;--muted:#9db3aa;--error:#ff9b9b;--ok:#7fd8a6;--tint:#1c302a;--shadow:rgba(0,0,0,.45);--g1:#0f3a30;--g2:#17503f;--g3:#1f6a57;--b1:#24806a;--b2:#1b6552;--warn:#f0c987;--warn-bg:#3a2e14;--field:#101c18;--soft:#1b2c26}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{font-family:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--paper) linear-gradient(180deg,var(--paper) 0,var(--paper2) 100%) fixed;color:var(--text);line-height:1.6;min-height:100vh;font-size:17px;transition:background .2s}
+[hidden]{display:none!important}
+
+/* ---- כותרת וניווט (כמו באתר הראשון) ---- */
+header.top{background:radial-gradient(circle at 12% -20%,rgba(255,255,255,.16),transparent 50%),linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:3px solid var(--gold);box-shadow:0 4px 18px var(--shadow),inset 0 -1px 0 rgba(255,255,255,.12)}
+header.top h1{margin:0;font-family:"Frank Ruhl Libre",serif;font-size:1.9rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav button{background:transparent;color:rgba(255,255,255,.78);border:0;border-bottom:2px solid transparent;padding:8px 16px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:color .15s,border-color .15s,background .15s}
+nav button:hover{color:#fff;background:rgba(255,255,255,.07)}
+nav button[aria-current="true"]{color:#fff;border-bottom-color:var(--gold)}
+nav .ic{width:22px;height:22px;flex:none}
+nav .lb{font-size:.95rem;font-weight:600;letter-spacing:.02em}
+.tbtn{background:transparent;color:#fff;border:1px solid rgba(212,184,106,.6);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer;letter-spacing:.02em;transition:background .15s}
+.tbtn:hover{background:rgba(255,255,255,.08)}
+@media (min-width:721px){
+  nav button{flex-direction:row;gap:6px}
+  nav button + button::before{content:"";position:absolute;inset-inline-start:0;top:22%;bottom:22%;width:1px;background:rgba(255,255,255,.16)}
+}
+@media (max-width:720px){
+  header.top{padding:12px 16px}
+  nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 16px var(--shadow);flex-wrap:nowrap}
+  nav button{color:var(--muted);flex:1;min-width:0;padding:4px 0}
+  nav button:hover{background:transparent;color:var(--text)}
+  nav button[aria-current="true"]{color:var(--accent);border-bottom-color:transparent}
+  nav .ic{width:23px;height:23px}
+  nav .lb{font-size:.74rem;letter-spacing:0}
+  body{padding-bottom:84px}
+}
+
+main{max-width:980px;margin:28px auto 64px;padding:0 16px}
+h2{font-family:"Frank Ruhl Libre",serif;color:var(--head);margin:0 0 14px;font-size:1.7rem;font-weight:700}
+h3{font-family:"Frank Ruhl Libre",serif;color:var(--head);margin:0 0 4px;font-size:1.3rem}
+.sec{margin:28px 0 12px;font-size:1.4rem}
+.tune{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tune:last-child{border-bottom:0}
+.tune .t{font-weight:600}
+.tune .m{grid-column:1/-1;color:var(--muted,#667);font-size:14px}
+.tune .acts{display:flex;flex-wrap:wrap;gap:6px}
+.tune audio{grid-column:1/-1;width:100%}
+.st-pending{background:#fff3cd;color:#7a5b00}.st-approved{background:#d9f2e1;color:#14532d}.st-rejected{background:#fde2e2;color:#8a1c1c}
+.sub{font-size:1.1rem;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 1px 2px var(--shadow),0 10px 28px var(--shadow)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:1.45rem}
+.narrow{max-width:460px;margin-inline:auto}
+.num{width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ink);display:inline-grid;place-items:center;font-size:14px;font-weight:700;flex:none;font-family:"Assistant",sans-serif}
+.intro{text-align:center;padding:4px 0 20px}
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(180deg,var(--b1),var(--b2));color:#fff;display:inline-grid;place-items:center;font-size:30px;margin-bottom:10px;box-shadow:0 2px 6px var(--shadow)}
+.intro p{margin:0 auto;max-width:620px;color:var(--muted)}
+.muted,.meta{color:var(--muted)}
+.email{color:var(--muted);margin:-6px 0 8px;direction:ltr;text-align:right}
+
+/* ---- טפסים ---- */
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,textarea,select{width:100%;padding:10px 12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);box-shadow:inset 0 1px 2px rgba(20,70,55,.08);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+input[type=number]{width:96px}
+input[type=range]{width:180px;min-height:0;padding:0;box-shadow:none;border:0;background:transparent}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tabs button{flex:1;padding:10px;font:inherit;font-weight:600;background:transparent;color:var(--muted);border:0;border-bottom:3px solid var(--line);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--gold)}
+.primary{width:100%;margin-top:22px;padding:12px;font:inherit;font-weight:600;color:#fff;border:0;border-radius:12px;cursor:pointer;background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px var(--shadow)}
+.primary:disabled{opacity:.6;cursor:wait}
+.back{background:transparent;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:0;margin-bottom:6px;text-decoration:underline}
+.st{margin-top:16px;min-height:1.4em;font-weight:600}
+.st.error{color:var(--error)}
+.st.ok{color:var(--ok)}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{border:1px solid var(--ink);background:var(--card);color:var(--text);border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+.small.danger,.danger{color:var(--error);border-color:var(--error)}
+.hint{color:var(--muted);font-size:14px;margin:10px 0 0}
+
+/* ---- כלי התמלול ---- */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:28px 16px;cursor:pointer;background:var(--soft);transition:.15s;margin:0}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--ink);background:var(--tint)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px;display:block}
+.drop strong{font-size:18px}
+.drop span{color:var(--muted);font-size:14px;font-weight:400}
+.fileinfo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.fileinfo .fname{font-weight:600;word-break:break-all}
+audio{height:40px;max-width:100%}
+.adv{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.adv summary{cursor:pointer;padding:12px 0;font-weight:600}
+.adv .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:0 0 14px}
+.adv label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px;transition:.12s}
+.btn:hover:not(:disabled){background:var(--tint)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{width:auto;margin-top:10px;font-size:17px;padding:12px 26px;color:#fff;border:0}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--b2),var(--b2))}
+.btn.dl{background:var(--tint);border-color:var(--line);color:var(--head)}
+.btn.dl:hover:not(:disabled){border-color:var(--ink)}
+.progress{margin-top:14px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .15s}
+.progress span{display:block;margin-top:6px;color:var(--muted);font-size:14px}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:15px;font-weight:400}
+.summary,.stats{margin-bottom:14px}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--tint);border-radius:99px;padding:4px 12px;font-size:14px;color:var(--head)}
+.controls,.actions{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.controls label{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;font-weight:600}
+.controls select{width:auto;min-height:40px;padding:6px 10px}
+.controls input[type=number]{min-height:40px;padding:6px 10px;width:84px}
+.actions{padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.actions .sep{width:1px;height:28px;background:var(--line)}
+#scoreWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+#score svg{display:block;background:#fff}
+details.list{margin-top:14px}
+details.list summary{cursor:pointer;font-weight:600}
+pre#noteList{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.9 "Assistant",system-ui,sans-serif;margin:10px 0 0;direction:rtl;color:var(--text)}
+.tips{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--tint);font-size:15px;color:var(--text)}
+.tips ul{margin:6px 0 0;padding-inline-start:20px}
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:26px}
+
+/* ---- אזור אישי וניהול ---- */
+.saved{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.saved:first-child{border-top:0}
+.saved .t{font-weight:600;flex:1 1 200px;word-break:break-word}
+.saved .m{color:var(--muted);font-size:14px;flex:1 1 100%}
+.atabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.atabs button{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer;color:var(--text)}
+.atabs button[aria-selected="true"]{background:linear-gradient(180deg,var(--b1),var(--b2));color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:0}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 12px;text-align:center;box-shadow:0 1px 2px var(--shadow),0 4px 12px var(--shadow)}
+.stat .l{font-size:1.05rem;color:var(--text)}
+.stat .n{font-size:2.3rem;font-weight:700;font-family:"Frank Ruhl Libre",serif;color:var(--ink);line-height:1.2}
+.scrollx{overflow-x:auto}
+.dtc{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:10px 0}
+.dtc .nm{flex:0 0 150px;font-weight:600}
+.dtc .bar2{flex:1 1 160px;height:14px;display:flex;gap:1px;direction:ltr;background:transparent}
+.dtc .bar2 i{display:block;flex:1;height:100%;background:var(--line);border-radius:2px}
+.dtc .bar2 i.on{background:var(--ink)}
+.tline{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;direction:ltr;margin:2px 0 0}
+.dtc .pc{flex:0 0 44px;text-align:end;color:var(--muted)}
+.tbl{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+.tbl th{color:var(--head);font-weight:600}
+.linkbtn{font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+.linkbtn.danger{color:var(--error)}
+#toast{position:fixed;bottom:18px;left:16px;right:16px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 32px));background:#16241f;color:#fff;border:1px solid var(--gold);padding:12px 16px;border-radius:12px;text-align:center;z-index:50}
+@media (max-width:720px){#toast{bottom:92px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff;padding:0}
+  header.top,nav,.intro,.card:not(#result),.controls,.actions,details,.tips,footer,.no-print,#toast,#authView,#resetView,#accountView,#adminView{display:none!important}
+  #result{border:0;box-shadow:none;padding:0}
+  #scoreWrap{overflow:visible;border:0}
+  #score svg{width:100%!important;height:auto!important}
+}
+</style>
+<style>
+.wlist .w{display:block;padding:16px 0;border-top:1px solid var(--line);cursor:pointer}
+.wlist .w:first-child{border-top:0}
+.wlist .w h3{margin:0 0 4px;font-family:"Frank Ruhl Libre",serif;font-size:1.35rem;color:var(--head)}
+.wlist .w .m{color:var(--muted);font-size:14px;margin-bottom:6px}
+.wlist .w p{margin:0;color:var(--text)}
+.wlist .w:hover h3{text-decoration:underline}
+.wlist .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.reader h2{font-family:"Frank Ruhl Libre",serif;font-size:2rem;margin:0 0 6px;color:var(--head)}
+.reader .m{color:var(--muted);margin-bottom:22px}
+.reader .body{white-space:pre-wrap;font-size:1.2rem;line-height:1.95;font-family:"Frank Ruhl Libre",serif;max-width:46em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+textarea.big{min-height:280px;line-height:1.7}
+.st-pending{background:#fff3cd;color:#7a5b00}.st-approved{background:#d9f2e1;color:#14532d}.st-rejected{background:#fde2e2;color:#8a1c1c}
+.search{width:100%;font-size:1.05rem;padding:12px 14px;margin-bottom:14px}
+@media print{#readView #readCard{display:block!important;border:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="siteName" style="cursor:pointer">כתיבה</h1>
+  <nav id="nav" class="no-print" hidden>
+    <button type="button" data-view="listView" id="navHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg><span class="lb">קטעים</span></button>
+    <button type="button" data-view="accountView" id="navAcc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">אני</span></button>
+    <button type="button" data-view="adminView" id="navAdmin" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="lb">ניהול</span></button>
+  </nav>
+  <button id="logoutBtn" class="tbtn no-print" type="button" hidden>התנתקות</button>
+  <button id="themeBtn" class="tbtn no-print" type="button">מצב כהה</button>
+</header>
+
+<main>
+
+<section id="authView" class="card narrow" hidden>
+  <p class="muted" style="margin-top:0;text-align:center">כדי לקרוא באתר צריך להתחבר או להירשם.</p>
+  <div class="tabs" role="tablist">
+    <button id="tabLogin" type="button" role="tab" aria-selected="true">התחברות</button>
+    <button id="tabSignup" type="button" role="tab" aria-selected="false">הרשמה</button>
+  </div>
+  <form id="authForm">
+    <div id="nameRow" hidden>
+      <label for="fullName">שם מלא</label>
+      <input id="fullName" autocomplete="name">
+    </div>
+    <label for="email">אימייל</label>
+    <input id="email" type="email" required autocomplete="email" dir="ltr">
+    <label for="password">סיסמה</label>
+    <input id="password" type="password" required minlength="6" autocomplete="current-password" dir="ltr">
+    <button id="authSubmit" class="primary" type="submit">התחברות</button>
+  </form>
+  <p><button type="button" id="forgotBtn" class="back">שכחתי סיסמה</button></p>
+  <p id="authMsg" class="st" role="status"></p>
+</section>
+
+<section id="resetView" class="card narrow" hidden>
+  <h2>בחירת סיסמה חדשה</h2>
+  <form id="resetForm">
+    <label for="newPw">סיסמה חדשה</label>
+    <input id="newPw" type="password" required minlength="6" autocomplete="new-password" dir="ltr">
+    <button class="primary" type="submit">שמירת הסיסמה</button>
+  </form>
+  <p><button type="button" id="resetBack" class="back">חזרה</button></p>
+  <p id="resetMsg" class="st" role="status"></p>
+</section>
+
+<section id="listView" hidden>
+  <h2>קטעים</h2>
+  <div class="card">
+    <input type="search" id="q" class="search" placeholder="🔍 חיפוש לפי כותרת, מחבר או טקסט..." aria-label="חיפוש">
+    <div id="wlist" class="wlist"></div>
+  </div>
+</section>
+
+<section id="readView" hidden>
+  <p class="no-print"><button type="button" class="back" id="readBack">← חזרה לכל הקטעים</button></p>
+  <article class="card reader" id="readCard">
+    <h2 id="rTitle"></h2>
+    <div class="m" id="rMeta"></div>
+    <div class="body" id="rBody"></div>
+    <div class="bar no-print">
+      <button type="button" class="small" id="rSave">☆ שמירה באיזור האישי</button>
+      <button type="button" class="small" id="rLink">🔗 העתקת קישור לקטע</button>
+      <button type="button" class="small" id="rPrint">הדפסה</button>
+    </div>
+  </article>
+</section>
+
+<section id="accountView" hidden>
+  <div class="card">
+    <h2>האיזור האישי שלי</h2>
+    <p class="muted" id="whoami" style="margin-top:0"></p>
+    <form id="profileForm" class="controls" onsubmit="return false">
+      <label>שם <input type="text" id="pName" maxlength="80"></label>
+      <button class="small" id="pSave" type="button">שמירת שם</button>
+    </form>
+    <p id="profileMsg" class="st" role="status"></p>
+  </div>
+
+  <h2 class="sec">הקטעים ששמרתי</h2>
+  <div class="card"><div id="savedList" class="wlist"></div></div>
+
+  <h2 class="sec">שליחת קטע לפרסום</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">הקטע יופיע באתר אחרי שהמנהלת תאשר אותו. עד האישור אפשר לערוך או למחוק אותו.</p>
+    <form id="wForm" onsubmit="return false">
+      <label for="wTitle">כותרת</label>
+      <input id="wTitle" maxlength="150">
+      <label for="wBody">הטקסט</label>
+      <textarea id="wBody" class="big" maxlength="60000"></textarea>
+      <div class="controls" style="margin-top:14px">
+        <button class="small" id="wSend" type="button">שליחה לאישור</button>
+        <button class="small" id="wCancel" type="button" hidden>ביטול עריכה</button>
+      </div>
+    </form>
+    <p id="wMsg" class="st" role="status"></p>
+  </div>
+
+  <h2 class="sec">הקטעים ששלחתי</h2>
+  <div class="card"><div id="myList" class="wlist"></div></div>
+
+  <h2 class="sec">הגדרות חשבון</h2>
+  <div class="card">
+    <div class="controls">
+      <button class="small" id="btnPass" type="button">שינוי סיסמה</button>
+      <button class="small danger" id="btnDelMe" type="button">מחיקת החשבון שלי</button>
+    </div>
+  </div>
+</section>
+
+<section id="adminView" hidden>
+  <h2>ניהול</h2>
+  <div class="atabs" role="tablist">
+    <button type="button" role="tab" data-tab="tabPend" aria-selected="true" id="tabPendBtn">ממתינים לאישור</button>
+    <button type="button" role="tab" data-tab="tabAll" aria-selected="false">כל הקטעים</button>
+    <button type="button" role="tab" data-tab="tabNew" aria-selected="false" id="tabNewBtn">הוספת קטע</button>
+    <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
+  </div>
+  <div id="tabPend"><div class="card"><div id="admPend" class="wlist"></div></div></div>
+  <div id="tabAll" hidden>
+    <div class="stats" id="admStats" style="margin-bottom:14px"></div>
+    <div class="card"><div id="admAll" class="wlist"></div></div>
+  </div>
+  <div id="tabNew" hidden>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0" id="aHead">הוספת קטע חדש</h3>
+      <p class="muted" style="margin-top:0">קטע שמוסיפים כאן מתפרסם מיד.</p>
+      <form id="aForm" onsubmit="return false">
+        <label for="aTitle">כותרת</label>
+        <input id="aTitle" maxlength="150">
+        <label for="aAuthor">שם המחבר (לא חובה, אם ריק יופיע השם שלך)</label>
+        <input id="aAuthor" maxlength="80">
+        <label for="aBody">הטקסט</label>
+        <textarea id="aBody" class="big" maxlength="60000"></textarea>
+        <div class="controls" style="margin-top:14px">
+          <button class="small" id="aSend" type="button">פרסום</button>
+          <button class="small" id="aCancel" type="button" hidden>ביטול עריכה</button>
+        </div>
+      </form>
+      <p id="aMsg" class="st" role="status"></p>
+    </div>
+  </div>
+  <div id="tabUsers" hidden><div class="card scrollx"><table class="tbl" id="admUsers"></table></div></div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+
+/* --- מצב כהה --- */
+(function(){
+  try{ if(localStorage.getItem('dark')==='1') document.body.classList.add('dark'); }catch(e){}
+  const b=$('#themeBtn');
+  const label=()=>{ b.textContent=document.body.classList.contains('dark')?'מצב רגיל':'מצב כהה'; };
+  label();
+  b.addEventListener('click',()=>{
+    document.body.classList.toggle('dark');
+    try{ localStorage.setItem('dark',document.body.classList.contains('dark')?'1':'0'); }catch(e){}
+    label();
+  });
+})();
+
+/* --- חיבור ל-Supabase --- */
+const CFG=window.APP_CONFIG||{};
+const URL_=String(CFG.url||'').trim(), KEY=String(CFG.key||'').trim();
+if(!window.supabase || !/^https:\/\/[^\s\/]+\.supabase\.co\/?$/.test(URL_) || KEY.length<30 || /PASTE_/.test(KEY)){
+  document.body.insertAdjacentHTML('beforeend','<p style="text-align:center;padding:40px">האתר עדיין לא מחובר למסד הנתונים. יש לבדוק את הקובץ config.js.</p>');
+  return;
+}
+const sb=window.supabase.createClient(URL_.replace(/\/$/,''),KEY);
+
+/* --- כלים --- */
+let toastT;
+function toast(t){ const e=$('#toast'); e.textContent=t; e.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ e.hidden=true; },3500); }
+function say(el,text,kind){ el.textContent=text||''; el.className='st'+(kind?' '+kind:''); }
+const fd=s=>s?new Date(s).toLocaleDateString('he-IL',{dateStyle:'medium'}):'';
+const fdt=s=>s?new Date(s).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'-';
+function heErr(e){
+  const m=((e&&e.message)||'').toLowerCase();
+  if(m.includes('invalid login')) return 'האימייל או הסיסמה שגויים.';
+  if(m.includes('already registered')) return 'כבר קיים חשבון עם האימייל הזה. אפשר להתחבר.';
+  if(m.includes('not confirmed')) return 'צריך לאשר את האימייל. בדקו את תיבת הדואר (וגם את הספאם).';
+  if(m.includes('different')) return 'הסיסמה החדשה חייבת להיות שונה מהקודמת.';
+  if(m.includes('rate limit')||m.includes('seconds')||m.includes('security purposes')) return 'נשלחו יותר מדי בקשות. כדאי לנסות שוב בעוד כמה דקות.';
+  if(m.includes('valid email')||m.includes('invalid format')||m.includes('unable to validate email')) return 'כתובת האימייל לא תקינה.';
+  if(m.includes('password')) return 'הסיסמה חייבת להכיל לפחות 6 תווים.';
+  return 'משהו השתבש. נסו שוב בעוד רגע.';
+}
+function mk(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function btn(text,cls,fn){ const b=mk('button','small'+(cls?' '+cls:''),text); b.type='button'; b.addEventListener('click',()=>fn(b)); return b; }
+function empty(box,t){ box.textContent=''; box.appendChild(mk('p','muted',t)).style.margin='0'; }
+const ST={pending:['ממתין לאישור','st-pending'],approved:['מפורסם','st-approved'],rejected:['נדחה','st-rejected']};
+function chip(st){ const x=ST[st]||[st,'']; return mk('span','chip '+x[1],x[0]); }
+const ID_RE=/^#\/w\/([0-9a-fA-F-]{36})$/;
+const linkFor=id=>location.origin+location.pathname+'#/w/'+id;
+async function copyLink(id){
+  const u=linkFor(id);
+  try{ await navigator.clipboard.writeText(u); toast('הקישור הועתק'); }
+  catch(e){ prompt('העתיקו את הקישור:',u); }
+}
+
+/* --- מסכים --- */
+const VIEWS=['authView','resetView','listView','readView','accountView','adminView'];
+let user=null, isAdmin=false, currentView='authView', recovering=/type=recovery/.test(location.hash);
+function showView(id){
+  if(!user && id!=='authView' && id!=='resetView') id='authView';
+  currentView=id;
+  VIEWS.forEach(v=>{ $('#'+v).hidden=(v!==id); });
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===id||(id==='readView'&&b.dataset.view==='listView'))));
+  window.scrollTo(0,0);
+  if(id==='listView') loadList();
+  if(id==='accountView') loadAccount();
+  if(id==='adminView') loadAdmin();
+}
+function leavePiece(){ if(ID_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
+function go(id){ leavePiece(); showView(id); }
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+$('#siteName').addEventListener('click',()=>{ if(user) go('listView'); });
+$('#readBack').addEventListener('click',()=>go('listView'));
+function route(){
+  if(!user||recovering) return;
+  const m=ID_RE.exec(location.hash);
+  if(m){ openPiece(m[1]); } else if(currentView==='readView'||currentView==='authView'||currentView==='resetView'){ showView('listView'); }
+}
+window.addEventListener('hashchange',route);
+
+/* --- התחברות --- */
+let mode='login';
+function setMode(next){
+  mode=next; const s=mode==='signup';
+  $('#tabLogin').setAttribute('aria-selected',String(!s));
+  $('#tabSignup').setAttribute('aria-selected',String(s));
+  $('#nameRow').hidden=!s;
+  $('#authSubmit').textContent=s?'יצירת חשבון':'התחברות';
+  $('#forgotBtn').hidden=s;
+  $('#password').autocomplete=s?'new-password':'current-password';
+  say($('#authMsg'),'');
+}
+$('#tabLogin').addEventListener('click',()=>setMode('login'));
+$('#tabSignup').addEventListener('click',()=>setMode('signup'));
+const BACK=()=>location.origin+location.pathname;
+$('#forgotBtn').addEventListener('click',async()=>{
+  const email=$('#email').value.trim();
+  if(!email){ say($('#authMsg'),'יש לכתוב קודם את האימייל בשדה, ואז ללחוץ שוב על “שכחתי סיסמה”.','error'); return; }
+  const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:BACK()});
+  if(r.error) say($('#authMsg'),heErr(r.error),'error');
+  else say($('#authMsg'),'אם קיים חשבון עם האימייל הזה, נשלח אליו קישור לאיפוס הסיסמה.','ok');
+});
+$('#authForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const b=$('#authSubmit'), email=$('#email').value.trim(), password=$('#password').value;
+  b.disabled=true; say($('#authMsg'),'');
+  try{
+    if(mode==='signup'){
+      const r=await sb.auth.signUp({email:email,password:password,options:{emailRedirectTo:BACK(),data:{full_name:$('#fullName').value.trim()}}});
+      if(r.error) throw r.error;
+      if(r.data.user && r.data.user.identities && r.data.user.identities.length===0){ say($('#authMsg'),'כבר קיים חשבון עם האימייל הזה. אפשר להתחבר.','error'); return; }
+      if(!r.data.session) say($('#authMsg'),'החשבון נוצר. שלחנו אליך מייל לאישור, ואחרי האישור אפשר להתחבר.','ok');
+    } else {
+      const r=await sb.auth.signInWithPassword({email:email,password:password});
+      if(r.error) throw r.error;
+    }
+    $('#password').value='';
+  }catch(err){ say($('#authMsg'),heErr(err),'error'); }
+  finally{ b.disabled=false; }
+});
+$('#btnPass').addEventListener('click',()=>{ say($('#resetMsg'),''); showView('resetView'); });
+$('#resetBack').addEventListener('click',()=>{ recovering=false; showView(user?'accountView':'authView'); });
+$('#resetForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const r=await sb.auth.updateUser({password:$('#newPw').value});
+  if(r.error){ say($('#resetMsg'),heErr(r.error),'error'); return; }
+  recovering=false; $('#resetForm').reset(); toast('הסיסמה עודכנה'); showView('listView');
+});
+$('#logoutBtn').addEventListener('click',async()=>{ await sb.auth.signOut(); toast('התנתקת'); });
+
+function renderAuth(){
+  const on=!!user;
+  $('#nav').hidden=!on; $('#navAdmin').hidden=!(on&&isAdmin); $('#logoutBtn').hidden=!on;
+  if(!on && currentView!=='authView' && !recovering) showView('authView');
+}
+sb.auth.onAuthStateChange((ev,session)=>{
+  const prev=user; user=session?session.user:null;
+  setTimeout(async()=>{
+    if(!user) isAdmin=false;
+    renderAuth();
+    if(ev==='PASSWORD_RECOVERY'){ recovering=true; showView('resetView'); return; }
+    if(!user){ if(!recovering) showView('authView'); return; }
+    if(!prev || prev.id!==user.id){
+      await checkAdmin();
+      if(recovering){ showView('resetView'); return; }
+      if(ID_RE.test(location.hash)) route(); else showView('listView');
+    }
+  },0);
+});
+async function checkAdmin(){
+  const r=await sb.rpc('is_admin');
+  isAdmin=!r.error && r.data===true;
+  renderAuth();
+  if(isAdmin){
+    const p=await sb.from('writings').select('id',{count:'exact',head:true}).eq('status','pending');
+    if(!p.error && p.count) toast(p.count+' קטעים ממתינים לאישור שלך באיזור ניהול');
+  }
+}
+
+/* --- רשימת קטעים --- */
+function card(row,extra){
+  const a=mk('div','w'); a.tabIndex=0;
+  a.append(mk('h3','',row.title), mk('div','m',[row.author_name,fd(row.approved_at||row.created_at)].filter(Boolean).join(' · ')));
+  if(row.excerpt) a.appendChild(mk('p','',row.excerpt+(row.excerpt.length>=220?'…':'')));
+  if(extra){ const r=mk('div','row'); extra.forEach(x=>r.appendChild(x)); a.appendChild(r); }
+  const open=()=>{ location.hash='#/w/'+row.id; };
+  a.addEventListener('click',e=>{ if(e.target.closest('button')) return; open(); });
+  a.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target===a) open(); });
+  return a;
+}
+let qT;
+$('#q').addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(loadList,300); });
+async function loadList(){
+  const box=$('#wlist'); if(!user) return;
+  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at').eq('status','approved').order('approved_at',{ascending:false}).limit(200);
+  const t=$('#q').value.trim().replace(/[%,()*\\"]/g,' ').trim();
+  if(t.length>=2) q=q.or('title.ilike.%'+t+'%,author_name.ilike.%'+t+'%,body.ilike.%'+t+'%');
+  const r=await q;
+  if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
+  if(!r.data.length){ empty(box,t?'לא נמצאו קטעים לחיפוש הזה.':'עדיין אין קטעים באתר.'); return; }
+  box.textContent=''; r.data.forEach(row=>box.appendChild(card(row)));
+}
+
+/* --- קריאת קטע --- */
+let cur=null, curSaved=false;
+async function openPiece(id){
+  showView('readView');
+  $('#rTitle').textContent='טוען...'; $('#rMeta').textContent=''; $('#rBody').textContent='';
+  const r=await sb.from('writings').select('*').eq('id',id).maybeSingle();
+  if(r.error||!r.data){ cur=null; $('#rTitle').textContent='הקטע לא נמצא'; $('#rMeta').textContent='ייתכן שהקישור שגוי או שהקטע עוד לא פורסם.'; $('#rSave').hidden=true; $('#rLink').hidden=true; return; }
+  cur=r.data; $('#rSave').hidden=false; $('#rLink').hidden=false;
+  $('#rTitle').textContent=cur.title;
+  $('#rMeta').textContent=[cur.author_name,fd(cur.approved_at||cur.created_at),cur.status!=='approved'?'(עדיין לא פורסם)':''].filter(Boolean).join(' · ');
+  $('#rBody').textContent=cur.body;
+  document.title=cur.title+' | כתיבה';
+  const s=await sb.from('saved_writings').select('writing_id').eq('writing_id',id).maybeSingle();
+  curSaved=!!(s.data); paintSave();
+}
+function paintSave(){ $('#rSave').textContent=curSaved?'★ שמור באיזור האישי (להסרה ללחוץ)':'☆ שמירה באיזור האישי'; }
+$('#rSave').addEventListener('click',async()=>{
+  if(!cur) return;
+  const b=$('#rSave'); b.disabled=true;
+  const r=curSaved? await sb.from('saved_writings').delete().eq('writing_id',cur.id) : await sb.from('saved_writings').insert({writing_id:cur.id});
+  b.disabled=false;
+  if(r.error){ toast('הפעולה נכשלה'); console.error(r.error); return; }
+  curSaved=!curSaved; paintSave(); toast(curSaved?'נשמר באיזור האישי':'הוסר מהשמורים');
+});
+$('#rLink').addEventListener('click',()=>{ if(cur) copyLink(cur.id); });
+$('#rPrint').addEventListener('click',()=>window.print());
+
+/* --- טופס כתיבה משותף (משתמש ומנהלת) --- */
+function editor(ids,admin,after){
+  let editId=null;
+  const msg=$(ids.msg), sendB=$(ids.send), cancelB=$(ids.cancel);
+  function reset(){ editId=null; $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
+  cancelB.addEventListener('click',()=>{ reset(); say(msg,''); });
+  sendB.addEventListener('click',async()=>{
+    const title=$(ids.title).value.trim(), body=$(ids.body).value.trim();
+    if(!title){ say(msg,'כתבו כותרת.','error'); return; }
+    if(!body){ say(msg,'כתבו את הטקסט.','error'); return; }
+    sendB.disabled=true; say(msg,'שומר...');
+    const row={title:title,body:body};
+    if(admin){ row.status='approved'; if($(ids.author).value.trim()) row.author_name=$(ids.author).value.trim(); }
+    else row.status='pending';
+    const r=editId? await sb.from('writings').update(row).eq('id',editId) : await sb.from('writings').insert(row);
+    sendB.disabled=false;
+    if(r.error){ say(msg,'השמירה נכשלה. נסו שוב.','error'); console.error(r.error); return; }
+    const was=editId; reset();
+    say(msg,admin?(was?'הקטע עודכן.':'הקטע פורסם.'):(was?'הקטע עודכן ונשלח שוב לאישור.':'הקטע נשלח. הוא יופיע באתר אחרי אישור המנהלת.'),'ok');
+    after();
+  });
+  return function edit(row){
+    editId=row.id; $(ids.title).value=row.title; $(ids.body).value=row.body;
+    if(ids.author) $(ids.author).value=row.author_name||'';
+    cancelB.hidden=false; sendB.textContent=admin?'שמירת שינויים':'שמירה ושליחה לאישור';
+    if(ids.head) $(ids.head).textContent='עריכת קטע';
+    say(msg,''); $(ids.title).scrollIntoView({behavior:'smooth',block:'center'});
+  };
+}
+let editMine=editor({title:'#wTitle',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel'},false,()=>loadMine());
+let editAdmin=editor({title:'#aTitle',body:'#aBody',author:'#aAuthor',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
+
+async function removeWriting(row,after){
+  if(!confirm('למחוק את "'+row.title+'"? אי אפשר לבטל.')) return;
+  const x=await sb.from('writings').delete().eq('id',row.id);
+  if(x.error){ toast('המחיקה נכשלה'); console.error(x.error); return; }
+  toast('נמחק'); after();
+}
+
+/* --- איזור אישי --- */
+function loadAccount(){
+  if(!user) return;
+  $('#whoami').textContent=user.email||'';
+  $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
+  loadSaved(); loadMine();
+}
+$('#pSave').addEventListener('click',async()=>{
+  const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim()}});
+  if(r.error) say($('#profileMsg'),'השמירה נכשלה.','error'); else say($('#profileMsg'),'נשמר. השם החדש יופיע בקטעים הבאים שתשלחו.','ok');
+});
+async function loadSaved(){
+  const box=$('#savedList');
+  const r=await sb.from('saved_writings').select('created_at,writings(id,title,author_name,excerpt,approved_at,created_at)').order('created_at',{ascending:false}).limit(300);
+  if(r.error){ empty(box,'לא הצלחנו לטעון את השמורים.'); console.error(r.error); return; }
+  const rows=r.data.filter(x=>x.writings);
+  if(!rows.length){ empty(box,'עדיין לא שמרתם קטעים. בכל קטע יש לחצן שמירה.'); return; }
+  box.textContent='';
+  rows.forEach(x=>{ const w=x.writings; box.appendChild(card(w,[btn('הסרה מהשמורים','',async()=>{ const d=await sb.from('saved_writings').delete().eq('writing_id',w.id); if(d.error){ toast('הפעולה נכשלה'); return; } loadSaved(); })])); });
+}
+async function loadMine(){
+  const box=$('#myList');
+  const r=await sb.from('writings').select('*').eq('author_id',user.id).order('created_at',{ascending:false}).limit(200);
+  if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים שלך.'); console.error(r.error); return; }
+  if(!r.data.length){ empty(box,'עדיין לא שלחתם קטעים.'); return; }
+  box.textContent='';
+  r.data.forEach(row=>{
+    const acts=[chip(row.status)];
+    if(row.status!=='approved'||isAdmin){ acts.push(btn('עריכה','',()=>editMine(row))); acts.push(btn('מחיקה','danger',()=>removeWriting(row,loadMine))); }
+    if(row.status==='approved') acts.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id)));
+    box.appendChild(card(row,acts));
+  });
+}
+$('#btnDelMe').addEventListener('click',async()=>{
+  if(!confirm('למחוק את החשבון שלך ואת כל מה ששמור בו? אי אפשר לבטל.')) return;
+  const r=await sb.rpc('delete_my_account');
+  if(r.error){ toast('המחיקה נכשלה'); console.error(r.error); return; }
+  await sb.auth.signOut(); toast('החשבון נמחק');
+});
+
+/* --- ניהול --- */
+document.querySelectorAll('#adminView [data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#adminView [data-tab]').forEach(x=>{ const on=(x===b); x.setAttribute('aria-selected',String(on)); $('#'+x.dataset.tab).hidden=!on; });
+}));
+async function setStatus(row,st){
+  const x=await sb.from('writings').update({status:st}).eq('id',row.id);
+  if(x.error){ toast('העדכון נכשל'); console.error(x.error); return; }
+  toast(st==='approved'?'הקטע פורסם':st==='rejected'?'הקטע נדחה':'עודכן'); loadAdmin();
+}
+function adminActs(row){
+  const a=[chip(row.status)];
+  if(row.status!=='approved') a.push(btn('אישור ופרסום','',()=>setStatus(row,'approved')));
+  if(row.status==='pending') a.push(btn('דחייה','danger',()=>setStatus(row,'rejected')));
+  if(row.status==='approved'){ a.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id))); a.push(btn('הסרה מהאתר','',()=>setStatus(row,'rejected'))); }
+  a.push(btn('עריכה','',()=>{ document.querySelector('[data-tab="tabNew"]').click(); editAdmin(row); }));
+  a.push(btn('מחיקה','danger',()=>removeWriting(row,loadAdmin)));
+  return a;
+}
+async function loadAdmin(){
+  if(!isAdmin) return;
+  const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
+  if(r.error){ console.error(r.error); return; }
+  const pend=r.data.filter(x=>x.status==='pending');
+  $('#tabPendBtn').textContent='ממתינים לאישור'+(pend.length?' ('+pend.length+')':'');
+  const P=$('#admPend'); if(!pend.length) empty(P,'אין קטעים שממתינים לאישור.'); else { P.textContent=''; pend.forEach(row=>{ const c=card(row,adminActs(row)); P.appendChild(c); }); }
+  const A=$('#admAll'); if(!r.data.length) empty(A,'עדיין אין קטעים.'); else { A.textContent=''; r.data.forEach(row=>A.appendChild(card(row,adminActs(row)))); }
+  const S=$('#admStats'); S.textContent='';
+  [['קטעים מפורסמים',r.data.filter(x=>x.status==='approved').length],['ממתינים',pend.length],['נדחו',r.data.filter(x=>x.status==='rejected').length]].forEach(a=>{
+    const c=mk('div','stat'); c.append(mk('div','n',a[1]),mk('div','l',a[0])); S.appendChild(c);
+  });
+  loadUsers();
+}
+async function loadUsers(){
+  const r=await sb.rpc('admin_users'), tb=$('#admUsers');
+  tb.textContent='';
+  const hr=tb.createTHead().insertRow();
+  ['שם','אימייל','נרשם','כניסה אחרונה',''].forEach(t=>{ const th=document.createElement('th'); th.textContent=t; hr.appendChild(th); });
+  const body=tb.createTBody();
+  (r.data||[]).forEach(u=>{
+    const row=body.insertRow(); [u.full_name||'',u.email,fdt(u.created_at),fdt(u.last_sign_in_at)].forEach(v=>{ row.insertCell().textContent=v; });
+    const c=row.insertCell();
+    if(u.is_admin) c.textContent='מנהלת';
+    else c.appendChild(btn('מחיקה','linkbtn danger',async()=>{
+      if(!confirm('למחוק את המשתמש '+u.email+' ואת כל הקטעים שלו? אי אפשר לבטל.')) return;
+      const d=await sb.rpc('admin_delete_user',{target:u.id});
+      if(d.error){ toast('המחיקה נכשלה'); return; } toast('המשתמש נמחק'); loadAdmin();
+    }));
+  });
+}
+})();
+</script>
+</body>
+</html>
