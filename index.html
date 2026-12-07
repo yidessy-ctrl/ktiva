@@ -66,6 +66,8 @@ h3{font-family:"Frank Ruhl Libre",serif;color:var(--head);margin:0 0 4px;font-si
 
 /* טפסים */
 label{display:block;font-weight:600;margin:14px 0 4px;color:var(--head)}
+label.check{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--text);cursor:pointer}
+label.check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--ink)}
 input,textarea,select{width:100%;padding:11px 14px;font:inherit;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--text);min-height:46px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:90px;resize:vertical}
 textarea.big{min-height:300px;line-height:1.8;font-family:"Frank Ruhl Libre","Assistant",serif;font-size:1.1rem}
@@ -169,6 +171,7 @@ body.dark #toast{color:#1b1530}
     <input id="email" type="email" required autocomplete="email" dir="ltr">
     <label for="password">סיסמה</label>
     <input id="password" type="password" required minlength="6" autocomplete="current-password" dir="ltr">
+    <label id="notifyRow" class="check" hidden><input type="checkbox" id="notifySignup"> אני רוצה לקבל עדכונים על קטעים חדשים</label>
     <button id="authSubmit" class="primary" type="submit">התחברות</button>
   </form>
   <p><button type="button" id="forgotBtn" class="back">שכחתי סיסמה</button></p>
@@ -214,7 +217,8 @@ body.dark #toast{color:#1b1530}
     <p class="muted" id="whoami" style="margin-top:0"></p>
     <form id="profileForm" class="controls" onsubmit="return false">
       <label>שם <input type="text" id="pName" maxlength="80"></label>
-      <button class="small" id="pSave" type="button">שמירת שם</button>
+      <label class="check" style="flex-basis:100%"><input type="checkbox" id="pNotify"> אני רוצה לקבל עדכונים על קטעים חדשים (במייל)</label>
+      <button class="small" id="pSave" type="button">שמירה</button>
     </form>
     <p id="profileMsg" class="st" role="status"></p>
   </div>
@@ -282,7 +286,18 @@ body.dark #toast{color:#1b1530}
       <p id="aMsg" class="st" role="status"></p>
     </div>
   </div>
-  <div id="tabUsers" hidden><div class="card scrollx"><table class="tbl" id="admUsers"></table></div></div>
+  <div id="tabUsers" hidden>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">עדכונים על קטעים חדשים</h3>
+      <p class="muted" style="margin-top:0" id="subInfo"></p>
+      <div class="controls">
+        <button class="small" id="copyEmails" type="button">📋 העתקת כתובות המנויים</button>
+        <button class="small" id="copyMsg" type="button">📋 העתקת הודעה על הקטע האחרון</button>
+      </div>
+      <p class="muted" style="margin-bottom:0;font-size:.9rem">האתר לא שולח מיילים בעצמו. מעתיקים את הכתובות, פותחים הודעה חדשה במייל שלך, מדביקים בשדה “עותק מוסתר” (Bcc) ושולחים.</p>
+    </div>
+    <div class="card scrollx"><table class="tbl" id="admUsers"></table></div>
+  </div>
 </section>
 </main>
 
@@ -378,7 +393,7 @@ function setMode(next){
   mode=next; const s=mode==='signup';
   $('#tabLogin').setAttribute('aria-selected',String(!s));
   $('#tabSignup').setAttribute('aria-selected',String(s));
-  $('#nameRow').hidden=!s;
+  $('#nameRow').hidden=!s; $('#notifyRow').hidden=!s;
   $('#authSubmit').textContent=s?'יצירת חשבון':'התחברות';
   $('#forgotBtn').hidden=s;
   $('#password').autocomplete=s?'new-password':'current-password';
@@ -400,7 +415,7 @@ $('#authForm').addEventListener('submit',async ev=>{
   b.disabled=true; say($('#authMsg'),'');
   try{
     if(mode==='signup'){
-      const r=await sb.auth.signUp({email:email,password:password,options:{emailRedirectTo:BACK(),data:{full_name:$('#fullName').value.trim()}}});
+      const r=await sb.auth.signUp({email:email,password:password,options:{emailRedirectTo:BACK(),data:{full_name:$('#fullName').value.trim(),notify:$('#notifySignup').checked}}});
       if(r.error) throw r.error;
       if(r.data.user && r.data.user.identities && r.data.user.identities.length===0){ say($('#authMsg'),'כבר קיים חשבון עם האימייל הזה. אפשר להתחבר.','error'); return; }
       if(!r.data.session) say($('#authMsg'),'החשבון נוצר. שלחנו אליך מייל לאישור, ואחרי האישור אפשר להתחבר.','ok');
@@ -546,11 +561,12 @@ function loadAccount(){
   if(!user) return;
   $('#whoami').textContent=user.email||'';
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
+  $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
   loadSaved(); loadMine();
 }
 $('#pSave').addEventListener('click',async()=>{
-  const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim()}});
-  if(r.error) say($('#profileMsg'),'השמירה נכשלה.','error'); else say($('#profileMsg'),'נשמר. השם החדש יופיע בקטעים הבאים שתשלחו.','ok');
+  const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
+  if(r.error) say($('#profileMsg'),'השמירה נכשלה.','error'); else { if(r.data&&r.data.user) user=r.data.user; say($('#profileMsg'),'נשמר. השם החדש יופיע בקטעים הבאים שתשלחו.','ok'); }
 });
 async function loadSaved(){
   const box=$('#savedList');
@@ -604,6 +620,7 @@ async function loadAdmin(){
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
   const pend=r.data.filter(x=>x.status==='pending');
+  latest=r.data.filter(x=>x.status==='approved').sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at))[0]||null;
   $('#tabPendBtn').textContent='ממתינים לאישור'+(pend.length?' ('+pend.length+')':'');
   const P=$('#admPend'); if(!pend.length) empty(P,'אין קטעים שממתינים לאישור.'); else { P.textContent=''; pend.forEach(row=>{ const c=card(row,adminActs(row)); P.appendChild(c); }); }
   const A=$('#admAll'); if(!r.data.length) empty(A,'עדיין אין קטעים.'); else { A.textContent=''; r.data.forEach(row=>A.appendChild(card(row,adminActs(row)))); }
@@ -613,14 +630,20 @@ async function loadAdmin(){
   });
   loadUsers();
 }
+let subs=[], latest=null;
+async function copyText(t,ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ prompt('העתיקו:',t); } }
+$('#copyEmails').addEventListener('click',()=>{ if(!subs.length){ toast('אין מנויים'); return; } copyText(subs.join(', '),'הכתובות הועתקו ('+subs.length+')'); });
+$('#copyMsg').addEventListener('click',()=>{ if(!latest){ toast('אין עדיין קטעים מפורסמים'); return; } copyText('קטע חדש ב'+'כתיבה'+': '+latest.title+'\n'+linkFor(latest.id),'ההודעה הועתקה'); });
 async function loadUsers(){
   const r=await sb.rpc('admin_users'), tb=$('#admUsers');
   tb.textContent='';
   const hr=tb.createTHead().insertRow();
-  ['שם','אימייל','נרשם','כניסה אחרונה',''].forEach(t=>{ const th=document.createElement('th'); th.textContent=t; hr.appendChild(th); });
+  ['שם','אימייל','עדכונים','נרשם','כניסה אחרונה',''].forEach(t=>{ const th=document.createElement('th'); th.textContent=t; hr.appendChild(th); });
   const body=tb.createTBody();
+  subs=(r.data||[]).filter(u=>u.notify).map(u=>u.email);
+  $('#subInfo').textContent=subs.length?('מנויים לעדכונים: '+subs.length):'עדיין אין מנויים לעדכונים.';
   (r.data||[]).forEach(u=>{
-    const row=body.insertRow(); [u.full_name||'',u.email,fdt(u.created_at),fdt(u.last_sign_in_at)].forEach(v=>{ row.insertCell().textContent=v; });
+    const row=body.insertRow(); [u.full_name||'',u.email,u.notify?'✓':'',fdt(u.created_at),fdt(u.last_sign_in_at)].forEach(v=>{ row.insertCell().textContent=v; });
     const c=row.insertCell();
     if(u.is_admin) c.textContent='מנהלת';
     else c.appendChild(btn('מחיקה','linkbtn danger',async()=>{
