@@ -259,6 +259,14 @@ body.dark #toast{color:#1b1530}
       <button type="button" class="small" id="rPrint">הדפסה</button>
     </div>
   </article>
+  <div class="card no-print" id="cmBox" hidden>
+    <h3 class="sub" style="margin-top:0">תגובות <span id="cmCount" class="muted"></span></h3>
+    <div id="cmList"></div>
+    <label for="cmText">הוספת תגובה</label>
+    <textarea id="cmText" maxlength="2000" placeholder="מה חשבתם על הקטע?"></textarea>
+    <div class="controls" style="margin-top:12px"><button class="small" id="cmSend" type="button">פרסום תגובה</button></div>
+    <p id="cmMsg" class="st" role="status"></p>
+  </div>
 </section>
 
 <section id="accountView" hidden>
@@ -655,7 +663,7 @@ async function openPiece(id){
   showView('readView');
   $('#rTitle').textContent='טוען...'; $('#rMeta').textContent=''; $('#rBody').textContent='';
   const r=await sb.from('writings').select('*').eq('id',id).maybeSingle();
-  if(r.error||!r.data){ cur=null; $('#rTitle').textContent='הקטע לא נמצא'; $('#rMeta').textContent='ייתכן שהקישור שגוי או שהקטע עוד לא פורסם.'; $('#rSave').hidden=true; $('#rLink').hidden=true; return; }
+  if(r.error||!r.data){ cur=null; $('#rTitle').textContent='הקטע לא נמצא'; $('#rMeta').textContent='ייתכן שהקישור שגוי או שהקטע עוד לא פורסם.'; $('#rSave').hidden=true; $('#rLink').hidden=true; $('#cmBox').hidden=true; return; }
   cur=r.data; $('#rSave').hidden=false; $('#rLink').hidden=false;
   $('#rTitle').textContent=cur.title;
   $('#rMeta').textContent=[cur.author_name,fd(cur.approved_at||cur.created_at),cur.status!=='approved'?'(עדיין לא פורסם)':''].filter(Boolean).join(' · ');
@@ -678,6 +686,7 @@ async function openPiece(id){
   }
   const s=await sb.from('saved_writings').select('writing_id').eq('writing_id',id).maybeSingle();
   curSaved=!!(s.data); paintSave();
+  loadComments();
 }
 function paintSave(){ $('#rSave').textContent=curSaved?'★ שמור באיזור האישי (להסרה ללחוץ)':'☆ שמירה באיזור האישי'; }
 $('#rSave').addEventListener('click',async()=>{
@@ -856,6 +865,32 @@ $('#cAdd').addEventListener('click',async()=>{
   $('#cName').value=''; $('#cDesc').value=''; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
 });
 
+
+/* --- תגובות --- */
+async function loadComments(){
+  const box=$('#cmBox'), list=$('#cmList'); const w=cur; if(!w||w.status!=='approved'){ box.hidden=true; return; }
+  box.hidden=false;
+  const r=await sb.from('comments').select('*').eq('writing_id',w.id).order('created_at',{ascending:true}).limit(500);
+  if(!cur||cur.id!==w.id) return;
+  if(r.error){ console.error(r.error); empty(list,'אי אפשר לטעון תגובות כרגע.'); $('#cmCount').textContent=''; return; }
+  $('#cmCount').textContent=r.data.length?'('+r.data.length+')':'';
+  if(!r.data.length){ empty(list,'עדיין אין תגובות. אפשר להיות הראשונים.'); return; }
+  list.textContent='';
+  r.data.forEach(c=>{
+    const d=mk('div','tk'); const h=mk('div','tkh'); h.append(mk('b','',c.author_name||''),mk('span','muted',' · '+fdt(c.created_at)));
+    d.append(h,mk('p','tkb',c.body));
+    if(isAdmin||c.user_id===user.id) d.appendChild(btn('מחיקה','danger',async()=>{ if(!confirm('למחוק את התגובה?')) return; const x=await sb.from('comments').delete().eq('id',c.id); if(x.error){ toast('המחיקה נכשלה'); return; } loadComments(); }));
+    list.appendChild(d);
+  });
+}
+$('#cmSend').addEventListener('click',async()=>{
+  const msg=$('#cmMsg'), body=$('#cmText').value.trim();
+  if(!cur) return; if(!body){ say(msg,'כתבו תגובה.','error'); return; }
+  const b=$('#cmSend'); b.disabled=true;
+  const r=await sb.from('comments').insert({writing_id:cur.id,body:body}); b.disabled=false;
+  if(r.error){ say(msg,'הפרסום נכשל. נסו שוב.','error'); console.error(r.error); return; }
+  $('#cmText').value=''; say(msg,'התגובה פורסמה.','ok'); loadComments();
+});
 /* --- פניות למנהלת --- */
 const tkLabel=t=>t.status==='done'?'טופל':'ממתינה';
 async function loadMyTickets(){
