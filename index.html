@@ -582,12 +582,12 @@ async function loadList(){
   const [cats,cnt,latest]=await Promise.all([
     loadCategories(),
     sb.from('writings').select('category').eq('status','approved').limit(3000),
-    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:false}).limit(8)
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:false}).limit(4)
   ]);
   const counts={}; let total=0; (cnt.data||[]).forEach(x=>{ total++; if(x.category) counts[x.category]=(counts[x.category]||0)+1; });
   const grid=$('#catGrid'); grid.textContent='';
-  grid.appendChild(tile('all','כל הקטעים','כל מה שפורסם באתר',total,'all'));
   cats.forEach(c=>grid.appendChild(tile('',c.name,c.description,counts[c.name]||0,c.id)));
+  grid.appendChild(tile('all','כל הקטעים','כל מה שפורסם באתר',total,'all'));
   if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
   box.textContent=''; latest.data.forEach(row=>box.appendChild(card(row)));
