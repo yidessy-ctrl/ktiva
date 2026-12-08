@@ -104,6 +104,25 @@ body.dark .st-pending{background:#4a3a14;color:#f5d98a}body.dark .st-approved{ba
 .sortrow{display:flex;gap:10px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:.95rem}
 .sortrow select{width:auto;min-height:38px;padding:4px 12px;border-radius:99px}
 .catchip{display:inline-block;background:var(--l1);color:var(--head);border-radius:99px;padding:2px 12px;font-size:.82rem;font-weight:700;margin-bottom:6px;align-self:flex-start}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px}
+@media (max-width:820px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.cgrid{grid-template-columns:1fr}}
+.ctile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:22px 22px 18px;border-radius:26px;border:1px solid var(--line);cursor:pointer;text-align:start;font:inherit;color:var(--head);background:linear-gradient(155deg,var(--l1),var(--card) 70%);box-shadow:0 2px 4px var(--shadow),0 14px 30px -14px var(--shadow);transition:transform .15s,box-shadow .15s;overflow:hidden}
+.ctile:nth-child(3n+2){background:linear-gradient(155deg,var(--l3),var(--card) 70%)}
+.ctile:nth-child(3n){background:linear-gradient(155deg,var(--l2),var(--card) 70%)}
+.ctile::after{content:"✦";position:absolute;top:12px;inset-inline-end:16px;color:var(--rose);font-size:1.1rem;opacity:.8}
+.ctile:hover{transform:translateY(-4px);box-shadow:0 2px 4px var(--shadow),0 20px 36px -12px var(--shadow)}
+.ctile .cn{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:1.5rem;line-height:1.2;margin-bottom:4px}
+.ctile .cd{font-size:.92rem;color:var(--muted);margin-bottom:8px}
+.ctile .cc{font-size:.85rem;font-weight:700;color:var(--ink)}
+.ctile.all{background:linear-gradient(135deg,var(--ink),var(--ink2));color:#fff;border-color:transparent}
+.ctile.all .cc,.ctile.all .cd{color:rgba(255,255,255,.88)}
+.ctile.all::after{color:#fff}
+.catrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.catrow:first-child{border-top:0}
+.catrow .cn{font-weight:700;color:var(--head);flex:1 1 180px}
+.catrow .cd{color:var(--muted);flex:1 1 100%;font-size:.92rem}
+.catrow .acts{display:flex;flex-wrap:wrap;gap:6px}
 .rnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:34px}
 .rnav .small{max-width:48%;overflow:hidden;text-overflow:ellipsis}
 .wlist{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
@@ -199,13 +218,26 @@ body.dark #toast{color:#1b1530}
 </section>
 
 <section id="listView" hidden>
-  <h2>קטעים</h2>
-  <div class="card">
-    <div class="pills" id="catBar" role="group" aria-label="קטגוריות"></div>
-    <input type="search" id="q" class="search" placeholder="🔍 חיפוש לפי כותרת, מחבר או טקסט..." aria-label="חיפוש">
-    <div class="sortrow"><label for="sortSel" style="margin:0;font-weight:500">סדר:</label><select id="sortSel"><option value="new">חדשים קודם</option><option value="old">ישנים קודם (מתאים לסיפור בהמשכים)</option></select></div>
-    <div id="wlist" class="wlist"></div>
+  <input type="search" id="q" class="search" placeholder="🔍 חיפוש לפי כותרת, מחבר או טקסט..." aria-label="חיפוש">
+  <div id="homeBlock">
+    <h2>קטגוריות</h2>
+    <div class="cgrid" id="catGrid"></div>
+    <h2 class="sec" id="latestTitle">הקטעים האחרונים</h2>
   </div>
+  <h2 id="resTitle" hidden>תוצאות חיפוש</h2>
+  <div id="wlist" class="wlist"></div>
+</section>
+
+<section id="catView" hidden>
+  <p class="no-print"><button type="button" class="back" id="cvBack">← חזרה לדף הבית</button></p>
+  <h2 id="cvTitle"></h2>
+  <p class="muted" id="cvDesc" style="margin-top:-6px"></p>
+  <div class="sortrow">
+    <label for="cvSort" style="margin:0;font-weight:500">סדר:</label>
+    <select id="cvSort"><option value="new">חדשים קודם</option><option value="old">ישנים קודם (מתאים לסיפור בהמשכים)</option></select>
+    <button class="small" id="cvLink" type="button">🔗 העתקת קישור לקטגוריה</button>
+  </div>
+  <div id="cvList" class="wlist"></div>
 </section>
 
 <section id="readView" hidden>
@@ -245,8 +277,8 @@ body.dark #toast{color:#1b1530}
     <form id="wForm" onsubmit="return false">
       <label for="wTitle">כותרת</label>
       <input id="wTitle" maxlength="150">
-      <label for="wCategory">קטגוריה (לא חובה, למשל: סיפור בהמשכים)</label>
-      <input id="wCategory" maxlength="60" list="dlCat">
+      <label for="wCategory">קטגוריה</label>
+      <select id="wCategory"></select>
       <label for="wBody">הטקסט</label>
       <textarea id="wBody" class="big" maxlength="60000"></textarea>
       <div class="controls" style="margin-top:14px">
@@ -275,6 +307,7 @@ body.dark #toast{color:#1b1530}
     <button type="button" role="tab" data-tab="tabPend" aria-selected="true" id="tabPendBtn">ממתינים לאישור</button>
     <button type="button" role="tab" data-tab="tabAll" aria-selected="false">כל הקטעים</button>
     <button type="button" role="tab" data-tab="tabNew" aria-selected="false" id="tabNewBtn">הוספת קטע</button>
+    <button type="button" role="tab" data-tab="tabCats" aria-selected="false">קטגוריות</button>
     <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
   </div>
   <div id="tabPend"><div class="card"><div id="admPend" class="wlist"></div></div></div>
@@ -289,8 +322,8 @@ body.dark #toast{color:#1b1530}
       <form id="aForm" onsubmit="return false">
         <label for="aTitle">כותרת</label>
         <input id="aTitle" maxlength="150">
-        <label for="aCategory">קטגוריה (לא חובה, למשל: סיפור בהמשכים)</label>
-        <input id="aCategory" maxlength="60" list="dlCat">
+        <label for="aCategory">קטגוריה (אפשר להוסיף קטגוריות בלשונית “קטגוריות”)</label>
+        <select id="aCategory"></select>
         <label for="aAuthor">שם המחבר (לא חובה, אם ריק יופיע השם שלך)</label>
         <input id="aAuthor" maxlength="80">
         <label for="aBody">הטקסט</label>
@@ -302,6 +335,18 @@ body.dark #toast{color:#1b1530}
       </form>
       <p id="aMsg" class="st" role="status"></p>
     </div>
+  </div>
+  <div id="tabCats" hidden>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">הוספת קטגוריה</h3>
+      <form class="controls" onsubmit="return false">
+        <label>שם <input id="cName" maxlength="60" placeholder="למשל: סיפור בהמשכים"></label>
+        <label>תיאור קצר (לא חובה) <input id="cDesc" maxlength="300" style="min-width:260px"></label>
+        <button class="small" id="cAdd" type="button">הוספה</button>
+      </form>
+      <p id="cMsg" class="st" role="status"></p>
+    </div>
+    <div class="card"><div id="cList"></div></div>
   </div>
   <div id="tabUsers" hidden>
     <div class="card">
@@ -318,7 +363,6 @@ body.dark #toast{color:#1b1530}
 </section>
 </main>
 
-<datalist id="dlCat"></datalist>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -381,27 +425,28 @@ async function copyLink(id){
 }
 
 /* --- מסכים --- */
-const VIEWS=['authView','resetView','listView','readView','accountView','adminView'];
+const VIEWS=['authView','resetView','listView','catView','readView','accountView','adminView'];
+const CAT_RE=/^#\/c\/([0-9a-fA-F-]{36}|all)$/;
 let user=null, isAdmin=false, currentView='authView', recovering=/type=recovery/.test(location.hash);
 function showView(id){
   if(!user && id!=='authView' && id!=='resetView') id='authView';
   currentView=id;
   VIEWS.forEach(v=>{ $('#'+v).hidden=(v!==id); });
-  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===id||(id==='readView'&&b.dataset.view==='listView'))));
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===id||((id==='readView'||id==='catView')&&b.dataset.view==='listView'))));
   window.scrollTo(0,0);
   if(id==='listView') loadList();
   if(id==='accountView') loadAccount();
   if(id==='adminView') loadAdmin();
 }
-function leavePiece(){ if(ID_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
+function leavePiece(){ if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
 function go(id){ leavePiece(); showView(id); }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 $('#siteName').addEventListener('click',()=>{ if(user) go('listView'); });
 $('#readBack').addEventListener('click',()=>go('listView'));
 function route(){
   if(!user||recovering) return;
-  const m=ID_RE.exec(location.hash);
-  if(m){ openPiece(m[1]); } else if(currentView==='readView'||currentView==='authView'||currentView==='resetView'){ showView('listView'); }
+  const m=ID_RE.exec(location.hash), mc=CAT_RE.exec(location.hash);
+  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(['readView','catView','authView','resetView'].includes(currentView)){ showView('listView'); }
 }
 window.addEventListener('hashchange',route);
 
@@ -470,7 +515,7 @@ sb.auth.onAuthStateChange((ev,session)=>{
     if(!prev || prev.id!==user.id){
       await checkAdmin();
       if(recovering){ showView('resetView'); return; }
-      if(ID_RE.test(location.hash)) route(); else showView('listView');
+      if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)) route(); else showView('listView');
     }
   },0);
 });
@@ -496,37 +541,73 @@ function card(row,extra){
   a.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target===a) open(); });
   return a;
 }
-let qT, curCat='';
+let qT, CATS=[], curCatId='all';
 $('#q').addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(loadList,300); });
-$('#sortSel').addEventListener('change',loadList);
-async function loadCats(){
-  const r=await sb.from('writings').select('category').eq('status','approved').not('category','is',null).limit(1000);
-  if(r.error||!r.data) return [];
-  const cats=[...new Set(r.data.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
-  const dl=$('#dlCat'); dl.textContent=''; cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; dl.appendChild(o); });
-  return cats;
+$('#cvBack').addEventListener('click',()=>go('listView'));
+$('#cvSort').addEventListener('change',()=>openCategory(curCatId,true));
+$('#cvLink').addEventListener('click',()=>copyText(location.origin+location.pathname+'#/c/'+curCatId,'הקישור הועתק'));
+async function loadCategories(){
+  const r=await sb.from('categories').select('*').order('sort_order',{ascending:true}).order('name',{ascending:true});
+  CATS=(r.error||!r.data)?[]:r.data;
+  fillCatSelects();
+  return CATS;
 }
-function paintCats(cats){
-  const bar=$('#catBar'); bar.textContent='';
-  if(!cats.length){ bar.hidden=true; return; }
-  bar.hidden=false;
-  [''].concat(cats).forEach(c=>{
-    const b=mk('button','pill',c||'הכול'); b.type='button'; b.setAttribute('aria-pressed',String(c===curCat));
-    b.addEventListener('click',()=>{ curCat=c; loadList(); });
-    bar.appendChild(b);
+function fillCatSelects(){
+  ['#wCategory','#aCategory'].forEach(id=>{
+    const el=$(id), v=el.value; el.textContent='';
+    const o0=document.createElement('option'); o0.value=''; o0.textContent='ללא קטגוריה'; el.appendChild(o0);
+    CATS.forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=c.name; el.appendChild(o); });
+    el.value=[...el.options].some(o=>o.value===v)?v:'';
   });
+}
+function openCat(id){ location.hash='#/c/'+id; }
+function tile(cls,name,desc,count,id){
+  const t=mk('button','ctile'+(cls?' '+cls:'')); t.type='button';
+  t.append(mk('div','cn',name)); if(desc) t.append(mk('div','cd',desc));
+  t.append(mk('div','cc',count+(count===1?' קטע':' קטעים')));
+  t.addEventListener('click',()=>openCat(id)); return t;
 }
 async function loadList(){
   const box=$('#wlist'); if(!user) return;
-  loadCats().then(paintCats);
-  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:$('#sortSel').value==='old'}).limit(200);
-  if(curCat) q=q.eq('category',curCat);
   const t=$('#q').value.trim().replace(/[%,()*\\"]/g,' ').trim();
-  if(t.length>=2) q=q.or('title.ilike.%'+t+'%,author_name.ilike.%'+t+'%,body.ilike.%'+t+'%');
+  if(t.length>=2){
+    $('#homeBlock').hidden=true; $('#resTitle').hidden=false;
+    const r=await sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:false}).limit(200)
+      .or('title.ilike.%'+t+'%,author_name.ilike.%'+t+'%,body.ilike.%'+t+'%');
+    if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
+    if(!r.data.length){ empty(box,'לא נמצאו קטעים לחיפוש הזה.'); return; }
+    box.textContent=''; r.data.forEach(row=>box.appendChild(card(row))); return;
+  }
+  $('#homeBlock').hidden=false; $('#resTitle').hidden=true;
+  const [cats,cnt,latest]=await Promise.all([
+    loadCategories(),
+    sb.from('writings').select('category').eq('status','approved').limit(3000),
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:false}).limit(8)
+  ]);
+  const counts={}; let total=0; (cnt.data||[]).forEach(x=>{ total++; if(x.category) counts[x.category]=(counts[x.category]||0)+1; });
+  const grid=$('#catGrid'); grid.textContent='';
+  grid.appendChild(tile('all','כל הקטעים','כל מה שפורסם באתר',total,'all'));
+  cats.forEach(c=>grid.appendChild(tile('',c.name,c.description,counts[c.name]||0,c.id)));
+  if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
+  if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
+  box.textContent=''; latest.data.forEach(row=>box.appendChild(card(row)));
+}
+async function openCategory(id,keep){
+  showView('catView'); curCatId=id;
+  const box=$('#cvList'); box.textContent='';
+  if(!keep) $('#cvSort').value='new';
+  await loadCategories();
+  const c=id==='all'?null:CATS.find(x=>x.id===id);
+  if(id!=='all'&&!c){ $('#cvTitle').textContent='הקטגוריה לא נמצאה'; $('#cvDesc').textContent=''; $('#cvLink').hidden=true; return; }
+  $('#cvLink').hidden=false;
+  $('#cvTitle').textContent=c?c.name:'כל הקטעים';
+  $('#cvDesc').textContent=c?(c.description||''):'כל מה שפורסם באתר';
+  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:$('#cvSort').value==='old'}).limit(500);
+  if(c) q=q.eq('category',c.name);
   const r=await q;
   if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
-  if(!r.data.length){ empty(box,t?'לא נמצאו קטעים לחיפוש הזה.':'עדיין אין קטעים באתר.'); return; }
-  box.textContent=''; r.data.forEach(row=>box.appendChild(card(row)));
+  if(!r.data.length){ empty(box,'עדיין אין קטעים בקטגוריה הזאת.'); return; }
+  r.data.forEach(row=>box.appendChild(card(row)));
 }
 
 /* --- קריאת קטע --- */
@@ -543,7 +624,8 @@ async function openPiece(id){
   document.title=cur.title+' | כתיבה';
   $('#rCat').textContent=''; $('#rNav').textContent='';
   if(cur.category){
-    const cb=mk('button','pill','קטגוריה: '+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ curCat=cur.category; go('listView'); });
+    await loadCategories(); const cobj=CATS.find(x=>x.name===cur.category);
+    const cb=mk('button','pill','קטגוריה: '+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ if(cobj) openCat(cobj.id); });
     $('#rCat').appendChild(cb);
     if(cur.status==='approved'){
       const ser=await sb.from('writings').select('id,title').eq('status','approved').eq('category',cur.category).order('approved_at',{ascending:true}).limit(500);
@@ -616,7 +698,7 @@ function loadAccount(){
   $('#whoami').textContent=user.email||'';
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
   $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
-  loadSaved(); loadMine(); loadCats();
+  loadSaved(); loadMine(); loadCategories();
 }
 $('#pSave').addEventListener('click',async()=>{
   const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
@@ -671,7 +753,7 @@ function adminActs(row){
 }
 async function loadAdmin(){
   if(!isAdmin) return;
-  loadCats();
+  await loadCategories();
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
   const pend=r.data.filter(x=>x.status==='pending');
@@ -683,8 +765,53 @@ async function loadAdmin(){
   [['קטעים מפורסמים',r.data.filter(x=>x.status==='approved').length],['ממתינים',pend.length],['נדחו',r.data.filter(x=>x.status==='rejected').length]].forEach(a=>{
     const c=mk('div','stat'); c.append(mk('div','n',a[1]),mk('div','l',a[0])); S.appendChild(c);
   });
+  renderAdminCats(r.data);
   loadUsers();
 }
+function renderAdminCats(all){
+  const box=$('#cList'); box.textContent='';
+  if(!CATS.length){ empty(box,'עדיין אין קטגוריות. הוסיפי אחת בטופס שמעל.'); return; }
+  const cnt={}; (all||[]).forEach(w=>{ if(w.category) cnt[w.category]=(cnt[w.category]||0)+1; });
+  CATS.forEach((c,i)=>{
+    const row=mk('div','catrow'); row.appendChild(mk('div','cn',c.name+' ('+(cnt[c.name]||0)+')'));
+    const acts=mk('div','acts');
+    if(i>0) acts.appendChild(btn('↑','',()=>moveCat(i,-1)));
+    if(i<CATS.length-1) acts.appendChild(btn('↓','',()=>moveCat(i,1)));
+    acts.appendChild(btn('עריכה','',async()=>{
+      const n=prompt('שם הקטגוריה:',c.name); if(n===null) return;
+      const d=prompt('תיאור קצר (אפשר להשאיר ריק):',c.description||''); if(d===null) return;
+      if(!n.trim()){ toast('השם לא יכול להיות ריק'); return; }
+      const x=await sb.from('categories').update({name:n.trim(),description:d.trim()||null}).eq('id',c.id);
+      if(x.error){ toast(x.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה':'העדכון נכשל'); console.error(x.error); return; }
+      toast('נשמר'); loadAdmin();
+    }));
+    acts.appendChild(btn('🔗 קישור','',()=>copyText(location.origin+location.pathname+'#/c/'+c.id,'הקישור הועתק')));
+    acts.appendChild(btn('מחיקה','danger',async()=>{
+      if(!confirm('למחוק את הקטגוריה "'+c.name+'"? הקטעים שבה יישארו באתר, בלי קטגוריה.')) return;
+      const x=await sb.from('categories').delete().eq('id',c.id);
+      if(x.error){ toast('המחיקה נכשלה'); console.error(x.error); return; }
+      toast('נמחקה'); loadAdmin();
+    }));
+    row.appendChild(acts);
+    if(c.description) row.appendChild(mk('div','cd',c.description));
+    box.appendChild(row);
+  });
+}
+async function moveCat(i,d){
+  const a=CATS.slice(); const j=i+d; if(j<0||j>=a.length) return;
+  [a[i],a[j]]=[a[j],a[i]];
+  const res=await Promise.all(a.map((c,k)=>sb.from('categories').update({sort_order:k+1}).eq('id',c.id)));
+  if(res.some(x=>x.error)){ toast('הסידור נכשל'); return; }
+  loadAdmin();
+}
+$('#cAdd').addEventListener('click',async()=>{
+  const msg=$('#cMsg'), name=$('#cName').value.trim(), desc=$('#cDesc').value.trim();
+  if(!name){ say(msg,'כתבו שם לקטגוריה.','error'); return; }
+  const order=CATS.reduce((m,c)=>Math.max(m,c.sort_order||0),0)+1;
+  const r=await sb.from('categories').insert({name:name,description:desc||null,sort_order:order});
+  if(r.error){ say(msg,r.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה.':'ההוספה נכשלה.','error'); console.error(r.error); return; }
+  $('#cName').value=''; $('#cDesc').value=''; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
+});
 let subs=[], latest=null;
 async function copyText(t,ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ prompt('העתיקו:',t); } }
 $('#copyEmails').addEventListener('click',()=>{ if(!subs.length){ toast('אין מנויים'); return; } copyText(subs.join(', '),'הכתובות הועתקו ('+subs.length+')'); });
