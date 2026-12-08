@@ -97,6 +97,15 @@ body.dark .st-pending{background:#4a3a14;color:#f5d98a}body.dark .st-approved{ba
 
 /* רשימת קטעים: כרטיסים */
 .search{width:100%;font-size:1.05rem;padding:14px 22px;margin-bottom:18px;border-radius:99px;box-shadow:0 4px 14px -6px var(--shadow)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
+.pill{border:1.5px solid var(--line);background:var(--card);color:var(--head);border-radius:99px;padding:5px 16px;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer}
+.pill:hover{background:var(--tint)}
+.pill[aria-pressed="true"]{background:linear-gradient(135deg,var(--ink),var(--ink2));color:#fff;border-color:transparent}
+.sortrow{display:flex;gap:10px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.sortrow select{width:auto;min-height:38px;padding:4px 12px;border-radius:99px}
+.catchip{display:inline-block;background:var(--l1);color:var(--head);border-radius:99px;padding:2px 12px;font-size:.82rem;font-weight:700;margin-bottom:6px;align-self:flex-start}
+.rnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:34px}
+.rnav .small{max-width:48%;overflow:hidden;text-overflow:ellipsis}
 .wlist{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 @media (max-width:720px){.wlist{grid-template-columns:1fr}}
 .wlist>p{grid-column:1/-1}
@@ -192,7 +201,9 @@ body.dark #toast{color:#1b1530}
 <section id="listView" hidden>
   <h2>קטעים</h2>
   <div class="card">
+    <div class="pills" id="catBar" role="group" aria-label="קטגוריות"></div>
     <input type="search" id="q" class="search" placeholder="🔍 חיפוש לפי כותרת, מחבר או טקסט..." aria-label="חיפוש">
+    <div class="sortrow"><label for="sortSel" style="margin:0;font-weight:500">סדר:</label><select id="sortSel"><option value="new">חדשים קודם</option><option value="old">ישנים קודם (מתאים לסיפור בהמשכים)</option></select></div>
     <div id="wlist" class="wlist"></div>
   </div>
 </section>
@@ -202,7 +213,9 @@ body.dark #toast{color:#1b1530}
   <article class="card reader" id="readCard">
     <h2 id="rTitle"></h2>
     <div class="m" id="rMeta"></div>
+    <div style="text-align:center" id="rCat"></div>
     <div class="body" id="rBody"></div>
+    <div class="rnav no-print" id="rNav"></div>
     <div class="actbar no-print">
       <button type="button" class="small" id="rSave">☆ שמירה באיזור האישי</button>
       <button type="button" class="small" id="rLink">🔗 העתקת קישור לקטע</button>
@@ -232,6 +245,8 @@ body.dark #toast{color:#1b1530}
     <form id="wForm" onsubmit="return false">
       <label for="wTitle">כותרת</label>
       <input id="wTitle" maxlength="150">
+      <label for="wCategory">קטגוריה (לא חובה, למשל: סיפור בהמשכים)</label>
+      <input id="wCategory" maxlength="60" list="dlCat">
       <label for="wBody">הטקסט</label>
       <textarea id="wBody" class="big" maxlength="60000"></textarea>
       <div class="controls" style="margin-top:14px">
@@ -274,6 +289,8 @@ body.dark #toast{color:#1b1530}
       <form id="aForm" onsubmit="return false">
         <label for="aTitle">כותרת</label>
         <input id="aTitle" maxlength="150">
+        <label for="aCategory">קטגוריה (לא חובה, למשל: סיפור בהמשכים)</label>
+        <input id="aCategory" maxlength="60" list="dlCat">
         <label for="aAuthor">שם המחבר (לא חובה, אם ריק יופיע השם שלך)</label>
         <input id="aAuthor" maxlength="80">
         <label for="aBody">הטקסט</label>
@@ -301,6 +318,7 @@ body.dark #toast{color:#1b1530}
 </section>
 </main>
 
+<datalist id="dlCat"></datalist>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -469,6 +487,7 @@ async function checkAdmin(){
 /* --- רשימת קטעים --- */
 function card(row,extra){
   const a=mk('div','w'); a.tabIndex=0;
+  if(row.category) a.appendChild(mk('span','catchip',row.category));
   a.append(mk('h3','',row.title), mk('div','m',[row.author_name,fd(row.approved_at||row.created_at)].filter(Boolean).join(' · ')));
   if(row.excerpt) a.appendChild(mk('p','',row.excerpt+(row.excerpt.length>=220?'…':'')));
   if(extra){ const r=mk('div','row'); extra.forEach(x=>r.appendChild(x)); a.appendChild(r); }
@@ -477,11 +496,31 @@ function card(row,extra){
   a.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target===a) open(); });
   return a;
 }
-let qT;
+let qT, curCat='';
 $('#q').addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(loadList,300); });
+$('#sortSel').addEventListener('change',loadList);
+async function loadCats(){
+  const r=await sb.from('writings').select('category').eq('status','approved').not('category','is',null).limit(1000);
+  if(r.error||!r.data) return [];
+  const cats=[...new Set(r.data.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
+  const dl=$('#dlCat'); dl.textContent=''; cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; dl.appendChild(o); });
+  return cats;
+}
+function paintCats(cats){
+  const bar=$('#catBar'); bar.textContent='';
+  if(!cats.length){ bar.hidden=true; return; }
+  bar.hidden=false;
+  [''].concat(cats).forEach(c=>{
+    const b=mk('button','pill',c||'הכול'); b.type='button'; b.setAttribute('aria-pressed',String(c===curCat));
+    b.addEventListener('click',()=>{ curCat=c; loadList(); });
+    bar.appendChild(b);
+  });
+}
 async function loadList(){
   const box=$('#wlist'); if(!user) return;
-  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at').eq('status','approved').order('approved_at',{ascending:false}).limit(200);
+  loadCats().then(paintCats);
+  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:$('#sortSel').value==='old'}).limit(200);
+  if(curCat) q=q.eq('category',curCat);
   const t=$('#q').value.trim().replace(/[%,()*\\"]/g,' ').trim();
   if(t.length>=2) q=q.or('title.ilike.%'+t+'%,author_name.ilike.%'+t+'%,body.ilike.%'+t+'%');
   const r=await q;
@@ -502,6 +541,20 @@ async function openPiece(id){
   $('#rMeta').textContent=[cur.author_name,fd(cur.approved_at||cur.created_at),cur.status!=='approved'?'(עדיין לא פורסם)':''].filter(Boolean).join(' · ');
   $('#rBody').textContent=cur.body;
   document.title=cur.title+' | כתיבה';
+  $('#rCat').textContent=''; $('#rNav').textContent='';
+  if(cur.category){
+    const cb=mk('button','pill','קטגוריה: '+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ curCat=cur.category; go('listView'); });
+    $('#rCat').appendChild(cb);
+    if(cur.status==='approved'){
+      const ser=await sb.from('writings').select('id,title').eq('status','approved').eq('category',cur.category).order('approved_at',{ascending:true}).limit(500);
+      if(!ser.error&&ser.data){
+        const i=ser.data.findIndex(x=>x.id===cur.id);
+        const nav=$('#rNav');
+        if(i>0){ const b=btn('→ הקודם: '+ser.data[i-1].title,'',()=>{ location.hash='#/w/'+ser.data[i-1].id; }); nav.appendChild(b); } else nav.appendChild(mk('span'));
+        if(i>=0&&i<ser.data.length-1){ const b=btn('הבא: '+ser.data[i+1].title+' ←','',()=>{ location.hash='#/w/'+ser.data[i+1].id; }); nav.appendChild(b); }
+      }
+    }
+  }
   const s=await sb.from('saved_writings').select('writing_id').eq('writing_id',id).maybeSingle();
   curSaved=!!(s.data); paintSave();
 }
@@ -519,16 +572,17 @@ $('#rPrint').addEventListener('click',()=>window.print());
 
 /* --- טופס כתיבה משותף (משתמש ומנהלת) --- */
 function editor(ids,admin,after){
+  const catEl=()=>$(ids.category);
   let editId=null;
   const msg=$(ids.msg), sendB=$(ids.send), cancelB=$(ids.cancel);
-  function reset(){ editId=null; $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
+  function reset(){ editId=null; catEl().value=''; $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
   cancelB.addEventListener('click',()=>{ reset(); say(msg,''); });
   sendB.addEventListener('click',async()=>{
     const title=$(ids.title).value.trim(), body=$(ids.body).value.trim();
     if(!title){ say(msg,'כתבו כותרת.','error'); return; }
     if(!body){ say(msg,'כתבו את הטקסט.','error'); return; }
     sendB.disabled=true; say(msg,'שומר...');
-    const row={title:title,body:body};
+    const row={title:title,body:body,category:catEl().value.trim()||null};
     if(admin){ row.status='approved'; if($(ids.author).value.trim()) row.author_name=$(ids.author).value.trim(); }
     else row.status='pending';
     const r=editId? await sb.from('writings').update(row).eq('id',editId) : await sb.from('writings').insert(row);
@@ -539,15 +593,15 @@ function editor(ids,admin,after){
     after();
   });
   return function edit(row){
-    editId=row.id; $(ids.title).value=row.title; $(ids.body).value=row.body;
+    editId=row.id; catEl().value=row.category||''; $(ids.title).value=row.title; $(ids.body).value=row.body;
     if(ids.author) $(ids.author).value=row.author_name||'';
     cancelB.hidden=false; sendB.textContent=admin?'שמירת שינויים':'שמירה ושליחה לאישור';
     if(ids.head) $(ids.head).textContent='עריכת קטע';
     say(msg,''); $(ids.title).scrollIntoView({behavior:'smooth',block:'center'});
   };
 }
-let editMine=editor({title:'#wTitle',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel'},false,()=>loadMine());
-let editAdmin=editor({title:'#aTitle',body:'#aBody',author:'#aAuthor',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
+let editMine=editor({title:'#wTitle',category:'#wCategory',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel'},false,()=>loadMine());
+let editAdmin=editor({title:'#aTitle',category:'#aCategory',body:'#aBody',author:'#aAuthor',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
 
 async function removeWriting(row,after){
   if(!confirm('למחוק את "'+row.title+'"? אי אפשר לבטל.')) return;
@@ -562,7 +616,7 @@ function loadAccount(){
   $('#whoami').textContent=user.email||'';
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
   $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
-  loadSaved(); loadMine();
+  loadSaved(); loadMine(); loadCats();
 }
 $('#pSave').addEventListener('click',async()=>{
   const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
@@ -570,7 +624,7 @@ $('#pSave').addEventListener('click',async()=>{
 });
 async function loadSaved(){
   const box=$('#savedList');
-  const r=await sb.from('saved_writings').select('created_at,writings(id,title,author_name,excerpt,approved_at,created_at)').order('created_at',{ascending:false}).limit(300);
+  const r=await sb.from('saved_writings').select('created_at,writings(id,title,author_name,excerpt,approved_at,created_at,category)').order('created_at',{ascending:false}).limit(300);
   if(r.error){ empty(box,'לא הצלחנו לטעון את השמורים.'); console.error(r.error); return; }
   const rows=r.data.filter(x=>x.writings);
   if(!rows.length){ empty(box,'עדיין לא שמרתם קטעים. בכל קטע יש לחצן שמירה.'); return; }
@@ -617,6 +671,7 @@ function adminActs(row){
 }
 async function loadAdmin(){
   if(!isAdmin) return;
+  loadCats();
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
   const pend=r.data.filter(x=>x.status==='pending');
