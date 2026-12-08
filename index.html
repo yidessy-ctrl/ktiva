@@ -356,7 +356,22 @@ body.dark #toast{color:#1b1530}
         <button class="small" id="copyEmails" type="button">📋 העתקת כתובות המנויים</button>
         <button class="small" id="copyMsg" type="button">📋 העתקת הודעה על הקטע האחרון</button>
       </div>
-      <p class="muted" style="margin-bottom:0;font-size:.9rem">האתר לא שולח מיילים בעצמו. מעתיקים את הכתובות, פותחים הודעה חדשה במייל שלך, מדביקים בשדה “עותק מוסתר” (Bcc) ושולחים.</p>
+      <p class="muted" style="margin-bottom:0;font-size:.9rem">אפשר גם להעתיק ולשלוח בעצמך ממייל רגיל (בשדה “עותק מוסתר”).</p>
+    </div>
+    <div class="card" id="mailCard">
+      <h3 class="sub" style="margin-top:0">✉️ שליחת התראה למנויים</h3>
+      <label for="mPiece">על איזה קטע?</label>
+      <select id="mPiece"><option value="">ללא קטע (הודעה כללית)</option></select>
+      <label for="mSubject">נושא</label>
+      <input id="mSubject" maxlength="150" placeholder="למשל: קטע חדש באתר">
+      <label for="mText">ההודעה</label>
+      <textarea id="mText" maxlength="5000" placeholder="מה תרצי לכתוב למנויים"></textarea>
+      <p class="muted" style="font-size:.9rem;margin:6px 0">אם בחרת קטע, יתווסף כפתור “לקריאה באתר” עם הקישור הישיר אליו.</p>
+      <div class="controls">
+        <button class="small" id="mTest" type="button">שליחת בדיקה אליי בלבד</button>
+        <button class="small" id="mSend" type="button" style="background:var(--ink);color:#fff;border-color:var(--ink)">שליחה לכל המנויים</button>
+      </div>
+      <p id="mMsg" class="st" role="status"></p>
     </div>
     <div class="card scrollx"><table class="tbl" id="admUsers"></table></div>
   </div>
@@ -758,6 +773,10 @@ async function loadAdmin(){
   if(r.error){ console.error(r.error); return; }
   const pend=r.data.filter(x=>x.status==='pending');
   latest=r.data.filter(x=>x.status==='approved').sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at))[0]||null;
+  approvedList=r.data.filter(x=>x.status==='approved').sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at)).slice(0,20);
+  const ps=$('#mPiece'), keep=ps.value; ps.length=1;
+  approvedList.forEach(w=>{ const o=document.createElement('option'); o.value=w.id; o.textContent=w.title; ps.appendChild(o); });
+  if(approvedList.some(w=>w.id===keep)) ps.value=keep;
   $('#tabPendBtn').textContent='ממתינים לאישור'+(pend.length?' ('+pend.length+')':'');
   const P=$('#admPend'); if(!pend.length) empty(P,'אין קטעים שממתינים לאישור.'); else { P.textContent=''; pend.forEach(row=>{ const c=card(row,adminActs(row)); P.appendChild(c); }); }
   const A=$('#admAll'); if(!r.data.length) empty(A,'עדיין אין קטעים.'); else { A.textContent=''; r.data.forEach(row=>A.appendChild(card(row,adminActs(row)))); }
@@ -812,7 +831,32 @@ $('#cAdd').addEventListener('click',async()=>{
   if(r.error){ say(msg,r.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה.':'ההוספה נכשלה.','error'); console.error(r.error); return; }
   $('#cName').value=''; $('#cDesc').value=''; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
 });
-let subs=[], latest=null;
+let subs=[], latest=null, approvedList=[];
+$('#mPiece').addEventListener('change',()=>{
+  const w=approvedList.find(x=>x.id===$('#mPiece').value); if(!w) return;
+  $('#mSubject').value='קטע חדש: '+w.title;
+  $('#mText').value='עלה קטע חדש באתר: '+w.title+(w.author_name?'\nמאת '+w.author_name:'')+(w.excerpt?'\n\n'+w.excerpt.slice(0,160)+'…':'');
+});
+async function sendMail(test,b){
+  const msg=$('#mMsg'), subject=$('#mSubject').value.trim(), message=$('#mText').value.trim(), pid=$('#mPiece').value;
+  if(!subject||!message){ say(msg,'כתבי נושא והודעה.','error'); return; }
+  if(!test){
+    if(!subs.length){ say(msg,'אין עדיין מנויים לעדכונים.','error'); return; }
+    if(!confirm('לשלוח עכשיו ל-'+subs.length+' מנויים? אי אפשר לבטל.')) return;
+  }
+  b.disabled=true; say(msg,'שולח…');
+  const site=location.origin+location.pathname;
+  const r=await sb.functions.invoke('send-update',{body:{subject:subject,message:message,link:pid?linkFor(pid):site,siteUrl:site,test:test}});
+  b.disabled=false;
+  let d=r.data, code=d&&d.error;
+  if(r.error&&!d){ try{ d=await r.error.context.json(); code=d.error; }catch(e){ code='net'; } }
+  if(d&&typeof d.sent==='number'&&!d.error){ say(msg,test?'נשלחה בדיקה למייל שלך. בדקי גם בספאם.':'נשלח ל-'+d.sent+' מנויים.','ok'); return; }
+  if(d&&typeof d.sent==='number'){ say(msg,'נשלח ל-'+d.sent+', נכשל ב-'+d.failed+'. פירוט: '+d.error,'error'); return; }
+  const why={missing_secrets:'השירות עוד לא הוגדר (חסר מפתח Brevo או כתובת שולחת).',not_admin:'רק מנהלת יכולה לשלוח.',not_signed_in:'צריך להתחבר מחדש.',net:'הפונקציה לא נמצאה. בדקי שהיא הועלתה ל-Supabase.'};
+  say(msg,why[code]||('השליחה נכשלה: '+code),'error'); console.error(r.error,d);
+}
+$('#mTest').addEventListener('click',e=>sendMail(true,e.currentTarget));
+$('#mSend').addEventListener('click',e=>sendMail(false,e.currentTarget));
 async function copyText(t,ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ prompt('העתיקו:',t); } }
 $('#copyEmails').addEventListener('click',()=>{ if(!subs.length){ toast('אין מנויים'); return; } copyText(subs.join(', '),'הכתובות הועתקו ('+subs.length+')'); });
 $('#copyMsg').addEventListener('click',()=>{ if(!latest){ toast('אין עדיין קטעים מפורסמים'); return; } copyText('קטע חדש ב'+'כתיבה'+': '+latest.title+'\n'+linkFor(latest.id),'ההודעה הועתקה'); });
