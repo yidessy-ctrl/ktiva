@@ -78,6 +78,32 @@ h3{font-family:"Frank Ruhl Libre",serif;color:var(--head);margin:0 0 4px;font-si
 .chk input{width:auto;min-height:0;accent-color:var(--ink)}
 .ann.info{padding-inline-end:18px;background:var(--card);border-style:dashed}
 .ann.info b::before{content:"ℹ️ "}
+#chatFab{position:fixed;left:18px;bottom:18px;z-index:40;width:56px;height:56px;border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#a58ee0,#7a5fc0);box-shadow:0 8px 22px rgba(122,95,192,.45);display:flex;align-items:center;justify-content:center;min-height:0}
+#chatFab svg{width:27px;height:27px}
+#chatFab:hover{transform:scale(1.06)}
+#chatFab::after{content:attr(data-tip);position:absolute;left:66px;bottom:12px;white-space:nowrap;background:var(--head);color:#fff;font-size:.85rem;padding:6px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .15s}
+#chatFab:hover::after,#chatFab:focus-visible::after{opacity:1}
+#chatBadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0527f;color:#fff;font-size:.75rem;font-weight:700;line-height:20px;text-align:center}
+#chatPanel{position:fixed;left:18px;bottom:84px;z-index:41;width:340px;max-width:calc(100vw - 36px);height:440px;max-height:calc(100vh - 110px);background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 50px -10px rgba(60,40,110,.4);display:flex;flex-direction:column;overflow:hidden}
+#chatPanel[hidden]{display:none}
+.cph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#a58ee0,#7a5fc0);color:#fff}
+.cph button{background:transparent;border:0;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;min-height:0;padding:0 4px}
+.chmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.cb{max-width:82%;padding:8px 12px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+.cb small{display:block;opacity:.65;font-size:.72rem;margin-top:3px}
+.cb.mine{align-self:flex-start;background:var(--ink);color:#fff;border-end-start-radius:4px}
+.cb.theirs{align-self:flex-end;background:var(--tint);color:var(--text);border-end-end-radius:4px}
+.chin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.chin textarea{min-height:44px;height:44px;resize:none;padding:9px 12px}
+.chatadm{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:14px;align-items:start}
+.chv{display:flex;flex-direction:column;padding:0}
+.chv .chmsgs{max-height:420px;min-height:260px}
+.chh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:10px}
+.chitem{display:block;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 4px;cursor:pointer;font:inherit;color:var(--text);min-height:0;border-radius:0}
+.chitem.on{background:var(--tint)}
+.chitem .u{display:inline-block;background:#e0527f;color:#fff;border-radius:10px;font-size:.72rem;padding:0 7px;margin-inline-start:6px}
+.chitem span.p{display:block;font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){.chatadm{grid-template-columns:1fr}#chatFab{left:12px;bottom:12px}#chatPanel{left:12px;bottom:78px}}
 #annBox:empty{display:none}
 .ann{position:relative;background:linear-gradient(135deg,#f6effb,#efe8fb);border:1px solid var(--line);border-radius:20px;padding:16px 46px 16px 18px;margin-bottom:14px;box-shadow:0 2px 4px var(--shadow)}
 body.dark .ann{background:#2b2540}
@@ -325,19 +351,6 @@ body.dark #toast{color:#1b1530}
   <h2 class="sec">הקטעים ששלחתי</h2>
   <div class="card"><div id="myList" class="wlist"></div></div>
 
-  <h2 class="sec">פנייה למנהלת האתר</h2>
-  <div class="card">
-    <p class="muted" style="margin-top:0">שאלה, בקשה או הערה? כתבו כאן והמנהלת תענה. התשובה תופיע מתחת, באותו מקום.</p>
-    <label for="tSubject">נושא</label>
-    <input id="tSubject" maxlength="150">
-    <label for="tBody">ההודעה</label>
-    <textarea id="tBody" maxlength="5000"></textarea>
-    <div class="controls" style="margin-top:14px"><button class="small" id="tSend" type="button">שליחה למנהלת</button></div>
-    <p id="tMsg" class="st" role="status"></p>
-    <h3 class="sub">הפניות שלי</h3>
-    <div id="myTickets"></div>
-  </div>
-
   <h2 class="sec">הגדרות חשבון</h2>
   <div class="card">
     <div class="controls">
@@ -354,8 +367,8 @@ body.dark #toast{color:#1b1530}
     <button type="button" role="tab" data-tab="tabAll" aria-selected="false">כל הקטעים</button>
     <button type="button" role="tab" data-tab="tabNew" aria-selected="false" id="tabNewBtn">הוספת קטע</button>
     <button type="button" role="tab" data-tab="tabCats" aria-selected="false">קטגוריות</button>
+    <button type="button" role="tab" data-tab="tabChats" aria-selected="false" id="tabChatsBtn">צ'אטים</button>
     <button type="button" role="tab" data-tab="tabAnn" aria-selected="false">הודעות באתר</button>
-    <button type="button" role="tab" data-tab="tabTickets" aria-selected="false" id="tabTicketsBtn">פניות</button>
     <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
   </div>
   <div id="tabPend"><div class="card"><div id="admPend" class="wlist"></div></div></div>
@@ -396,6 +409,16 @@ body.dark #toast{color:#1b1530}
     </div>
     <div class="card"><div id="cList"></div></div>
   </div>
+  <div id="tabChats" hidden>
+    <div class="chatadm">
+      <div class="card chl"><div id="chList"></div></div>
+      <div class="card chv" id="chView" hidden>
+        <div class="chh"><b id="chHead"></b><button class="small danger" id="chDel" type="button">מחיקת השיחה</button></div>
+        <div class="chmsgs" id="chAMsgs"></div>
+        <div class="chin"><textarea id="chAText" rows="2" maxlength="2000" placeholder="כתבי תשובה…"></textarea><button class="small" id="chASend" type="button">שליחה</button></div>
+      </div>
+    </div>
+  </div>
   <div id="tabAnn" hidden>
     <div class="card">
       <h3 class="sub" style="margin-top:0">הודעה חדשה לכל באי האתר</h3>
@@ -424,9 +447,6 @@ body.dark #toast{color:#1b1530}
       <p id="anMsg" class="st" role="status"></p>
     </div>
     <div class="card"><h3 class="sub" style="margin-top:0">ההודעות שלי</h3><div id="anList"></div></div>
-  </div>
-  <div id="tabTickets" hidden>
-    <div class="card"><div id="admTickets"></div></div>
   </div>
   <div id="tabUsers" hidden>
     <div class="card">
@@ -458,6 +478,12 @@ body.dark #toast{color:#1b1530}
 </section>
 </main>
 
+<button id="chatFab" class="no-print" type="button" hidden data-tip="צ'אט עם ניהול האתר" aria-label="צ'אט עם ניהול האתר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.3A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span id="chatBadge" hidden></span></button>
+<div id="chatPanel" class="no-print" hidden>
+  <div class="cph"><b>צ'אט עם ניהול האתר</b><button type="button" id="chatClose" aria-label="סגירה">×</button></div>
+  <div class="chmsgs" id="chatMsgs"></div>
+  <div class="chin"><textarea id="chatText" rows="2" maxlength="2000" placeholder="כתבו הודעה…"></textarea><button class="small" id="chatSend" type="button">שליחה</button></div>
+</div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -606,10 +632,10 @@ sb.auth.onAuthStateChange((ev,session)=>{
     if(!user) isAdmin=false;
     renderAuth();
     if(ev==='PASSWORD_RECOVERY'){ recovering=true; showView('resetView'); return; }
-    if(!user){ if(!recovering) showView('authView'); return; }
+    if(!user){ chatInit(); if(!recovering) showView('authView'); return; }
     if(!prev || prev.id!==user.id){
       await checkAdmin();
-      loadAnnouncements();
+      loadAnnouncements(); chatInit();
       if(recovering){ showView('resetView'); return; }
       if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)) route(); else showView('listView');
     }
@@ -621,9 +647,7 @@ async function checkAdmin(){
   renderAuth();
   if(isAdmin){
     const p=await sb.from('writings').select('id',{count:'exact',head:true}).eq('status','pending');
-    const tk=await sb.from('tickets').select('id',{count:'exact',head:true}).eq('status','open');
     if(!p.error && p.count) toast(p.count+' קטעים ממתינים לאישור שלך באיזור ניהול');
-    else if(!tk.error && tk.count) toast(tk.count+' פניות פתוחות באיזור ניהול');
   }
 }
 
@@ -797,7 +821,7 @@ function loadAccount(){
   $('#whoami').textContent=user.email||'';
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
   $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
-  loadSaved(); loadMine(); loadCategories(); loadMyTickets();
+  loadSaved(); loadMine(); loadCategories();
 }
 $('#pSave').addEventListener('click',async()=>{
   const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
@@ -852,7 +876,7 @@ function adminActs(row){
 }
 async function loadAdmin(){
   if(!isAdmin) return;
-  await loadCategories(); loadAdminTickets(); loadAdminAnn();
+  await loadCategories(); loadAdminAnn();
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
   const pend=r.data.filter(x=>x.status==='pending');
@@ -1003,48 +1027,102 @@ async function loadAdminAnn(){
     c.appendChild(acts); box.appendChild(c);
   });
 }
-/* --- פניות למנהלת --- */
-const tkLabel=t=>t.status==='done'?'טופל':'ממתינה';
-async function loadMyTickets(){
-  const box=$('#myTickets'); const r=await sb.from('tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
-  if(r.error){ console.error(r.error); empty(box,'אי אפשר לטעון פניות כרגע.'); return; }
-  if(!r.data.length){ empty(box,'עדיין לא שלחת פניות.'); return; }
+
+/* --- צ'אט עם ניהול האתר --- */
+let chatOpen=false, chatSig='', unread=0, chatTimer=null, curThread=null, thrSig='';
+const sigOf=a=>a.map(m=>m.id+(m.read?'r':'u')).join(',');
+function drawMsgs(box,rows,mineAdmin){
+  const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   box.textContent='';
-  r.data.forEach(t=>{
-    const c=mk('div','tk'); const h=mk('div','tkh'); h.append(mk('b','',t.subject),mk('span','muted',' · '+fdt(t.created_at)+' · '+tkLabel(t)));
-    c.append(h,mk('p','tkb',t.body));
-    if(t.reply){ const rp=mk('div','tkr'); rp.append(mk('b','','תשובת המנהלת: '),document.createTextNode(t.reply)); c.appendChild(rp); }
-    box.appendChild(c);
-  });
+  if(!rows.length){ box.appendChild(mk('p','muted','אין עדיין הודעות.')); return; }
+  rows.forEach(m=>{ const mine=(m.from_admin===mineAdmin); const d=mk('div','cb '+(mine?'mine':'theirs'),m.body); d.appendChild(mk('small','',fdt(m.created_at))); box.appendChild(d); });
+  if(atEnd||box.dataset.first!=='1'){ box.scrollTop=box.scrollHeight; box.dataset.first='1'; }
 }
-$('#tSend').addEventListener('click',async()=>{
-  const msg=$('#tMsg'), subject=$('#tSubject').value.trim(), body=$('#tBody').value.trim();
-  if(!subject||!body){ say(msg,'כתבו נושא והודעה.','error'); return; }
-  const r=await sb.from('tickets').insert({subject:subject,body:body});
-  if(r.error){ say(msg,'השליחה נכשלה. נסו שוב.','error'); console.error(r.error); return; }
-  $('#tSubject').value=''; $('#tBody').value=''; say(msg,'הפנייה נשלחה. תודה!','ok'); loadMyTickets();
+function setBadge(n){ unread=n; const b=$('#chatBadge'); b.hidden=!n; b.textContent=n>9?'9+':n; }
+async function pollUnread(){
+  if(!user) return;
+  const q=sb.from('chat_messages').select('id',{count:'exact',head:true}).eq('read',false).eq('from_admin',!isAdmin);
+  const r=await (isAdmin? q : q.eq('thread_user',user.id));
+  if(!r.error) setBadge(r.count||0);
+  if(isAdmin){ const t=$('#tabChatsBtn'); t.textContent="צ'אטים"+(r.count?' ('+r.count+')':''); }
+}
+async function loadChat(){
+  if(!user||isAdmin) return;
+  const r=await sb.from('chat_messages').select('*').eq('thread_user',user.id).order('created_at',{ascending:true}).limit(300);
+  if(r.error){ console.error(r.error); return; }
+  const sig=sigOf(r.data); if(sig!==chatSig){ chatSig=sig; drawMsgs($('#chatMsgs'),r.data,false); }
+  if(chatOpen&&r.data.some(m=>m.from_admin&&!m.read)){ await sb.from('chat_messages').update({read:true}).eq('thread_user',user.id).eq('from_admin',true).eq('read',false); setBadge(0); }
+}
+function chatTick(){
+  clearTimeout(chatTimer); if(!user) return;
+  (async()=>{
+    if(isAdmin){ await pollUnread(); if(currentView==='adminView'&&!$('#tabChats').hidden){ await loadThreads(); if(curThread) await loadThread(curThread,true); } }
+    else if(chatOpen){ await loadChat(); }
+    else await pollUnread();
+    chatTimer=setTimeout(chatTick,(chatOpen||(isAdmin&&currentView==='adminView'))?5000:30000);
+  })();
+}
+function chatInit(){
+  $('#chatFab').hidden=!user; if(!user){ $('#chatPanel').hidden=true; chatOpen=false; clearTimeout(chatTimer); setBadge(0); chatSig=''; return; }
+  $('#chatFab').dataset.tip=isAdmin?"צ'אטים עם משתמשים":"צ'אט עם ניהול האתר";
+  chatTick();
+}
+$('#chatFab').addEventListener('click',()=>{
+  if(isAdmin){ showView('adminView'); $('#tabChatsBtn').click(); return; }
+  chatOpen=!chatOpen; $('#chatPanel').hidden=!chatOpen;
+  if(chatOpen){ chatSig=''; $('#chatMsgs').dataset.first='0'; loadChat().then(()=>{ $('#chatText').focus(); }); chatTick(); }
 });
-async function loadAdminTickets(){
-  const box=$('#admTickets'); const r=await sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(200);
-  if(r.error){ console.error(r.error); empty(box,'אי אפשר לטעון פניות.'); return; }
-  const open=r.data.filter(t=>t.status==='open').length;
-  $('#tabTicketsBtn').textContent='פניות'+(open?' ('+open+')':'');
-  if(!r.data.length){ empty(box,'אין פניות.'); return; }
-  box.textContent='';
-  r.data.forEach(t=>{
-    const c=mk('div','tk'+(t.status==='open'?' tkopen':'')); const h=mk('div','tkh');
-    h.append(mk('b','',t.subject),mk('span','muted',' · '+(t.user_name||'')+' ('+t.user_email+') · '+fdt(t.created_at)+' · '+tkLabel(t)));
-    c.append(h,mk('p','tkb',t.body));
-    const ta=document.createElement('textarea'); ta.value=t.reply||''; ta.placeholder='תשובה למשתמש (תוצג לו באתר, באיזור האישי)'; ta.maxLength=5000; c.appendChild(ta);
-    const acts=mk('div','controls');
-    acts.append(
-      btn('שמירת תשובה וסימון כטופל','',async()=>{ const u=await sb.from('tickets').update({reply:ta.value.trim()||null,status:'done'}).eq('id',t.id); if(u.error){ toast('השמירה נכשלה'); return; } toast('נשמר'); loadAdminTickets(); }),
-      btn(t.status==='open'?'סימון כטופל':'החזרה לפתוח','',async()=>{ const u=await sb.from('tickets').update({status:t.status==='open'?'done':'open'}).eq('id',t.id); if(u.error){ toast('העדכון נכשל'); return; } loadAdminTickets(); }),
-      btn('מחיקה','danger',async()=>{ if(!confirm('למחוק את הפנייה?')) return; const d=await sb.from('tickets').delete().eq('id',t.id); if(d.error){ toast('המחיקה נכשלה'); return; } loadAdminTickets(); })
-    );
-    c.appendChild(acts); box.appendChild(c);
+$('#chatClose').addEventListener('click',()=>{ chatOpen=false; $('#chatPanel').hidden=true; chatTick(); });
+async function sendChat(){
+  const t=$('#chatText'), body=t.value.trim(); if(!body||!user) return;
+  $('#chatSend').disabled=true;
+  const r=await sb.from('chat_messages').insert({body:body});
+  $('#chatSend').disabled=false;
+  if(r.error){ toast('השליחה נכשלה'); console.error(r.error); return; }
+  t.value=''; chatSig=''; loadChat();
+}
+$('#chatSend').addEventListener('click',sendChat);
+$('#chatText').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendChat(); } });
+/* צד המנהלת */
+async function loadThreads(){
+  const r=await sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(600);
+  if(r.error){ console.error(r.error); return; }
+  const m=new Map();
+  r.data.forEach(x=>{ let t=m.get(x.thread_user); if(!t){ t={id:x.thread_user,name:x.thread_name,email:x.thread_email,last:x,unread:0}; m.set(x.thread_user,t); } if(!x.from_admin&&!x.read) t.unread++; });
+  const list=[...m.values()];
+  const sig=list.map(t=>t.id+t.last.id+t.unread).join('|')+curThread; if(sig===thrSig) return; thrSig=sig;
+  const box=$('#chList'); box.textContent='';
+  if(!list.length){ empty(box,'עדיין אין שיחות.'); return; }
+  list.forEach(t=>{
+    const b=mk('button','chitem'+(t.id===curThread?' on':'')); b.type='button';
+    const n=mk('b','',t.name||t.email||''); if(t.unread) n.appendChild(mk('span','u',String(t.unread)));
+    b.append(n,mk('span','p',(t.last.from_admin?'את: ':'')+t.last.body),mk('span','p',fdt(t.last.created_at)));
+    b.addEventListener('click',()=>{ curThread=t.id; $('#chHead').textContent=(t.name||'')+' ('+(t.email||'')+')'; $('#chAMsgs').dataset.first='0'; thrSig=''; $('#chView').hidden=false; loadThread(t.id); loadThreads(); });
+    box.appendChild(b);
   });
 }
+async function loadThread(id,quiet){
+  const r=await sb.from('chat_messages').select('*').eq('thread_user',id).order('created_at',{ascending:true}).limit(500);
+  if(r.error||curThread!==id) return;
+  drawMsgs($('#chAMsgs'),r.data,true);
+  if(r.data.some(m=>!m.from_admin&&!m.read)){ await sb.from('chat_messages').update({read:true}).eq('thread_user',id).eq('from_admin',false).eq('read',false); thrSig=''; pollUnread(); loadThreads(); }
+}
+async function sendAdminChat(){
+  const t=$('#chAText'), body=t.value.trim(); if(!body||!curThread) return;
+  $('#chASend').disabled=true;
+  const r=await sb.from('chat_messages').insert({thread_user:curThread,body:body});
+  $('#chASend').disabled=false;
+  if(r.error){ toast('השליחה נכשלה'); console.error(r.error); return; }
+  t.value=''; thrSig=''; loadThread(curThread); loadThreads();
+}
+$('#chASend').addEventListener('click',sendAdminChat);
+$('#chAText').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendAdminChat(); } });
+$('#chDel').addEventListener('click',async()=>{
+  if(!curThread||!confirm('למחוק את כל השיחה?')) return;
+  const d=await sb.from('chat_messages').delete().eq('thread_user',curThread); if(d.error){ toast('המחיקה נכשלה'); return; }
+  curThread=null; thrSig=''; $('#chView').hidden=true; loadThreads(); pollUnread();
+});
+$('#tabChatsBtn').addEventListener('click',()=>{ thrSig=''; loadThreads(); chatTick(); });
 let subs=[], latest=null, approvedList=[];
 $('#mPiece').addEventListener('change',()=>{
   const w=approvedList.find(x=>x.id===$('#mPiece').value); if(!w) return;
