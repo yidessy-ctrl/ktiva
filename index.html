@@ -110,6 +110,12 @@ body.dark .quote{background:#2b2540}
 .quote footer{margin-top:8px;color:var(--muted);font-size:.9rem}
 .avatar{width:72px;height:72px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;background:linear-gradient(135deg,#c9b8ee,#7a5fc0)}
 .alink{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.stat{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;background:var(--tint);color:var(--head);font-size:.85rem}
+.stat.new{background:#e0527f;color:#fff;font-weight:700}
+.mysum{background:linear-gradient(135deg,#f6effb,#fbeef4);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--head)}
+#navAcc{position:relative}
+.navbadge{position:absolute;top:-6px;inset-inline-start:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0527f;color:#fff;font-size:.72rem;font-weight:700;line-height:20px;text-align:center}
+#rLike.on{background:#fde6ef;border-color:#e0527f;color:#c2325f}
 #annBox:empty{display:none}
 .ann{position:relative;background:linear-gradient(135deg,#f6effb,#efe8fb);border:1px solid var(--line);border-radius:20px;padding:16px 46px 16px 18px;margin-bottom:14px;box-shadow:0 2px 4px var(--shadow)}
 body.dark .ann{background:#2b2540}
@@ -319,6 +325,7 @@ body.dark #toast{color:#1b1530}
     <div class="body" id="rBody"></div>
     <div class="rnav no-print" id="rNav"></div>
     <div class="actbar no-print">
+      <button type="button" class="small" id="rLike" hidden aria-label="אהבתי">♡ <span id="rLikeN">0</span></button>
       <button type="button" class="small" id="rSave">☆ שמירה באיזור האישי</button>
       <button type="button" class="small" id="rLink">🔗 העתקת קישור לקטע</button>
       <button type="button" class="small" id="rPrint">הדפסה</button>
@@ -391,7 +398,8 @@ body.dark #toast{color:#1b1530}
   </div>
 
   <h2 class="sec">הקטעים ששלחתי</h2>
-  <div class="card"><div id="myList" class="wlist"></div></div>
+  <div class="card"><p id="mySum" class="mysum" hidden></p>
+    <div id="myList" class="wlist"></div></div>
 
   <h2 class="sec">הגדרות חשבון</h2>
   <div class="card">
@@ -689,7 +697,7 @@ sb.auth.onAuthStateChange((ev,session)=>{
     if(!user){ chatInit(); if(!recovering) showView('authView'); return; }
     if(!prev || prev.id!==user.id){
       await checkAdmin();
-      loadAnnouncements(); chatInit();
+      loadAnnouncements(); chatInit(); loadStats();
       if(recovering){ showView('resetView'); return; }
       if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) route(); else showView('listView');
     }
@@ -802,7 +810,7 @@ async function openPiece(id){
   showView('readView');
   $('#rTitle').textContent='טוען...'; $('#rMeta').textContent=''; $('#rBody').textContent='';
   const r=await sb.from('writings').select('*').eq('id',id).maybeSingle();
-  if(r.error||!r.data){ cur=null; $('#rTitle').textContent='הקטע לא נמצא'; $('#rMeta').textContent='ייתכן שהקישור שגוי או שהקטע עוד לא פורסם.'; $('#rSave').hidden=true; $('#rLink').hidden=true; $('#cmBox').hidden=true; return; }
+  if(r.error||!r.data){ cur=null; $('#rTitle').textContent='הקטע לא נמצא'; $('#rMeta').textContent='ייתכן שהקישור שגוי או שהקטע עוד לא פורסם.'; $('#rSave').hidden=true; $('#rLink').hidden=true; $('#cmBox').hidden=true; $('#rLike').hidden=true; return; }
   cur=r.data; $('#rSave').hidden=false; $('#rLink').hidden=false;
   $('#rTitle').textContent=cur.title;
   const rm=$('#rMeta'); rm.textContent='';
@@ -828,7 +836,8 @@ async function openPiece(id){
   }
   const s=await sb.from('saved_writings').select('writing_id').eq('writing_id',id).maybeSingle();
   curSaved=!!(s.data); paintSave();
-  loadComments();
+  loadComments(); loadLike();
+  if(cur.author_id===user.id||cur.pen_name_id) sb.rpc('mark_writing_seen',{w:cur.id}).then(()=>loadStats());
 }
 function paintSave(){ $('#rSave').textContent=curSaved?'★ שמור באיזור האישי (להסרה ללחוץ)':'☆ שמירה באיזור האישי'; }
 $('#rSave').addEventListener('click',async()=>{
@@ -914,15 +923,17 @@ async function loadSaved(){
   rows.forEach(x=>{ const w=x.writings; box.appendChild(card(w,[btn('הסרה מהשמורים','',async()=>{ const d=await sb.from('saved_writings').delete().eq('writing_id',w.id); if(d.error){ toast('הפעולה נכשלה'); return; } loadSaved(); })])); });
 }
 async function loadMine(){
-  const box=$('#myList');
+  const box=$('#myList'); await loadStats();
   let q=sb.from('writings').select('*').order('created_at',{ascending:false}).limit(200);
   q=PENS.length? q.or('author_id.eq.'+user.id+',pen_name_id.in.('+PENS.map(p=>p.id).join(',')+')') : q.eq('author_id',user.id);
   const r=await q;
   if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים שלך.'); console.error(r.error); return; }
   if(!r.data.length){ empty(box,'עדיין לא שלחתם קטעים.'); return; }
   box.textContent='';
+  { let nl=0,nc=0; Object.values(STATS).forEach(x=>{ nl+=x.new_likes||0; nc+=x.new_comments||0; }); const sm=$('#mySum'); sm.hidden=!(nl||nc); sm.textContent=(nl?(nl===1?'לב חדש':nl+' לבבות חדשים'):'')+(nl&&nc?' ו-':'')+(nc?(nc===1?'תגובה חדשה':nc+' תגובות חדשות'):'')+' על הקטעים שלך. פתחו קטע כדי לסמן אותו כנצפה.'; }
   r.data.forEach(row=>{
     const acts=[chip(row.status)];
+    const st=STATS[row.id]; if(st&&row.status==='approved'){ acts.push(statChip('♥',st.likes,st.new_likes,'לבבות')); acts.push(statChip('💬',st.comments,st.new_comments,'תגובות')); }
     if(row.status!=='approved'||isAdmin){ acts.push(btn('עריכה','',()=>editMine(row))); acts.push(btn('מחיקה','danger',()=>removeWriting(row,loadMine))); }
     if(row.status==='approved') acts.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id)));
     const cd=card(row,acts);
@@ -1298,6 +1309,38 @@ async function openPen(id){
   if(!w.data.length){ empty($('#auList'),'עדיין אין קטעים מפורסמים.'); return; }
   w.data.forEach(row=>$('#auList').appendChild(card(row)));
 }
+
+/* --- לבבות והתראות לכותבת --- */
+let STATS={}, curLiked=false, curLikes=0;
+function paintNavBadge(){
+  let n=0; Object.values(STATS).forEach(x=>{ n+=(x.new_likes||0)+(x.new_comments||0); });
+  let b=$('#navAcc .navbadge'); if(!n){ if(b) b.remove(); return; }
+  if(!b){ b=mk('span','navbadge'); $('#navAcc').appendChild(b); } b.textContent=n>99?'99+':n;
+}
+async function loadStats(){
+  if(!user) return;
+  const r=await sb.rpc('my_writing_stats'); STATS={};
+  if(!r.error&&Array.isArray(r.data)) r.data.forEach(x=>{ STATS[x.id]=x; });
+  paintNavBadge();
+}
+function statChip(icon,total,fresh,word){
+  const c=mk('span','stat'+(fresh?' new':''),icon+' '+total+(fresh?' · '+(fresh===1?(word==='תגובות'?'חדשה':'חדש'):fresh+' '+(word==='תגובות'?'חדשות':'חדשים')):'')); c.title=total+' '+word; return c;
+}
+function paintLike(){ const b=$('#rLike'); b.classList.toggle('on',curLiked); b.firstChild.textContent=curLiked?'♥ ':'♡ '; $('#rLikeN').textContent=curLikes; b.setAttribute('aria-pressed',curLiked); }
+async function loadLike(){
+  const w=cur; const b=$('#rLike');
+  if(!w||w.status!=='approved'){ b.hidden=true; return; }
+  const [c,m]=await Promise.all([sb.rpc('like_count',{w:w.id}), sb.from('likes').select('writing_id').eq('writing_id',w.id).maybeSingle()]);
+  if(!cur||cur.id!==w.id) return;
+  curLikes=(c&&typeof c.data==='number')?c.data:0; curLiked=!!(m&&m.data); b.hidden=false; paintLike();
+}
+$('#rLike').addEventListener('click',async()=>{
+  if(!cur) return; const b=$('#rLike'); b.disabled=true; const id=cur.id;
+  const r=curLiked? await sb.from('likes').delete().eq('writing_id',id) : await sb.from('likes').insert({writing_id:id});
+  b.disabled=false;
+  if(r.error){ toast('הפעולה נכשלה'); console.error(r.error); return; }
+  curLiked=!curLiked; curLikes=Math.max(0,curLikes+(curLiked?1:-1)); paintLike();
+});
 let subs=[], latest=null, approvedList=[];
 $('#mPiece').addEventListener('change',()=>{
   const w=approvedList.find(x=>x.id===$('#mPiece').value); if(!w) return;
