@@ -348,6 +348,24 @@ body.dark #toast{color:#1b1530}
     <p id="profileMsg" class="st" role="status"></p>
   </div>
 
+  <h2 class="sec">הכינויים שלי</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0" id="mpInfo"></p>
+    <p class="muted" style="margin-top:0;font-size:.9rem">כינוי הוא שם בדוי עם דף סופרת משלו. קוראי האתר לא יראו שהקטעים בכינוי הם שלכם. מנהלת האתר יכולה לראות מי מאחורי כל כינוי.</p>
+    <div id="mpList"></div>
+    <div id="mpForm">
+      <label for="mpName">כינוי</label>
+      <input id="mpName" maxlength="60">
+      <label for="mpBio">קצת על הכינוי (יוצג בדף שלו)</label>
+      <textarea id="mpBio" maxlength="500" rows="3"></textarea>
+      <div class="controls" style="margin-top:14px">
+        <button class="small" id="mpSave" type="button">הוספת כינוי</button>
+        <button class="small" id="mpCancel" type="button" hidden>ביטול עריכה</button>
+      </div>
+      <p id="mpMsg" class="st" role="status"></p>
+    </div>
+  </div>
+
   <h2 class="sec">הקטעים ששמרתי</h2>
   <div class="card"><div id="savedList" class="wlist"></div></div>
 
@@ -359,6 +377,8 @@ body.dark #toast{color:#1b1530}
       <input id="wTitle" maxlength="150">
       <label for="wCategory">קטגוריה</label>
       <select id="wCategory"></select>
+        <div id="wAsRow" hidden><label for="wAs">שליחה בתור</label>
+        <select id="wAs"><option value="">אני (השם שלי)</option></select></div>
       <label for="wBody">הטקסט</label>
       <textarea id="wBody" class="big" maxlength="60000"></textarea>
       <div class="controls" style="margin-top:14px">
@@ -389,6 +409,7 @@ body.dark #toast{color:#1b1530}
     <button type="button" role="tab" data-tab="tabAll" aria-selected="false">כל הקטעים</button>
     <button type="button" role="tab" data-tab="tabNew" aria-selected="false" id="tabNewBtn">הוספת קטע</button>
     <button type="button" role="tab" data-tab="tabCats" aria-selected="false">קטגוריות</button>
+    <button type="button" role="tab" data-tab="tabPens" aria-selected="false">כינויים</button>
     <button type="button" role="tab" data-tab="tabChats" aria-selected="false" id="tabChatsBtn">צ'אטים</button>
     <button type="button" role="tab" data-tab="tabAnn" aria-selected="false">הודעות באתר</button>
     <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
@@ -407,7 +428,9 @@ body.dark #toast{color:#1b1530}
         <input id="aTitle" maxlength="150">
         <label for="aCategory">קטגוריה (אפשר להוסיף קטגוריות בלשונית “קטגוריות”)</label>
         <select id="aCategory"></select>
-        <label for="aAuthor">שם המחבר (לא חובה, אם ריק יופיע השם שלך)</label>
+        <label for="aAs">פרסום בתור</label>
+        <select id="aAs"><option value="">אני (השם הרגיל שלי)</option></select>
+        <label for="aAuthor">או שם מחבר אחר חד-פעמי (לא חובה, מתעלם ממנו אם בחרת כינוי)</label>
         <input id="aAuthor" maxlength="80">
         <label for="aBody">הטקסט</label>
         <textarea id="aBody" class="big" maxlength="60000"></textarea>
@@ -417,6 +440,13 @@ body.dark #toast{color:#1b1530}
         </div>
       </form>
       <p id="aMsg" class="st" role="status"></p>
+    </div>
+  </div>
+  <div id="tabPens" hidden>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">כל הכינויים באתר</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">כאן רואים את כל הכינויים ומי מאחוריהם (רק את רואה את זה). את הכינויים שלך יוצרים באיזור האישי ← “הכינויים שלי”, ללא הגבלת מספר.</p>
+      <div id="pnList"></div>
     </div>
   </div>
   <div id="tabCats" hidden>
@@ -570,6 +600,7 @@ async function copyLink(id){
 /* --- מסכים --- */
 const VIEWS=['authView','resetView','listView','catView','readView','authorView','accountView','adminView'];
 const AU_RE=/^#\/a\/([0-9a-fA-F-]{36})(?:\/(.*))?$/;
+const PEN_RE=/^#\/p\/([0-9a-fA-F-]{36})$/;
 const CAT_RE=/^#\/c\/([0-9a-fA-F-]{36}|all)$/;
 let user=null, isAdmin=false, currentView='authView', recovering=/type=recovery/.test(location.hash);
 function showView(id){
@@ -582,15 +613,15 @@ function showView(id){
   if(id==='accountView') loadAccount();
   if(id==='adminView') loadAdmin();
 }
-function leavePiece(){ if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
+function leavePiece(){ if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
 function go(id){ leavePiece(); showView(id); }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 $('#siteName').addEventListener('click',()=>{ if(user) go('listView'); });
 $('#readBack').addEventListener('click',()=>go('listView'));
 function route(){
   if(!user||recovering) return;
-  const m=ID_RE.exec(location.hash), mc=CAT_RE.exec(location.hash), ma=AU_RE.exec(location.hash);
-  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(ma){ openAuthor(ma[1],ma[2]?decodeURIComponent(ma[2]):''); } else if(['readView','catView','authorView','authView','resetView'].includes(currentView)){ showView('listView'); }
+  const m=ID_RE.exec(location.hash), mc=CAT_RE.exec(location.hash), ma=AU_RE.exec(location.hash), mp=PEN_RE.exec(location.hash);
+  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(ma){ openAuthor(ma[1],ma[2]?decodeURIComponent(ma[2]):''); } else if(mp){ openPen(mp[1]); } else if(['readView','catView','authorView','authView','resetView'].includes(currentView)){ showView('listView'); }
 }
 window.addEventListener('hashchange',route);
 
@@ -660,7 +691,7 @@ sb.auth.onAuthStateChange((ev,session)=>{
       await checkAdmin();
       loadAnnouncements(); chatInit();
       if(recovering){ showView('resetView'); return; }
-      if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)) route(); else showView('listView');
+      if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) route(); else showView('listView');
     }
   },0);
 });
@@ -775,7 +806,7 @@ async function openPiece(id){
   cur=r.data; $('#rSave').hidden=false; $('#rLink').hidden=false;
   $('#rTitle').textContent=cur.title;
   const rm=$('#rMeta'); rm.textContent='';
-  if(cur.author_name&&cur.author_id){ const al=mk('button','alink',cur.author_name); al.type='button'; al.addEventListener('click',()=>{ location.hash='#/a/'+cur.author_id+'/'+encodeURIComponent(cur.author_name); }); rm.appendChild(al); }
+  if(cur.author_name&&(cur.pen_name_id||cur.author_id)){ const al=mk('button','alink',cur.author_name); al.type='button'; al.addEventListener('click',()=>{ location.hash=cur.pen_name_id?'#/p/'+cur.pen_name_id:'#/a/'+cur.author_id+'/'+encodeURIComponent(cur.author_name); }); rm.appendChild(al); }
   else if(cur.author_name) rm.appendChild(document.createTextNode(cur.author_name));
   rm.appendChild(document.createTextNode([ '',fd(cur.approved_at||cur.created_at),cur.status!=='approved'?'(עדיין לא פורסם)':''].filter((x,i)=>i==0||x).join(' · ')));
   $('#rBody').textContent=cur.body;
@@ -816,7 +847,7 @@ function editor(ids,admin,after){
   const catEl=()=>$(ids.category);
   let editId=null;
   const msg=$(ids.msg), sendB=$(ids.send), cancelB=$(ids.cancel), draftB=ids.draft?$(ids.draft):null;
-  function reset(){ editId=null; catEl().value=''; $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
+  function reset(){ editId=null; if(ids.as) $(ids.as).value=''; catEl().value=''; $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
   cancelB.addEventListener('click',()=>{ reset(); say(msg,''); });
   async function save(asDraft){
     const title=$(ids.title).value.trim(), body=$(ids.body).value.trim();
@@ -824,8 +855,13 @@ function editor(ids,admin,after){
     if(!body){ say(msg,'כתבו את הטקסט.','error'); return; }
     sendB.disabled=true; if(draftB) draftB.disabled=true; say(msg,'שומר...');
     const row={title:title,body:body,category:catEl().value.trim()||null};
-    if(admin){ row.status='approved'; if($(ids.author).value.trim()) row.author_name=$(ids.author).value.trim(); }
-    else row.status=asDraft?'draft':'pending';
+    if(admin){
+      row.status='approved';
+      const pid=ids.as?$(ids.as).value:'';
+      if(pid){ const pp=PENS.find(x=>x.id===pid); row.pen_name_id=pid; if(pp) row.author_name=pp.name; }
+      else { row.pen_name_id=null; row.author_name=$(ids.author).value.trim()||((user.user_metadata&&user.user_metadata.full_name)||(user.email||'').split('@')[0]); }
+    }
+    else { row.status=asDraft?'draft':'pending'; if(ids.as) row.pen_name_id=$(ids.as).value||null; }
     const r=editId? await sb.from('writings').update(row).eq('id',editId) : await sb.from('writings').insert(row);
     sendB.disabled=false; if(draftB) draftB.disabled=false;
     if(r.error){ say(msg,'השמירה נכשלה. נסו שוב.','error'); console.error(r.error); return; }
@@ -837,14 +873,15 @@ function editor(ids,admin,after){
   if(draftB) draftB.addEventListener('click',()=>save(true));
   return function edit(row){
     editId=row.id; catEl().value=row.category||''; $(ids.title).value=row.title; $(ids.body).value=row.body;
-    if(ids.author) $(ids.author).value=row.author_name||'';
+    if(ids.as) $(ids.as).value=row.pen_name_id||'';
+    if(ids.author) $(ids.author).value=row.pen_name_id?'':(row.author_name||'');
     cancelB.hidden=false; sendB.textContent=admin?'שמירת שינויים':'שמירה ושליחה לאישור';
     if(ids.head) $(ids.head).textContent='עריכת קטע';
     say(msg,''); $(ids.title).scrollIntoView({behavior:'smooth',block:'center'});
   };
 }
-let editMine=editor({title:'#wTitle',category:'#wCategory',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel',draft:'#wDraft'},false,()=>loadMine());
-let editAdmin=editor({title:'#aTitle',category:'#aCategory',body:'#aBody',author:'#aAuthor',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
+let editMine=editor({title:'#wTitle',category:'#wCategory',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel',draft:'#wDraft',as:'#wAs'},false,()=>loadMine());
+let editAdmin=editor({title:'#aTitle',category:'#aCategory',body:'#aBody',author:'#aAuthor',as:'#aAs',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
 
 async function removeWriting(row,after){
   if(!confirm('למחוק את "'+row.title+'"? אי אפשר לבטל.')) return;
@@ -860,7 +897,7 @@ function loadAccount(){
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
   $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
   sb.from('profiles').select('bio').eq('user_id',user.id).maybeSingle().then(r=>{ $('#pBio').value=(r&&r.data&&r.data.bio)||''; });
-  loadSaved(); loadMine(); loadCategories();
+  loadSaved(); loadMyPens().then(loadMine); loadCategories();
 }
 $('#pSave').addEventListener('click',async()=>{
   const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
@@ -878,7 +915,9 @@ async function loadSaved(){
 }
 async function loadMine(){
   const box=$('#myList');
-  const r=await sb.from('writings').select('*').eq('author_id',user.id).order('created_at',{ascending:false}).limit(200);
+  let q=sb.from('writings').select('*').order('created_at',{ascending:false}).limit(200);
+  q=PENS.length? q.or('author_id.eq.'+user.id+',pen_name_id.in.('+PENS.map(p=>p.id).join(',')+')') : q.eq('author_id',user.id);
+  const r=await q;
   if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים שלך.'); console.error(r.error); return; }
   if(!r.data.length){ empty(box,'עדיין לא שלחתם קטעים.'); return; }
   box.textContent='';
@@ -928,7 +967,7 @@ function adminActs(row){
 }
 async function loadAdmin(){
   if(!isAdmin) return;
-  await loadCategories(); loadAdminAnn();
+  await loadCategories(); loadAdminAnn(); loadPens(); loadMyPens();
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
   r.data=r.data.filter(x=>x.status!=='draft');
@@ -1194,6 +1233,71 @@ async function openAuthor(id,name){
 $('#auBack').addEventListener('click',()=>go('listView'));
 $('#auEdit').addEventListener('click',()=>go('accountView'));
 $('#btnMyPage').addEventListener('click',()=>{ const n=$('#pName').value.trim()||(user.user_metadata&&user.user_metadata.full_name)||(user.email||'').split('@')[0]; location.hash='#/a/'+user.id+'/'+encodeURIComponent(n); });
+
+/* --- כינויים --- */
+let PENS=[], editPen=null;
+function fillPenSelect(){
+  [['#aAs'],['#wAs']].forEach(([q])=>{ const sel=$(q); if(!sel) return; const keep=sel.value; sel.length=1;
+    PENS.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='הכינוי: '+p.name; sel.appendChild(o); });
+    if(PENS.some(p=>p.id===keep)) sel.value=keep; });
+  $('#wAsRow').hidden=!PENS.length;
+}
+const penErr=e=>{ const m=(e&&(e.message||''))+''; return /limit/i.test(m)?'הגעת למקסימום של 2 כינויים. אפשר למחוק כינוי קיים (אם אין בו קטעים).':(e&&e.code==='23505')||/duplicate|unique/i.test(m)?'כינוי כזה כבר קיים. בחרו שם אחר.':'הפעולה נכשלה. נסו שוב.'; };
+async function loadMyPens(){
+  const r=await sb.from('pen_owners').select('pen_id,pen_names(id,name,bio)').eq('owner_id',user.id);
+  if(r.error){ console.error(r.error); PENS=[]; } else PENS=(r.data||[]).map(x=>x.pen_names).filter(Boolean);
+  fillPenSelect();
+  $('#mpInfo').textContent=isAdmin?'כמנהלת אפשר ליצור כמה כינויים שרוצים.':'אפשר ליצור עד 2 כינויים. יש לך '+PENS.length+' מתוך 2.';
+  $('#mpForm').hidden=!isAdmin&&PENS.length>=2&&!editPen;
+  const box=$('#mpList'); box.textContent=''; if(!PENS.length) { box.appendChild(mk('p','muted','עדיין אין לך כינויים.')); }
+  PENS.forEach(p=>{
+    const c=mk('div','tk'); const h=mk('div','tkh'); h.appendChild(mk('b','',p.name)); c.appendChild(h); if(p.bio) c.appendChild(mk('p','tkb',p.bio));
+    const acts=mk('div','controls');
+    acts.append(
+      btn('עריכה','',()=>{ editPen=p.id; $('#mpName').value=p.name; $('#mpBio').value=p.bio||''; $('#mpSave').textContent='שמירת שינויים'; $('#mpCancel').hidden=false; $('#mpForm').hidden=false; $('#mpName').focus(); }),
+      btn('דף הכינוי','',()=>{ location.hash='#/p/'+p.id; }),
+      btn('מחיקה','danger',async()=>{ if(!confirm('למחוק את הכינוי "'+p.name+'"?')) return; const d=await sb.from('pen_names').delete().eq('id',p.id); if(d.error){ toast('אי אפשר למחוק כינוי שיש בו קטעים. מחקו אותם או העבירו לשם אחר קודם.'); return; } loadMyPens(); })
+    );
+    c.appendChild(acts); box.appendChild(c);
+  });
+}
+function resetPen(){ editPen=null; $('#mpName').value=''; $('#mpBio').value=''; $('#mpSave').textContent='הוספת כינוי'; $('#mpCancel').hidden=true; }
+$('#mpCancel').addEventListener('click',()=>{ resetPen(); say($('#mpMsg'),''); loadMyPens(); });
+$('#mpSave').addEventListener('click',async()=>{
+  const msg=$('#mpMsg'), name=$('#mpName').value.trim(), bio=$('#mpBio').value.trim()||null;
+  if(!name){ say(msg,'כתבו כינוי.','error'); return; }
+  const r=editPen? await sb.from('pen_names').update({name:name,bio:bio}).eq('id',editPen) : await sb.rpc('create_pen_name',{p_name:name,p_bio:bio});
+  if(r.error){ say(msg,penErr(r.error),'error'); console.error(r.error); return; }
+  say(msg,editPen?'הכינוי עודכן. קטעים קיימים יציגו את השם החדש אחרי שתערכו ותשמרו אותם.':'הכינוי נוצר. אפשר לבחור אותו בשדה “שליחה בתור” כשמוסיפים קטע.','ok'); resetPen(); loadMyPens();
+});
+async function loadPens(){
+  const [r,o]=await Promise.all([sb.from('pen_names').select('*').order('created_at',{ascending:true}), sb.rpc('admin_pen_owners')]);
+  if(r.error){ console.error(r.error); return; }
+  const owners={}; (o.data||[]).forEach(x=>{ owners[x.pen_id]=x; });
+  const box=$('#pnList'); if(!r.data.length){ empty(box,'עדיין אין כינויים.'); return; } box.textContent='';
+  r.data.forEach(p=>{
+    const ow=owners[p.id]; const mine=ow&&ow.owner_id===user.id;
+    const c=mk('div','tk'); const h=mk('div','tkh'); h.append(mk('b','',p.name),mk('span','muted',' · '+(mine?'שלך':(ow?'של '+ow.email:'ללא בעלים')))); c.appendChild(h); if(p.bio) c.appendChild(mk('p','tkb',p.bio));
+    const acts=mk('div','controls');
+    acts.append(
+      btn('דף הכינוי','',()=>{ location.hash='#/p/'+p.id; }),
+      btn('מחיקה','danger',async()=>{ if(!confirm('למחוק את הכינוי "'+p.name+'"?')) return; const d=await sb.from('pen_names').delete().eq('id',p.id); if(d.error){ toast('אי אפשר למחוק כינוי שיש בו קטעים.'); return; } loadPens(); loadMyPens(); })
+    );
+    c.appendChild(acts); box.appendChild(c);
+  });
+}
+async function openPen(id){
+  showView('authorView'); $('#auName').textContent=''; $('#auBio').textContent=''; $('#auCount').textContent=''; $('#auList').textContent=''; $('#auEditRow').hidden=true;
+  const [w,p]=await Promise.all([
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,pen_name_id').eq('status','approved').eq('pen_name_id',id).order('approved_at',{ascending:false}).limit(200),
+    sb.from('pen_names').select('name,bio').eq('id',id).maybeSingle()
+  ]);
+  const nm=(p&&p.data&&p.data.name)||'סופרת'; $('#auName').textContent=nm; $('#auAvatar').textContent=nm.trim().charAt(0); $('#auBio').textContent=(p&&p.data&&p.data.bio)||'';
+  if(w.error){ empty($('#auList'),'לא הצלחנו לטעון את הקטעים.'); return; }
+  $('#auCount').textContent=w.data.length?(w.data.length+' קטעים באתר'):'';
+  if(!w.data.length){ empty($('#auList'),'עדיין אין קטעים מפורסמים.'); return; }
+  w.data.forEach(row=>$('#auList').appendChild(card(row)));
+}
 let subs=[], latest=null, approvedList=[];
 $('#mPiece').addEventListener('change',()=>{
   const w=approvedList.find(x=>x.id===$('#mPiece').value); if(!w) return;
