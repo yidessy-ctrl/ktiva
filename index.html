@@ -373,6 +373,22 @@ body.dark #toast{color:#1b1530}
     </div>
   </div>
 
+  <h2 class="sec">בקשה לפינה אישית</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">רוצות בלוג, סיפור בהמשכים או פינה קבועה משלכן? שלחו בקשה. אם המנהלת תאשר, תיפתח קטגוריה ששייכת רק לכן: אף אחת אחרת לא תוכל לשלוח אליה קטעים.</p>
+    <div id="myCols"></div>
+    <label for="crKind">מה תרצו?</label>
+    <select id="crKind"><option value="blog">בלוג</option><option value="serial">סיפור בהמשכים</option><option value="corner">פינה קבועה</option></select>
+    <label for="crName">שם מוצע לפינה</label>
+    <input id="crName" maxlength="60">
+    <label for="crDesc">ספרו בקצרה מה תכתבו שם</label>
+    <textarea id="crDesc" maxlength="500" rows="3"></textarea>
+    <div class="controls" style="margin-top:14px"><button class="small" id="crSend" type="button">שליחת בקשה</button></div>
+    <p id="crMsg" class="st" role="status"></p>
+    <h3 class="sub">הבקשות שלי</h3>
+    <div id="myReqs"></div>
+  </div>
+
   <h2 class="sec">הקטעים ששמרתי</h2>
   <div class="card"><div id="savedList" class="wlist"></div></div>
 
@@ -418,6 +434,7 @@ body.dark #toast{color:#1b1530}
     <button type="button" role="tab" data-tab="tabNew" aria-selected="false" id="tabNewBtn">הוספת קטע</button>
     <button type="button" role="tab" data-tab="tabCats" aria-selected="false">קטגוריות</button>
     <button type="button" role="tab" data-tab="tabPens" aria-selected="false">כינויים</button>
+    <button type="button" role="tab" data-tab="tabReqs" aria-selected="false" id="tabReqsBtn">בקשות לפינה</button>
     <button type="button" role="tab" data-tab="tabChats" aria-selected="false" id="tabChatsBtn">צ'אטים</button>
     <button type="button" role="tab" data-tab="tabAnn" aria-selected="false">הודעות באתר</button>
     <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
@@ -449,6 +466,9 @@ body.dark #toast{color:#1b1530}
       </form>
       <p id="aMsg" class="st" role="status"></p>
     </div>
+  </div>
+  <div id="tabReqs" hidden>
+    <div class="card"><p class="muted" style="margin-top:0;font-size:.9rem">כשכותבת מבקשת בלוג, סיפור בהמשכים או פינה, כאן מאשרים. אישור יוצר קטגוריה ששייכת רק לה: רק היא (ואת) יכולות לשלוח אליה קטעים.</p><div id="reqList"></div></div>
   </div>
   <div id="tabPens" hidden>
     <div class="card">
@@ -740,7 +760,7 @@ function fillCatSelects(){
   ['#wCategory','#aCategory'].forEach(id=>{
     const el=$(id), v=el.value; el.textContent='';
     const o0=document.createElement('option'); o0.value=''; o0.textContent='ללא קטגוריה'; el.appendChild(o0);
-    CATS.forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=c.name; el.appendChild(o); });
+    CATS.filter(c=>id==='#aCategory'||!c.owner_id||(user&&c.owner_id===user.id)).forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=(c.owner_id?'🔒 ':'')+c.name; el.appendChild(o); });
     el.value=[...el.options].some(o=>o.value===v)?v:'';
   });
 }
@@ -795,7 +815,7 @@ async function openCategory(id,keep){
   if(id!=='all'&&!c){ $('#cvTitle').textContent='הקטגוריה לא נמצאה'; $('#cvDesc').textContent=''; $('#cvLink').hidden=true; return; }
   $('#cvLink').hidden=false;
   $('#cvTitle').textContent=c?c.name:'כל הקטעים';
-  $('#cvDesc').textContent=c?(c.description||''):'כל מה שפורסם באתר';
+  $('#cvDesc').textContent=c?[(c.owner_name?'הפינה של '+c.owner_name:''),c.description||''].filter(Boolean).join(' · '):'כל מה שפורסם באתר';
   let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:$('#cvSort').value==='old'}).limit(500);
   if(c) q=q.eq('category',c.name);
   const r=await q;
@@ -906,7 +926,7 @@ function loadAccount(){
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
   $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
   sb.from('profiles').select('bio').eq('user_id',user.id).maybeSingle().then(r=>{ $('#pBio').value=(r&&r.data&&r.data.bio)||''; });
-  loadSaved(); loadMyPens().then(loadMine); loadCategories();
+  loadSaved(); loadMyPens().then(loadMine); loadCategories().then(loadMyColumns);
 }
 $('#pSave').addEventListener('click',async()=>{
   const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
@@ -978,7 +998,7 @@ function adminActs(row){
 }
 async function loadAdmin(){
   if(!isAdmin) return;
-  await loadCategories(); loadAdminAnn(); loadPens(); loadMyPens();
+  await loadCategories(); loadAdminAnn(); loadPens(); loadMyPens(); loadReqs();
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
   r.data=r.data.filter(x=>x.status!=='draft');
@@ -1003,7 +1023,7 @@ function renderAdminCats(all){
   if(!CATS.length){ empty(box,'עדיין אין קטגוריות. הוסיפי אחת בטופס שמעל.'); return; }
   const cnt={}; (all||[]).forEach(w=>{ if(w.category) cnt[w.category]=(cnt[w.category]||0)+1; });
   CATS.forEach((c,i)=>{
-    const row=mk('div','catrow'); row.appendChild(mk('div','cn',c.name+' ('+(cnt[c.name]||0)+')'));
+    const row=mk('div','catrow'); row.appendChild(mk('div','cn',c.name+' ('+(cnt[c.name]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:'')));
     const acts=mk('div','acts');
     if(i>0) acts.appendChild(btn('↑','',()=>moveCat(i,-1)));
     if(i<CATS.length-1) acts.appendChild(btn('↓','',()=>moveCat(i,1)));
@@ -1341,6 +1361,60 @@ $('#rLike').addEventListener('click',async()=>{
   if(r.error){ toast('הפעולה נכשלה'); console.error(r.error); return; }
   curLiked=!curLiked; curLikes=Math.max(0,curLikes+(curLiked?1:-1)); paintLike();
 });
+
+/* --- בקשות לפינה אישית --- */
+const KIND={blog:'בלוג',serial:'סיפור בהמשכים',corner:'פינה קבועה'};
+const RST={pending:['ממתינה לאישור','st-pending'],approved:['אושרה','st-approved'],rejected:['נדחתה','st-rejected']};
+async function loadMyColumns(){
+  const mine=CATS.filter(c=>user&&c.owner_id===user.id), box=$('#myCols'); box.textContent='';
+  if(mine.length){ const p=mk('p','muted','הפינות שלי: '); mine.forEach((c,i)=>{ const a=mk('button','alink',c.name); a.type='button'; a.addEventListener('click',()=>{ location.hash='#/c/'+c.id; }); if(i) p.appendChild(document.createTextNode(' · ')); p.appendChild(a); }); p.appendChild(document.createTextNode(' (אפשר לבחור אותן בשליחת קטע)')); box.appendChild(p); }
+  const r=await sb.from('column_requests').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+  const L=$('#myReqs'); L.textContent='';
+  if(r.error){ console.error(r.error); return; }
+  if(!r.data.length){ L.appendChild(mk('p','muted','עדיין לא שלחתם בקשות.')); return; }
+  r.data.forEach(q=>{
+    const c=mk('div','tk'); const h=mk('div','tkh'); h.append(mk('b','',q.name),mk('span','muted',' · '+KIND[q.kind]+' · '+fdt(q.created_at)+' · '+RST[q.status][0])); c.appendChild(h);
+    if(q.admin_note){ const n=mk('div','tkr'); n.append(mk('b','','הערת המנהלת: '),document.createTextNode(q.admin_note)); c.appendChild(n); }
+    if(q.status==='pending') c.appendChild(btn('ביטול הבקשה','danger',async()=>{ const d=await sb.from('column_requests').delete().eq('id',q.id); if(d.error){ toast('הביטול נכשל'); return; } loadMyColumns(); }));
+    L.appendChild(c);
+  });
+}
+$('#crSend').addEventListener('click',async()=>{
+  const msg=$('#crMsg'), name=$('#crName').value.trim(), description=$('#crDesc').value.trim();
+  if(!name||!description){ say(msg,'כתבו שם והסבר קצר.','error'); return; }
+  const r=await sb.from('column_requests').insert({kind:$('#crKind').value,name:name,description:description});
+  if(r.error){ say(msg,'השליחה נכשלה. נסו שוב.','error'); console.error(r.error); return; }
+  $('#crName').value=''; $('#crDesc').value=''; say(msg,'הבקשה נשלחה. תקבלו תשובה כאן.','ok'); loadMyColumns();
+});
+async function loadReqs(){
+  const r=await sb.from('column_requests').select('*').order('created_at',{ascending:false}).limit(200);
+  const box=$('#reqList'); if(r.error){ console.error(r.error); empty(box,'אי אפשר לטעון בקשות.'); return; }
+  const open=r.data.filter(x=>x.status==='pending').length; $('#tabReqsBtn').textContent='בקשות לפינה'+(open?' ('+open+')':'');
+  if(!r.data.length){ empty(box,'אין בקשות.'); return; } box.textContent='';
+  r.data.forEach(q=>{
+    const c=mk('div','tk'+(q.status==='pending'?' tkopen':'')); const h=mk('div','tkh');
+    h.append(mk('b','',q.name),mk('span','muted',' · '+KIND[q.kind]+' · '+(q.user_name||'')+' ('+q.user_email+') · '+fdt(q.created_at)+' · '+RST[q.status][0]));
+    c.append(h,mk('p','tkb',q.description));
+    if(q.admin_note) c.appendChild(mk('p','muted','הערה: '+q.admin_note));
+    const acts=mk('div','controls');
+    if(q.status==='pending'){
+      acts.append(
+        btn('אישור ופתיחת קטגוריה','',async()=>{
+          const nm=prompt('שם הקטגוריה:',q.name); if(nm===null||!nm.trim()) return;
+          const ds=prompt('תיאור קצר שיוצג באתר (אפשר לשנות):',q.description.slice(0,140)); if(ds===null) return;
+          const ins=await sb.from('categories').insert({name:nm.trim(),description:ds.trim()||null,owner_id:q.user_id,owner_name:q.user_name,sort_order:CATS.length});
+          if(ins.error){ toast(ins.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה':'פתיחת הקטגוריה נכשלה'); console.error(ins.error); return; }
+          const u=await sb.from('column_requests').update({status:'approved',category_name:nm.trim(),admin_note:null}).eq('id',q.id);
+          if(u.error){ toast('הקטגוריה נפתחה, אבל עדכון הבקשה נכשל'); console.error(u.error); }
+          else toast('הקטגוריה נפתחה'); await loadCategories(); loadReqs(); loadAdmin();
+        }),
+        btn('דחייה עם הערה','danger',async()=>{ const n=prompt('הערה לכותבת (לא חובה):',''); if(n===null) return; const u=await sb.from('column_requests').update({status:'rejected',admin_note:n.trim()||null}).eq('id',q.id); if(u.error){ toast('העדכון נכשל'); return; } loadReqs(); })
+      );
+    }
+    acts.appendChild(btn('מחיקה','danger',async()=>{ if(!confirm('למחוק את הבקשה?')) return; const d=await sb.from('column_requests').delete().eq('id',q.id); if(d.error){ toast('המחיקה נכשלה'); return; } loadReqs(); }));
+    c.appendChild(acts); box.appendChild(c);
+  });
+}
 let subs=[], latest=null, approvedList=[];
 $('#mPiece').addEventListener('change',()=>{
   const w=approvedList.find(x=>x.id===$('#mPiece').value); if(!w) return;
