@@ -401,6 +401,15 @@ main:has(#listView:not([hidden])){margin-top:36px}
 .cgrid .ctile .ci{width:32px;height:32px}
 .ctile .cc{font-size:.78rem;margin-top:1px}
 .cgrid{padding-top:18px}
+
+/* תיקיות קטנות וקומפקטיות כמו בדוגמה */
+.cgrid{gap:14px;padding:12px 3px 10px;margin:12px 0 2px}
+.cgrid .ctile{flex:1 1 0;min-width:104px;min-height:56px;padding:7px 9px;gap:7px;border-radius:9px;border-top-right-radius:0;box-shadow:0 5px 10px -9px var(--shadow)}
+.cgrid .ctile .ftab{top:-7.5px;width:46%;height:8px}
+.cgrid .ctile .ci{width:34px;height:34px}
+.cgrid .ctile .ct{align-self:center}
+.cgrid .ctile .cn{font-size:.82rem;line-height:1.15}
+.cgrid .ctile .cc{font-size:.7rem;margin-top:0}
 </style>
 </head>
 <body>
@@ -989,7 +998,7 @@ function catIcon(n){
   for(const [r,k] of m) if(r.test(n)) return CAT_ICONS[k];
   const f=['star','leaf','heart']; let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return CAT_ICONS[f[h%f.length]];
 }
-const FOLDER_TAB='<svg class="ftab" viewBox="0 0 104 16" preserveAspectRatio="none" aria-hidden="true"><path d="M103 16V7Q103 1 97 1H20Q14 1 11 6L4 14Q2.5 16 0 16z" style="fill:var(--card)"/><path d="M103 16V7Q103 1 97 1H20Q14 1 11 6L4 14Q2.5 16 0 16" style="fill:none;stroke:var(--green);stroke-width:1.5" vector-effect="non-scaling-stroke"/><rect x="24" y="5" width="72" height="4" rx="2" fill="#efe4cf"/></svg>';
+const FOLDER_TAB='<svg class="ftab" viewBox="0 0 56 8" preserveAspectRatio="none" aria-hidden="true"><path d="M55.2 8V4.2Q55.2 .8 51.8 .8H12Q9 .8 7.4 3L4 7Q2.8 8 0 8z" style="fill:var(--card)"/><path d="M55.2 8V4.2Q55.2 .8 51.8 .8H12Q9 .8 7.4 3L4 7Q2.8 8 0 8" style="fill:none;stroke:var(--green);stroke-width:1.5" vector-effect="non-scaling-stroke"/><rect x="14" y="2.6" width="36" height="2.4" rx="1.2" fill="#efe4cf"/></svg>';
 function tile(cls,name,desc,count,id){
   const t=mk('button','ctile'+(cls?' '+cls:'')); t.type='button'; if(desc) t.title=desc;
   t.insertAdjacentHTML('beforeend',FOLDER_TAB);
