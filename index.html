@@ -116,6 +116,7 @@ body.dark .quote{background:#2b2540}
 #navAcc{position:relative}
 .navbadge{position:absolute;top:-6px;inset-inline-start:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0527f;color:#fff;font-size:.72rem;font-weight:700;line-height:20px;text-align:center}
 #rLike.on{background:#fde6ef;border-color:#e0527f;color:#c2325f}
+.subrow{margin-inline-start:22px;border-inline-start:3px solid var(--line);padding-inline-start:10px}
 #annBox:empty{display:none}
 .ann{position:relative;background:linear-gradient(135deg,#f6effb,#efe8fb);border:1px solid var(--line);border-radius:20px;padding:16px 46px 16px 18px;margin-bottom:14px;box-shadow:0 2px 4px var(--shadow)}
 body.dark .ann{background:#2b2540}
@@ -296,6 +297,8 @@ body.dark #toast{color:#1b1530}
   <p class="no-print"><button type="button" class="back" id="cvBack">← חזרה לדף הבית</button></p>
   <h2 id="cvTitle"></h2>
   <p class="muted" id="cvDesc" style="margin-top:-6px"></p>
+  <p class="no-print" id="cvParentRow" hidden><button type="button" class="alink" id="cvParent"></button></p>
+  <div id="cvSubs" class="catgrid" hidden></div>
   <div class="sortrow">
     <label for="cvSort" style="margin:0;font-weight:500">סדר:</label>
     <select id="cvSort"><option value="new">חדשים קודם</option><option value="old">ישנים קודם (מתאים לסיפור בהמשכים)</option></select>
@@ -379,6 +382,8 @@ body.dark #toast{color:#1b1530}
     <div id="myCols"></div>
     <label for="crKind">מה תרצו?</label>
     <select id="crKind"><option value="blog">בלוג</option><option value="serial">סיפור בהמשכים</option><option value="corner">פינה קבועה</option></select>
+    <label for="crParent">באיזו קטגוריה ראשית?</label>
+    <select id="crParent"><option value="">קטגוריה עצמאית (לא בתוך אחרת)</option></select>
     <label for="crName">שם מוצע לפינה</label>
     <input id="crName" maxlength="60">
     <label for="crDesc">ספרו בקצרה מה תכתבו שם</label>
@@ -483,6 +488,7 @@ body.dark #toast{color:#1b1530}
       <form class="controls" onsubmit="return false">
         <label>שם <input id="cName" maxlength="60" placeholder="למשל: סיפור בהמשכים"></label>
         <label>תיאור קצר (לא חובה) <input id="cDesc" maxlength="300" style="min-width:260px"></label>
+        <label>בתוך <select id="cParent"><option value="">קטגוריה ראשית</option></select></label>
         <button class="small" id="cAdd" type="button">הוספה</button>
       </form>
       <p id="cMsg" class="st" role="status"></p>
@@ -756,13 +762,16 @@ async function loadCategories(){
   fillCatSelects();
   return CATS;
 }
+function catOrder(){ const mains=CATS.filter(c=>!c.parent_id), out=[]; mains.forEach(m=>{ out.push([m,m.name]); CATS.filter(x=>x.parent_id===m.id).forEach(x=>out.push([x,m.name+' › '+x.name])); }); CATS.filter(c=>c.parent_id&&!mains.some(m=>m.id===c.parent_id)).forEach(c=>out.push([c,c.name])); return out; }
 function fillCatSelects(){
   ['#wCategory','#aCategory'].forEach(id=>{
     const el=$(id), v=el.value; el.textContent='';
     const o0=document.createElement('option'); o0.value=''; o0.textContent='ללא קטגוריה'; el.appendChild(o0);
-    CATS.filter(c=>id==='#aCategory'||!c.owner_id||(user&&c.owner_id===user.id)).forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=(c.owner_id?'🔒 ':'')+c.name; el.appendChild(o); });
+    catOrder().filter(([c])=>id==='#aCategory'||!c.owner_id||(user&&c.owner_id===user.id)).forEach(([c,label])=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=(c.owner_id?'🔒 ':'')+label; el.appendChild(o); });
     el.value=[...el.options].some(o=>o.value===v)?v:'';
   });
+  const pr=$('#cParent'); if(pr){ const pv=pr.value; pr.length=1; CATS.filter(c=>!c.parent_id).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; pr.appendChild(o); }); pr.value=[...pr.options].some(o=>o.value===pv)?pv:''; }
+  const rp=$('#crParent'); if(rp){ const pv=rp.value; rp.length=1; CATS.filter(c=>!c.parent_id&&!c.owner_id).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; rp.appendChild(o); }); rp.value=[...rp.options].some(o=>o.value===pv)?pv:''; }
 }
 function openCat(id){ location.hash='#/c/'+id; }
 function tile(cls,name,desc,count,id){
@@ -800,7 +809,7 @@ async function loadList(){
   const counts={}; let total=0; (cnt.data||[]).forEach(x=>{ total++; if(x.category) counts[x.category]=(counts[x.category]||0)+1; });
   drawQuote(qs&&qs.data||[]);
   const grid=$('#catGrid'); grid.textContent='';
-  cats.forEach(c=>grid.appendChild(tile('',c.name,c.description,counts[c.name]||0,c.id)));
+  cats.filter(c=>!c.parent_id).forEach(c=>{ const n=(counts[c.name]||0)+cats.filter(x=>x.parent_id===c.id).reduce((m,x)=>m+(counts[x.name]||0),0); grid.appendChild(tile('',c.name,c.description,n,c.id)); });
   grid.appendChild(tile('all','כל הקטעים','כל מה שפורסם באתר',total,'all'));
   if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
@@ -817,9 +826,14 @@ async function openCategory(id,keep){
   $('#cvTitle').textContent=c?c.name:'כל הקטעים';
   $('#cvDesc').textContent=c?[(c.owner_name?'הפינה של '+c.owner_name:''),c.description||''].filter(Boolean).join(' · '):'כל מה שפורסם באתר';
   let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:$('#cvSort').value==='old'}).limit(500);
-  if(c) q=q.eq('category',c.name);
+  const subs=c?CATS.filter(x=>x.parent_id===c.id):[];
+  if(c) q=subs.length? q.in('category',[c.name].concat(subs.map(x=>x.name))) : q.eq('category',c.name);
   const r=await q;
   if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
+  const sg=$('#cvSubs'); sg.textContent=''; sg.hidden=!subs.length;
+  if(subs.length){ const cn={}; (r.data||[]).forEach(x=>{ if(x.category) cn[x.category]=(cn[x.category]||0)+1; }); subs.forEach(x=>sg.appendChild(tile('',x.name,[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · '),cn[x.name]||0,x.id))); }
+  const par=c&&c.parent_id?CATS.find(x=>x.id===c.parent_id):null; $('#cvParentRow').hidden=!par;
+  if(par){ $('#cvParent').textContent='← '+par.name; $('#cvParent').onclick=()=>openCat(par.id); }
   if(!r.data.length){ empty(box,'עדיין אין קטעים בקטגוריה הזאת.'); return; }
   r.data.forEach(row=>box.appendChild(card(row)));
 }
@@ -842,7 +856,7 @@ async function openPiece(id){
   $('#rCat').textContent=''; $('#rNav').textContent='';
   if(cur.category){
     await loadCategories(); const cobj=CATS.find(x=>x.name===cur.category);
-    const cb=mk('button','pill','קטגוריה: '+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ if(cobj) openCat(cobj.id); });
+    const cpar=cobj&&cobj.parent_id?CATS.find(x=>x.id===cobj.parent_id):null; const cb=mk('button','pill','קטגוריה: '+(cpar?cpar.name+' › ':'')+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ if(cobj) openCat(cobj.id); });
     $('#rCat').appendChild(cb);
     if(cur.status==='approved'){
       const ser=await sb.from('writings').select('id,title').eq('status','approved').eq('category',cur.category).order('approved_at',{ascending:true}).limit(500);
@@ -1022,16 +1036,20 @@ function renderAdminCats(all){
   const box=$('#cList'); box.textContent='';
   if(!CATS.length){ empty(box,'עדיין אין קטגוריות. הוסיפי אחת בטופס שמעל.'); return; }
   const cnt={}; (all||[]).forEach(w=>{ if(w.category) cnt[w.category]=(cnt[w.category]||0)+1; });
-  CATS.forEach((c,i)=>{
-    const row=mk('div','catrow'); row.appendChild(mk('div','cn',c.name+' ('+(cnt[c.name]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:'')));
+  catOrder().forEach(([c])=>{
+    const sibs=CATS.filter(x=>(x.parent_id||null)===(c.parent_id||null)), i=sibs.findIndex(x=>x.id===c.id);
+    const row=mk('div','catrow'+(c.parent_id?' subrow':'')); row.appendChild(mk('div','cn',(c.parent_id?'↳ ':'')+c.name+' ('+(cnt[c.name]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:'')));
     const acts=mk('div','acts');
-    if(i>0) acts.appendChild(btn('↑','',()=>moveCat(i,-1)));
-    if(i<CATS.length-1) acts.appendChild(btn('↓','',()=>moveCat(i,1)));
+    if(i>0) acts.appendChild(btn('↑','',()=>moveCat(c,-1)));
+    if(i<sibs.length-1) acts.appendChild(btn('↓','',()=>moveCat(c,1)));
     acts.appendChild(btn('עריכה','',async()=>{
       const n=prompt('שם הקטגוריה:',c.name); if(n===null) return;
       const d=prompt('תיאור קצר (אפשר להשאיר ריק):',c.description||''); if(d===null) return;
       if(!n.trim()){ toast('השם לא יכול להיות ריק'); return; }
-      const x=await sb.from('categories').update({name:n.trim(),description:d.trim()||null}).eq('id',c.id);
+      const curPar=c.parent_id?(CATS.find(x=>x.id===c.parent_id)||{}).name||'':'';
+      const pn=prompt('שם הקטגוריה הראשית שבתוכה היא נמצאת (ריק = קטגוריה ראשית):',curPar); if(pn===null) return;
+      let pid=null; if(pn.trim()){ const pc=CATS.find(x=>x.name===pn.trim()&&!x.parent_id&&x.id!==c.id); if(!pc){ toast('לא נמצאה קטגוריה ראשית בשם הזה'); return; } pid=pc.id; }
+      const x=await sb.from('categories').update({name:n.trim(),description:d.trim()||null,parent_id:pid}).eq('id',c.id);
       if(x.error){ toast(x.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה':'העדכון נכשל'); console.error(x.error); return; }
       toast('נשמר'); loadAdmin();
     }));
@@ -1047,8 +1065,8 @@ function renderAdminCats(all){
     box.appendChild(row);
   });
 }
-async function moveCat(i,d){
-  const a=CATS.slice(); const j=i+d; if(j<0||j>=a.length) return;
+async function moveCat(c0,d){
+  const a=CATS.filter(x=>(x.parent_id||null)===(c0.parent_id||null)); const i=a.findIndex(x=>x.id===c0.id), j=i+d; if(i<0||j<0||j>=a.length) return;
   [a[i],a[j]]=[a[j],a[i]];
   const res=await Promise.all(a.map((c,k)=>sb.from('categories').update({sort_order:k+1}).eq('id',c.id)));
   if(res.some(x=>x.error)){ toast('הסידור נכשל'); return; }
@@ -1058,7 +1076,7 @@ $('#cAdd').addEventListener('click',async()=>{
   const msg=$('#cMsg'), name=$('#cName').value.trim(), desc=$('#cDesc').value.trim();
   if(!name){ say(msg,'כתבו שם לקטגוריה.','error'); return; }
   const order=CATS.reduce((m,c)=>Math.max(m,c.sort_order||0),0)+1;
-  const r=await sb.from('categories').insert({name:name,description:desc||null,sort_order:order});
+  const r=await sb.from('categories').insert({name:name,description:desc||null,sort_order:order,parent_id:$('#cParent').value||null});
   if(r.error){ say(msg,r.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה.':'ההוספה נכשלה.','error'); console.error(r.error); return; }
   $('#cName').value=''; $('#cDesc').value=''; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
 });
@@ -1382,7 +1400,7 @@ async function loadMyColumns(){
 $('#crSend').addEventListener('click',async()=>{
   const msg=$('#crMsg'), name=$('#crName').value.trim(), description=$('#crDesc').value.trim();
   if(!name||!description){ say(msg,'כתבו שם והסבר קצר.','error'); return; }
-  const r=await sb.from('column_requests').insert({kind:$('#crKind').value,name:name,description:description});
+  const r=await sb.from('column_requests').insert({kind:$('#crKind').value,name:name,description:description,parent_id:$('#crParent').value||null});
   if(r.error){ say(msg,'השליחה נכשלה. נסו שוב.','error'); console.error(r.error); return; }
   $('#crName').value=''; $('#crDesc').value=''; say(msg,'הבקשה נשלחה. תקבלו תשובה כאן.','ok'); loadMyColumns();
 });
@@ -1393,7 +1411,7 @@ async function loadReqs(){
   if(!r.data.length){ empty(box,'אין בקשות.'); return; } box.textContent='';
   r.data.forEach(q=>{
     const c=mk('div','tk'+(q.status==='pending'?' tkopen':'')); const h=mk('div','tkh');
-    h.append(mk('b','',q.name),mk('span','muted',' · '+KIND[q.kind]+' · '+(q.user_name||'')+' ('+q.user_email+') · '+fdt(q.created_at)+' · '+RST[q.status][0]));
+    h.append(mk('b','',q.name),mk('span','muted',' · '+KIND[q.kind]+(q.parent_id?' בתוך '+((CATS.find(x=>x.id===q.parent_id)||{}).name||'?'):'')+' · '+(q.user_name||'')+' ('+q.user_email+') · '+fdt(q.created_at)+' · '+RST[q.status][0]));
     c.append(h,mk('p','tkb',q.description));
     if(q.admin_note) c.appendChild(mk('p','muted','הערה: '+q.admin_note));
     const acts=mk('div','controls');
@@ -1402,7 +1420,10 @@ async function loadReqs(){
         btn('אישור ופתיחת קטגוריה','',async()=>{
           const nm=prompt('שם הקטגוריה:',q.name); if(nm===null||!nm.trim()) return;
           const ds=prompt('תיאור קצר שיוצג באתר (אפשר לשנות):',q.description.slice(0,140)); if(ds===null) return;
-          const ins=await sb.from('categories').insert({name:nm.trim(),description:ds.trim()||null,owner_id:q.user_id,owner_name:q.user_name,sort_order:CATS.length});
+          const reqPar=q.parent_id?(CATS.find(x=>x.id===q.parent_id)||{}).name||'':'';
+          const pn=prompt('בתוך איזו קטגוריה ראשית להניח? (ריק = קטגוריה ראשית)',reqPar); if(pn===null) return;
+          let pid=null; if(pn.trim()){ const pc=CATS.find(x=>x.name===pn.trim()&&!x.parent_id); if(!pc){ toast('לא נמצאה קטגוריה ראשית בשם הזה'); return; } pid=pc.id; }
+          const ins=await sb.from('categories').insert({name:nm.trim(),description:ds.trim()||null,owner_id:q.user_id,owner_name:q.user_name,sort_order:CATS.length,parent_id:pid});
           if(ins.error){ toast(ins.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה':'פתיחת הקטגוריה נכשלה'); console.error(ins.error); return; }
           const u=await sb.from('column_requests').update({status:'approved',category_name:nm.trim(),admin_note:null}).eq('id',q.id);
           if(u.error){ toast('הקטגוריה נפתחה, אבל עדכון הבקשה נכשל'); console.error(u.error); }
