@@ -1090,7 +1090,7 @@ async function loadList(){
   drawQuote(qs&&qs.data||[]);
   const tabs=$('#catTabs'); tabs.textContent='';
   cats.filter(c=>!c.parent_id).forEach(c=>{ const n=(counts[c.id]||0)+cats.filter(x=>x.parent_id===c.id).reduce((m,x)=>m+(counts[x.id]||0),0);
-    const t=mk('button','ctab'); t.type='button'; t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name); t.append(ic, mk('span','tn',c.name+' · '+n)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
+    const t=mk('button','ctab'); t.type='button'; t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name); t.append(ic, mk('span','tn',c.name)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
   $('#catStrip').hidden=!tabs.children.length;
   if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
