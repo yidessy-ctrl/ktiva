@@ -609,7 +609,7 @@ main:has(#listView:not([hidden])){margin-top:36px}
       <input id="wTitle" maxlength="150">
       <label for="wCategory">קטגוריה ראשית</label>
       <select id="wCategory"></select>
-      <div id="wCategorySubRow" hidden><label for="wCategorySub">קטגוריה משנית</label>
+      <div id="wCategorySubRow"><label for="wCategorySub">קטגוריה משנית</label>
       <select id="wCategorySub"></select></div>
         <div id="wAsRow" hidden><label for="wAs">שליחה בתור</label>
         <select id="wAs"><option value="">אני (השם שלי)</option></select></div>
@@ -664,7 +664,7 @@ main:has(#listView:not([hidden])){margin-top:36px}
         <input id="aTitle" maxlength="150">
         <label for="aCategory">קטגוריה ראשית (אפשר להוסיף קטגוריות בלשונית “קטגוריות”)</label>
         <select id="aCategory"></select>
-        <div id="aCategorySubRow" hidden><label for="aCategorySub">קטגוריה משנית</label>
+        <div id="aCategorySubRow"><label for="aCategorySub">קטגוריה משנית</label>
         <select id="aCategorySub"></select></div>
         <label for="aAs">פרסום בתור</label>
         <select id="aAs"><option value="">אני (השם הרגיל שלי)</option></select>
@@ -976,14 +976,14 @@ async function loadCategories(){
 function catOrder(){ const mains=CATS.filter(c=>!c.parent_id), out=[]; mains.forEach(m=>{ out.push([m,m.name]); CATS.filter(x=>x.parent_id===m.id).forEach(x=>out.push([x,m.name+' › '+x.name])); }); CATS.filter(c=>c.parent_id&&!mains.some(m=>m.id===c.parent_id)).forEach(c=>out.push([c,c.name])); return out; }
 function canUseCat(c,adm){ return adm||!c.owner_id||(user&&c.owner_id===user.id); }
 function subsOf(mainId,adm){ return CATS.filter(x=>x.parent_id===mainId&&canUseCat(x,adm)); }
-function getCat(sel){ const m=$(sel), sub=$(sel+'Sub'); return (sub&&!$(sel+'SubRow').hidden&&sub.value)?sub.value:m.value; }
+function getCat(sel){ const m=$(sel), sub=$(sel+'Sub'); return (sub&&!sub.disabled&&sub.value)?sub.value:m.value; }
 function setCat(sel,id){ const m=$(sel), c=CATS.find(x=>x.id===id); m.value=c&&c.parent_id?c.parent_id:(id||''); syncSub(sel); if(c&&c.parent_id) $(sel+'Sub').value=c.id; }
 function syncSub(sel){
   const adm=sel==='#aCategory', m=$(sel), sub=$(sel+'Sub'), row=$(sel+'SubRow'), prev=sub.value;
   const subs=m.value?subsOf(m.value,adm):[]; sub.textContent='';
-  const o0=document.createElement('option'); o0.value=''; o0.textContent='— בלי קטגוריה משנית —'; sub.appendChild(o0);
+  const o0=document.createElement('option'); o0.value=''; o0.textContent=!m.value?'בחרי קודם קטגוריה ראשית':(subs.length?'— בלי קטגוריה משנית —':'אין קטגוריות משניות'); sub.appendChild(o0);
   subs.forEach(x=>{ const o=document.createElement('option'); o.value=x.id; o.textContent=(x.owner_id?'🔒 ':'')+x.name; sub.appendChild(o); });
-  sub.value=subs.some(x=>x.id===prev)?prev:''; row.hidden=!subs.length;
+  sub.value=subs.some(x=>x.id===prev)?prev:''; sub.disabled=!subs.length;
 }
 function fillCatSelects(){
   ['#wCategory','#aCategory'].forEach(id=>{
