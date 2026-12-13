@@ -607,8 +607,10 @@ main:has(#listView:not([hidden])){margin-top:36px}
     <form id="wForm" onsubmit="return false">
       <label for="wTitle">כותרת</label>
       <input id="wTitle" maxlength="150">
-      <label for="wCategory">קטגוריה</label>
+      <label for="wCategory">קטגוריה ראשית</label>
       <select id="wCategory"></select>
+      <div id="wCategorySubRow" hidden><label for="wCategorySub">קטגוריה משנית</label>
+      <select id="wCategorySub"></select></div>
         <div id="wAsRow" hidden><label for="wAs">שליחה בתור</label>
         <select id="wAs"><option value="">אני (השם שלי)</option></select></div>
       <label for="wBody">הטקסט</label>
@@ -660,8 +662,10 @@ main:has(#listView:not([hidden])){margin-top:36px}
       <form id="aForm" onsubmit="return false">
         <label for="aTitle">כותרת</label>
         <input id="aTitle" maxlength="150">
-        <label for="aCategory">קטגוריה (אפשר להוסיף קטגוריות בלשונית “קטגוריות”)</label>
+        <label for="aCategory">קטגוריה ראשית (אפשר להוסיף קטגוריות בלשונית “קטגוריות”)</label>
         <select id="aCategory"></select>
+        <div id="aCategorySubRow" hidden><label for="aCategorySub">קטגוריה משנית</label>
+        <select id="aCategorySub"></select></div>
         <label for="aAs">פרסום בתור</label>
         <select id="aAs"><option value="">אני (השם הרגיל שלי)</option></select>
         <label for="aAuthor">או שם מחבר אחר חד-פעמי (לא חובה, מתעלם ממנו אם בחרת כינוי)</label>
@@ -970,12 +974,23 @@ async function loadCategories(){
   return CATS;
 }
 function catOrder(){ const mains=CATS.filter(c=>!c.parent_id), out=[]; mains.forEach(m=>{ out.push([m,m.name]); CATS.filter(x=>x.parent_id===m.id).forEach(x=>out.push([x,m.name+' › '+x.name])); }); CATS.filter(c=>c.parent_id&&!mains.some(m=>m.id===c.parent_id)).forEach(c=>out.push([c,c.name])); return out; }
+function canUseCat(c,adm){ return adm||!c.owner_id||(user&&c.owner_id===user.id); }
+function subsOf(mainId,adm){ return CATS.filter(x=>x.parent_id===mainId&&canUseCat(x,adm)); }
+function getCat(sel){ const m=$(sel), sub=$(sel+'Sub'); return (sub&&!$(sel+'SubRow').hidden&&sub.value)?sub.value:m.value; }
+function setCat(sel,id){ const m=$(sel), c=CATS.find(x=>x.id===id); m.value=c&&c.parent_id?c.parent_id:(id||''); syncSub(sel); if(c&&c.parent_id) $(sel+'Sub').value=c.id; }
+function syncSub(sel){
+  const adm=sel==='#aCategory', m=$(sel), sub=$(sel+'Sub'), row=$(sel+'SubRow'), prev=sub.value;
+  const subs=m.value?subsOf(m.value,adm):[]; sub.textContent='';
+  const o0=document.createElement('option'); o0.value=''; o0.textContent='— בלי קטגוריה משנית —'; sub.appendChild(o0);
+  subs.forEach(x=>{ const o=document.createElement('option'); o.value=x.id; o.textContent=(x.owner_id?'🔒 ':'')+x.name; sub.appendChild(o); });
+  sub.value=subs.some(x=>x.id===prev)?prev:''; row.hidden=!subs.length;
+}
 function fillCatSelects(){
   ['#wCategory','#aCategory'].forEach(id=>{
-    const el=$(id), v=el.value; el.textContent='';
+    const adm=id==='#aCategory', el=$(id), v=el.value; el.textContent='';
     const o0=document.createElement('option'); o0.value=''; o0.textContent='ללא קטגוריה'; el.appendChild(o0);
-    catOrder().filter(([c])=>id==='#aCategory'||!c.owner_id||(user&&c.owner_id===user.id)).forEach(([c,label])=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=(c.owner_id?'🔒 ':'')+label; el.appendChild(o); });
-    el.value=[...el.options].some(o=>o.value===v)?v:'';
+    CATS.filter(c=>!c.parent_id&&(canUseCat(c,adm)||subsOf(c.id,adm).length)).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=(c.owner_id?'🔒 ':'')+c.name; el.appendChild(o); });
+    el.value=[...el.options].some(o=>o.value===v)?v:''; syncSub(id);
   });
   const pr=$('#cParent'); if(pr){ const pv=pr.value; pr.length=1; CATS.filter(c=>!c.parent_id).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; pr.appendChild(o); }); pr.value=[...pr.options].some(o=>o.value===pv)?pv:''; }
   const rp=$('#crParent'); if(rp){ const pv=rp.value; rp.length=1; CATS.filter(c=>!c.parent_id&&!c.owner_id).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; rp.appendChild(o); }); rp.value=[...rp.options].some(o=>o.value===pv)?pv:''; }
@@ -1118,14 +1133,14 @@ function editor(ids,admin,after){
   const catEl=()=>$(ids.category);
   let editId=null;
   const msg=$(ids.msg), sendB=$(ids.send), cancelB=$(ids.cancel), draftB=ids.draft?$(ids.draft):null;
-  function reset(){ editId=null; if(ids.as) $(ids.as).value=''; catEl().value=''; $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
+  function reset(){ editId=null; if(ids.as) $(ids.as).value=''; setCat(ids.category,''); $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
   cancelB.addEventListener('click',()=>{ reset(); say(msg,''); });
   async function save(asDraft){
     const title=$(ids.title).value.trim(), body=$(ids.body).value.trim();
     if(!title){ say(msg,'כתבו כותרת.','error'); return; }
     if(!body){ say(msg,'כתבו את הטקסט.','error'); return; }
     sendB.disabled=true; if(draftB) draftB.disabled=true; say(msg,'שומר...');
-    const row={title:title,body:body,category_id:catEl().value||null};
+    const row={title:title,body:body,category_id:getCat(ids.category)||null};
     if(admin){
       row.status='approved';
       const pid=ids.as?$(ids.as).value:'';
@@ -1143,7 +1158,7 @@ function editor(ids,admin,after){
   sendB.addEventListener('click',()=>save(false));
   if(draftB) draftB.addEventListener('click',()=>save(true));
   return function edit(row){
-    editId=row.id; catEl().value=row.category_id||''; $(ids.title).value=row.title; $(ids.body).value=row.body;
+    editId=row.id; setCat(ids.category,row.category_id||''); $(ids.title).value=row.title; $(ids.body).value=row.body;
     if(ids.as) $(ids.as).value=row.pen_name_id||'';
     if(ids.author) $(ids.author).value=row.pen_name_id?'':(row.author_name||'');
     cancelB.hidden=false; sendB.textContent=admin?'שמירת שינויים':'שמירה ושליחה לאישור';
@@ -1151,6 +1166,7 @@ function editor(ids,admin,after){
     say(msg,''); $(ids.title).scrollIntoView({behavior:'smooth',block:'center'});
   };
 }
+['#wCategory','#aCategory'].forEach(id=>$(id).addEventListener('change',()=>syncSub(id)));
 let editMine=editor({title:'#wTitle',category:'#wCategory',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel',draft:'#wDraft',as:'#wAs'},false,()=>loadMine());
 let editAdmin=editor({title:'#aTitle',category:'#aCategory',body:'#aBody',author:'#aAuthor',as:'#aAs',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
 
