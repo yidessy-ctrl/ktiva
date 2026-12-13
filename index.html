@@ -414,6 +414,30 @@ main:has(#listView:not([hidden])){margin-top:36px}
 
 .chips{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;max-width:100%}
 .chips .catchip{display:inline-block;margin:0;white-space:nowrap;font-size:.72rem;padding:2px 11px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* שורת חיפוש + פס קטגוריות */
+.hero{position:relative;margin-bottom:34px}
+.heroin{padding-bottom:70px}
+.hsearch{max-width:350px}
+.hsearch svg{color:#333;inset-inline-start:16px}
+.hsearch input{height:48px;padding:0 20px;padding-inline-start:44px;border:1.5px solid #4d6b4a;background:#fffdf8;color:#2b2b2b;font-size:.95rem;font-weight:400}
+.hsearch input::placeholder{color:#3d3d3d;opacity:1}
+.cstrip{position:absolute;inset-inline:0;bottom:-25px;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 12px}
+.cstrip[hidden]{display:none}
+.cstrip .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 20px -14px var(--shadow);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.cstrip .tabs::-webkit-scrollbar{display:none}
+.ctab{position:relative;display:flex;align-items:center;gap:7px;padding:11px 15px;border:0;border-inline-start:1px solid var(--line);background:transparent;font:inherit;font-weight:700;font-size:.82rem;color:#2e1a5c!important;white-space:nowrap;cursor:pointer}
+body.dark .ctab{color:var(--text)!important}
+.ctab:first-child{border-inline-start:0}
+.ctab:hover{background:var(--tint)}
+.ctab:hover::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--ink)}
+.ctab .ti{display:block;width:21px;height:21px;flex:none}
+.ctab .ti svg{width:100%;height:100%;display:block}
+.cstrip .sp{flex:none;width:52px;height:26px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 34'><path d='M2 26C16 24 30 18 46 12' fill='none' stroke='%237a9a6a' stroke-width='2' stroke-linecap='round'/><path d='M12 25c-2-7 2-11 8-12 1 7-2 11-8 12zM24 21c-2-7 1-11 7-13 2 7-1 11-7 13zM36 16c-1-6 2-10 8-11 1 6-2 10-8 11zM20 24c4 3 9 3 13 0-4-3-9-3-13 0zM33 19c4 3 9 2 12-1-4-3-9-3-12 1z' fill='%238eae7c'/><path d='M58 6l1.8 5 5 1.8-5 1.8L58 20l-1.8-5.4-5-1.8 5-1.8z' fill='%23d96b9a'/></svg>") center/contain no-repeat}
+.cstrip .sp.r{transform:scaleX(-1)}
+main:has(#listView:not([hidden])){margin-top:50px}
+@media (max-width:760px){.cstrip .sp{display:none}}
+@media (max-width:620px){.heroin{padding-bottom:62px}}
 </style>
 </head>
 <body>
@@ -450,6 +474,7 @@ main:has(#listView:not([hidden])){margin-top:36px}
   <h2 class="herot">הבית לסופרת הצעירה</h2>
   <p class="heros">המקום שבו המילים שלך מקבלות במה</p>
   <label class="hsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="חיפוש יצירות, כותבות או נושאים..." aria-label="חיפוש"></label>
+  <div class="cstrip" id="catStrip"><span class="sp r" aria-hidden="true"></span><div class="tabs" id="catTabs" role="tablist" aria-label="קטגוריות"></div><span class="sp" aria-hidden="true"></span></div>
 </div></div>
 <main>
 <div id="annBox" class="no-print"></div>
@@ -490,8 +515,7 @@ main:has(#listView:not([hidden])){margin-top:36px}
 <section id="listView" hidden>
   <div id="homeBlock">
     <div id="quoteBox" hidden></div>
-    <h2 class="sprig">קטגוריות</h2>
-    <div class="cgrid" id="catGrid"></div>
+    <div class="cgrid" id="catGrid" hidden></div>
     <div class="rowh"><div><h2 class="sec" id="latestTitle">הקטעים האחרונים</h2><p class="subt">היצירות האחרונות שפורסמו בקהילה</p></div><button type="button" class="alllink" id="allLink">לכל הקטעים ←</button></div>
   </div>
   <h2 id="resTitle" hidden>תוצאות חיפוש</h2>
@@ -1063,8 +1087,10 @@ async function loadList(){
   ]);
   const counts={}; let total=0; (cnt.data||[]).forEach(x=>{ total++; if(x.category_id) counts[x.category_id]=(counts[x.category_id]||0)+1; });
   drawQuote(qs&&qs.data||[]);
-  const grid=$('#catGrid'); grid.textContent='';
-  cats.filter(c=>!c.parent_id).forEach(c=>{ const n=(counts[c.id]||0)+cats.filter(x=>x.parent_id===c.id).reduce((m,x)=>m+(counts[x.id]||0),0); grid.appendChild(tile('',c.name,c.description,n,c.id)); });
+  const tabs=$('#catTabs'); tabs.textContent='';
+  cats.filter(c=>!c.parent_id).forEach(c=>{ const n=(counts[c.id]||0)+cats.filter(x=>x.parent_id===c.id).reduce((m,x)=>m+(counts[x.id]||0),0);
+    const t=mk('button','ctab'); t.type='button'; t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name); t.append(ic, mk('span','tn',c.name+' · '+n)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
+  $('#catStrip').hidden=!tabs.children.length;
   if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
   box.textContent=''; latest.data.forEach(row=>box.appendChild(card(row)));
