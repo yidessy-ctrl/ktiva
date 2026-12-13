@@ -410,6 +410,10 @@ main:has(#listView:not([hidden])){margin-top:36px}
 .cgrid .ctile .ct{align-self:center}
 .cgrid .ctile .cn{font-size:.82rem;line-height:1.15}
 .cgrid .ctile .cc{font-size:.7rem;margin-top:0}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.catchip.sub{background:transparent!important;color:#5b3d8f;border:1.5px solid currentColor;padding:1.5px 12px}
+.catchip.sub.c1{color:#3f6f3f}.catchip.sub.c2{color:#d1486f}
 </style>
 </head>
 <body>
@@ -951,7 +955,15 @@ async function checkAdmin(){
 /* --- רשימת קטעים --- */
 function card(row,extra){
   const a=mk('div','w'); a.tabIndex=0; a.dataset.id=row.id;
-  if(row.category){ let h=0; for(const ch of row.category) h=(h*31+ch.charCodeAt(0))>>>0; a.appendChild(mk('span','catchip c'+(h%3),row.category)); }
+  if(row.category){
+    const hc=n=>{ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return h%3; };
+    const co=(row.category_id&&typeof CATS!=='undefined')?CATS.find(x=>x.id===row.category_id):null;
+    const pa=co&&co.parent_id?CATS.find(x=>x.id===co.parent_id):null;
+    const chips=mk('div','chips');
+    if(pa){ chips.appendChild(mk('span','catchip c'+hc(pa.name),pa.name)); chips.appendChild(mk('span','catchip sub c'+hc(co.name),co.name)); }
+    else chips.appendChild(mk('span','catchip c'+hc(row.category),row.category));
+    a.appendChild(chips);
+  }
   a.append(mk('h3','',row.title), mk('div','m',[row.author_name,fd(row.approved_at||row.created_at)].filter(Boolean).join(' · ')));
   if(row.excerpt) a.appendChild(mk('p','',row.excerpt+(row.excerpt.length>=220?'…':'')));
   if(extra){ const r=mk('div','row'); extra.forEach(x=>r.appendChild(x)); a.appendChild(r); }
@@ -1035,7 +1047,7 @@ async function loadList(){
   const t=$('#q').value.trim().replace(/[%,()*\\"]/g,' ').trim();
   if(t.length>=2){
     $('#homeBlock').hidden=true; $('#resTitle').hidden=false;
-    const r=await sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:false}).limit(200)
+    const r=await sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').order('approved_at',{ascending:false}).limit(200)
       .or('title.ilike.%'+t+'%,author_name.ilike.%'+t+'%,body.ilike.%'+t+'%');
     if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
     if(!r.data.length){ empty(box,'לא נמצאו קטעים לחיפוש הזה.'); return; }
@@ -1045,7 +1057,7 @@ async function loadList(){
   const [cats,cnt,latest,qs]=await Promise.all([
     loadCategories(),
     sb.from('writings').select('category_id').eq('status','approved').limit(3000),
-    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').order('approved_at',{ascending:false}).limit(6),
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').order('approved_at',{ascending:false}).limit(6),
     sb.from('writings').select('id,title,author_name,quote').eq('status','approved').not('quote','is',null).limit(40)
   ]);
   const counts={}; let total=0; (cnt.data||[]).forEach(x=>{ total++; if(x.category_id) counts[x.category_id]=(counts[x.category_id]||0)+1; });
@@ -1056,8 +1068,9 @@ async function loadList(){
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
   box.textContent=''; latest.data.forEach(row=>box.appendChild(card(row)));
 }
+let catLimit=4;
 async function openCategory(id,keep){
-  showView('catView'); curCatId=id;
+  showView('catView'); if(!keep||curCatId!==id) catLimit=4; curCatId=id;
   const box=$('#cvList'); box.textContent='';
   if(!keep) $('#cvSort').value='new';
   await loadCategories();
@@ -1068,15 +1081,18 @@ async function openCategory(id,keep){
   $('#cvDesc').textContent=c?[(c.owner_name?'הפינה של '+c.owner_name:''),c.description||''].filter(Boolean).join(' · '):'כל מה שפורסם באתר';
   let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').order('approved_at',{ascending:$('#cvSort').value==='old'}).limit(500);
   const subs=c?CATS.filter(x=>x.parent_id===c.id):[];
-  if(c) q=subs.length? q.in('category_id',[c.id].concat(subs.map(x=>x.id))) : q.eq('category_id',c.id);
+  const aggr=!!(c&&subs.length);
+  if(c) q=aggr? q.in('category_id',[c.id].concat(subs.map(x=>x.id))) : q.eq('category_id',c.id);
+  if(aggr) q=q.limit(catLimit);
   const r=await q;
   if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
   const sg=$('#cvSubs'); sg.textContent=''; sg.hidden=!subs.length;
-  if(subs.length){ const cn={}; (r.data||[]).forEach(x=>{ if(x.category_id) cn[x.category_id]=(cn[x.category_id]||0)+1; }); subs.forEach(x=>sg.appendChild(tile('',x.name,[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · '),cn[x.id]||0,x.id))); }
+  if(subs.length){ const cn={}; try{ const sc=await sb.from('writings').select('category_id').eq('status','approved').in('category_id',subs.map(x=>x.id)).limit(3000); (sc.data||[]).forEach(x=>{ if(x.category_id) cn[x.category_id]=(cn[x.category_id]||0)+1; }); }catch(e){} subs.forEach(x=>sg.appendChild(tile('',x.name,[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · '),cn[x.id]||0,x.id))); }
   const par=c&&c.parent_id?CATS.find(x=>x.id===c.parent_id):null; $('#cvParentRow').hidden=!par;
   if(par){ $('#cvParent').textContent='← '+par.name; $('#cvParent').onclick=()=>openCat(par.id); }
   if(!r.data.length){ empty(box,'עדיין אין קטעים בקטגוריה הזאת.'); return; }
   r.data.forEach(row=>box.appendChild(card(row)));
+  if(aggr&&r.data.length>=catLimit){ const more=mk('button','small','הצגת עוד'); more.type='button'; more.style.gridColumn='1/-1'; more.style.justifySelf='center'; more.addEventListener('click',()=>{ catLimit+=8; openCategory(id,true); }); box.appendChild(more); }
 }
 
 /* --- קריאת קטע --- */
@@ -1193,7 +1209,7 @@ $('#pSave').addEventListener('click',async()=>{
 });
 async function loadSaved(){
   const box=$('#savedList');
-  const r=await sb.from('saved_writings').select('created_at,writings(id,title,author_name,excerpt,approved_at,created_at,category)').order('created_at',{ascending:false}).limit(300);
+  const r=await sb.from('saved_writings').select('created_at,writings(id,title,author_name,excerpt,approved_at,created_at,category,category_id)').order('created_at',{ascending:false}).limit(300);
   if(r.error){ empty(box,'לא הצלחנו לטעון את השמורים.'); console.error(r.error); return; }
   const rows=r.data.filter(x=>x.writings);
   if(!rows.length){ empty(box,'עדיין לא שמרתם קטעים. בכל קטע יש לחצן שמירה.'); return; }
@@ -1514,7 +1530,7 @@ async function openAuthor(id,name){
   showView('authorView');
   $('#auName').textContent=name||'סופרת'; $('#auBio').textContent=''; $('#auCount').textContent=''; $('#auList').textContent='';
   $('#auAvatar').textContent=(name||'?').trim().charAt(0); $('#auEditRow').hidden=!(user&&user.id===id);
-  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category').eq('status','approved').eq('author_id',id).order('approved_at',{ascending:false}).limit(200);
+  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').eq('author_id',id).order('approved_at',{ascending:false}).limit(200);
   if(name) q=q.eq('author_name',name);
   const [w,p]=await Promise.all([q,sb.from('profiles').select('bio').eq('user_id',id).maybeSingle()]);
   if(p&&p.data&&p.data.bio) $('#auBio').textContent=p.data.bio;
@@ -1582,7 +1598,7 @@ async function loadPens(){
 async function openPen(id){
   showView('authorView'); $('#auName').textContent=''; $('#auBio').textContent=''; $('#auCount').textContent=''; $('#auList').textContent=''; $('#auEditRow').hidden=true;
   const [w,p]=await Promise.all([
-    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,pen_name_id').eq('status','approved').eq('pen_name_id',id).order('approved_at',{ascending:false}).limit(200),
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id,pen_name_id').eq('status','approved').eq('pen_name_id',id).order('approved_at',{ascending:false}).limit(200),
     sb.from('pen_names').select('name,bio').eq('id',id).maybeSingle()
   ]);
   const nm=(p&&p.data&&p.data.name)||'סופרת'; $('#auName').textContent=nm; $('#auAvatar').textContent=nm.trim().charAt(0); $('#auBio').textContent=(p&&p.data&&p.data.bio)||'';
