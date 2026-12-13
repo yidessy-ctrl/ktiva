@@ -448,13 +448,6 @@ main:has(#listView:not([hidden])){margin-top:50px}
 .aboutlink{text-align:center;margin:26px 0 6px}.aboutlink a{color:var(--head);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--line);padding-bottom:2px}
 .about{max-width:760px;margin:0 auto}.about h2{margin-top:0;color:var(--head);font-family:Heebo,inherit;font-weight:800}
 .abbody{white-space:pre-line;line-height:1.95;font-size:1.05rem}.abbody p{margin:0 0 1em}.abbody h3{margin:1.4em 0 .4em;color:var(--head)}
-.ctab[data-c]::after{content:"";position:absolute;inset-inline:12px;bottom:0;height:3px;border-radius:3px;background:var(--cc)}
-.ctab[data-c]:hover::after{inset-inline:0;background:var(--cc)}
-.swgrid{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
-.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1.5px var(--line);font:inherit;font-size:.68rem;color:var(--head);background:var(--card)}
-.sw.on{border-color:var(--card);box-shadow:0 0 0 3px var(--head)}
-.sw.auto{font-weight:700}
-.catdot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;box-shadow:0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
@@ -761,7 +754,6 @@ main:has(#listView:not([hidden])){margin-top:50px}
         <label>שם <input id="cName" maxlength="60" placeholder="למשל: סיפור בהמשכים"></label>
         <label>תיאור קצר (לא חובה) <input id="cDesc" maxlength="300" style="min-width:260px"></label>
         <label>בתוך <select id="cParent"><option value="">קטגוריה ראשית</option></select></label>
-        <button class="small" id="cColor" type="button"><span class="catdot" id="cColorDot" style="background:transparent"></span>צבע: אוטומטי</button>
         <button class="small" id="cAdd" type="button">הוספה</button>
       </form>
       <p id="cMsg" class="st" role="status"></p>
@@ -1061,28 +1053,6 @@ async function checkAdmin(){
 }
 
 /* --- רשימת קטעים --- */
-const CAT_PALETTE=[['סגול','#5b3d8f'],['סגול בהיר','#8a63c7'],['ורוד','#d1486f'],['אדום','#c0392b'],['כתום','#d9712b'],['חרדל','#9a6b00'],['ירוק','#3f6f3f'],['ירוק בהיר','#4f9a63'],['טורקיז','#1f8a8a'],['כחול','#2f6fb3'],['כחול כהה','#243b7a'],['חום','#7a4b2a'],['אפור','#5f6b7a']];
-const catColor=c=>{ if(!c) return null; if(c.color) return c.color; const p=c.parent_id&&typeof CATS!=='undefined'?CATS.find(x=>x.id===c.parent_id):null; return p&&p.color||null; };
-function chipEl(c,name,sub,hcFn){
-  const col=catColor(c); const e=mk('span','catchip'+(sub?' sub':'')+(col?'':' c'+hcFn(name)),name);
-  if(col) e.style.background=col; return e;
-}
-function askColor(title,current){
-  return new Promise(res=>{
-    const ov=mk('div','dlgov'), bx=mk('div','dlg'); ov.appendChild(bx);
-    bx.appendChild(mk('h3','',title));
-    let sel=current||'';
-    const grid=mk('div','swgrid'); bx.appendChild(grid);
-    const mkSw=(label,hex)=>{ const b=mk('button','sw'+(hex===sel?' on':'')); b.type='button'; b.title=label; b.setAttribute('aria-label',label); if(hex){ b.style.background=hex; } else { b.classList.add('auto'); b.textContent='אוטו׳'; } b.addEventListener('click',()=>{ sel=hex; grid.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); }); grid.appendChild(b); };
-    mkSw('אוטומטי (לפי שם)','');
-    CAT_PALETTE.forEach(p=>mkSw(p[0],p[1]));
-    bx.appendChild(mk('p','muted','"אוטו׳" משאיר לאתר לבחור צבע לפי שם הקטגוריה. תת-קטגוריה בלי צבע מקבלת את הצבע של הקטגוריה הראשית.')); bx.lastChild.style.fontSize='.85rem';
-    const row=mk('div','controls'); const ok=mk('button','small','בחירה'); ok.type='button'; const no=mk('button','small','ביטול'); no.type='button'; row.append(ok,no); bx.appendChild(row);
-    const done=v=>{ ov.remove(); res(v); };
-    ok.addEventListener('click',()=>done(sel)); no.addEventListener('click',()=>done(null)); ov.addEventListener('click',e=>{ if(e.target===ov) done(null); });
-    document.body.appendChild(ov);
-  });
-}
 function card(row,extra){
   const a=mk('div','w'); a.tabIndex=0; a.dataset.id=row.id;
   if(row.category){
@@ -1090,8 +1060,8 @@ function card(row,extra){
     const co=(row.category_id&&typeof CATS!=='undefined')?CATS.find(x=>x.id===row.category_id):null;
     const pa=co&&co.parent_id?CATS.find(x=>x.id===co.parent_id):null;
     const chips=mk('div','chips');
-    if(pa){ chips.appendChild(chipEl(pa,pa.name,false,hc)); chips.appendChild(chipEl(co,co.name,true,hc)); }
-    else chips.appendChild(chipEl(co,row.category,false,hc));
+    if(pa){ chips.appendChild(mk('span','catchip c'+hc(pa.name),pa.name)); chips.appendChild(mk('span','catchip sub c'+hc(co.name),co.name)); }
+    else chips.appendChild(mk('span','catchip c'+hc(row.category),row.category));
     a.appendChild(chips);
   }
   a.append(mk('h3','',row.title), mk('div','m',[row.author_name,fd(row.approved_at||row.created_at)].filter(Boolean).join(' · ')));
@@ -1198,7 +1168,7 @@ async function loadList(){
   drawQuote(qs&&qs.data||[]);
   const tabs=$('#catTabs'); tabs.textContent='';
   cats.filter(c=>!c.parent_id).forEach(c=>{ const n=(counts[c.id]||0)+cats.filter(x=>x.parent_id===c.id).reduce((m,x)=>m+(counts[x.id]||0),0);
-    const t=mk('button','ctab'); t.type='button'; { const cc=catColor(c); if(cc){ t.dataset.c='1'; t.style.setProperty('--cc',cc); } } t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name); t.append(ic, mk('span','tn',c.name)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
+    const t=mk('button','ctab'); t.type='button'; t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name); t.append(ic, mk('span','tn',c.name)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
   $('#catStrip').hidden=!tabs.children.length;
   if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
@@ -1225,7 +1195,7 @@ async function openCategory(id,keep){
   const sg=$('#cvSubs'); sg.textContent=''; sg.className=''; sg.hidden=!subs.length;
   if(subs.length){
     sg.className='cstrip static'; const tabs=mk('div','tabs');
-    subs.forEach(x=>{ const t=mk('button','ctab'); t.type='button'; { const cc=catColor(x); if(cc){ t.dataset.c='1'; t.style.setProperty('--cc',cc); } } t.title=[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · ')||x.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(x.name); t.append(ic, mk('span','tn',(x.owner_id?'🔒 ':'')+x.name)); t.addEventListener('click',()=>openCat(x.id)); tabs.appendChild(t); });
+    subs.forEach(x=>{ const t=mk('button','ctab'); t.type='button'; t.title=[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · ')||x.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(x.name); t.append(ic, mk('span','tn',(x.owner_id?'🔒 ':'')+x.name)); t.addEventListener('click',()=>openCat(x.id)); tabs.appendChild(t); });
     const l=mk('span','sp r'), r2=mk('span','sp'); sg.append(l,tabs,r2);
   }
   const par=c&&c.parent_id?CATS.find(x=>x.id===c.parent_id):null; $('#cvParentRow').hidden=!par;
@@ -1256,7 +1226,6 @@ async function openPiece(id){
   if(cur.category){
     await loadCategories(); const cobj=CATS.find(x=>cur.category_id?x.id===cur.category_id:x.name===cur.category);
     const cpar=cobj&&cobj.parent_id?CATS.find(x=>x.id===cobj.parent_id):null; const cb=mk('button','pill',(cpar?cpar.name+' › ':'')+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ if(cobj) openCat(cobj.id); });
-    { const ccol=catColor(cobj); if(ccol){ cb.style.borderColor=ccol; cb.style.color=ccol; } }
     $('#rCat').appendChild(cb);
     if(isLive(cur)){
       const ser=await sb.from('writings').select('id,title').eq('status','approved').lte('approved_at',nowIso()).eq(cur.category_id?'category_id':'category',cur.category_id||cur.category).order('approved_at',{ascending:true}).limit(500);
@@ -1461,7 +1430,7 @@ function renderAdminCats(all){
   const cnt={}; (all||[]).forEach(w=>{ if(w.category_id) cnt[w.category_id]=(cnt[w.category_id]||0)+1; });
   catOrder().forEach(([c])=>{
     const sibs=CATS.filter(x=>(x.parent_id||null)===(c.parent_id||null)), i=sibs.findIndex(x=>x.id===c.id);
-    const row=mk('div','catrow'+(c.parent_id?' subrow':'')); const cnEl=mk('div','cn'); { const dot=mk('span','catdot'); const cc=catColor(c); if(cc) dot.style.background=cc; else dot.style.background='transparent'; cnEl.appendChild(dot); } cnEl.appendChild(document.createTextNode((c.parent_id?'↳ ':'')+c.name+' ('+(cnt[c.id]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:''))); row.appendChild(cnEl);
+    const row=mk('div','catrow'+(c.parent_id?' subrow':'')); row.appendChild(mk('div','cn',(c.parent_id?'↳ ':'')+c.name+' ('+(cnt[c.id]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:'')));
     const acts=mk('div','acts');
     if(i>0) acts.appendChild(btn('↑','',()=>moveCat(c,-1)));
     if(i<sibs.length-1) acts.appendChild(btn('↓','',()=>moveCat(c,1)));
@@ -1475,12 +1444,6 @@ function renderAdminCats(all){
       const x=await sb.from('categories').update({name:n.trim(),description:d.trim()||null,parent_id:pid}).eq('id',c.id);
       if(x.error){ toast(x.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה באותו מקום':'העדכון נכשל'); console.error(x.error); return; }
       toast('נשמר'); loadAdmin();
-    }));
-    acts.appendChild(btn('🎨 צבע','',async()=>{
-      const v=await askColor('צבע לקטגוריה "'+c.name+'"',c.color||''); if(v===null) return;
-      const x=await sb.from('categories').update({color:v||null}).eq('id',c.id);
-      if(x.error){ toast('שמירת הצבע נכשלה. בדקו שהרצתם את קובץ ה-SQL של הצבעים.'); console.error(x.error); return; }
-      toast('הצבע נשמר'); loadAdmin();
     }));
     acts.appendChild(btn('🔗 קישור','',()=>copyText(location.origin+location.pathname+'#/c/'+c.id,'הקישור הועתק')));
     acts.appendChild(btn('מחיקה','danger',async()=>{
@@ -1501,16 +1464,13 @@ async function moveCat(c0,d){
   if(res.some(x=>x.error)){ toast('הסידור נכשל'); return; }
   loadAdmin();
 }
-let newCatColor='';
-$('#cColor').addEventListener('click',async()=>{ const v=await askColor('צבע לקטגוריה החדשה',newCatColor); if(v===null) return; newCatColor=v; $('#cColorDot').style.background=v||'transparent'; $('#cColor').lastChild.textContent=v?'צבע נבחר':'צבע: אוטומטי'; });
 $('#cAdd').addEventListener('click',async()=>{
   const msg=$('#cMsg'), name=$('#cName').value.trim(), desc=$('#cDesc').value.trim();
   if(!name){ say(msg,'כתבו שם לקטגוריה.','error'); return; }
   const order=CATS.reduce((m,c)=>Math.max(m,c.sort_order||0),0)+1;
-  const ins={name:name,description:desc||null,sort_order:order,parent_id:$('#cParent').value||null}; if(newCatColor) ins.color=newCatColor;
-  const r=await sb.from('categories').insert(ins);
+  const r=await sb.from('categories').insert({name:name,description:desc||null,sort_order:order,parent_id:$('#cParent').value||null});
   if(r.error){ say(msg,r.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה באותו מקום (אפשר באותו שם בתוך קטגוריה ראשית אחרת).':'ההוספה נכשלה.','error'); console.error(r.error); return; }
-  $('#cName').value=''; $('#cDesc').value=''; newCatColor=''; $('#cColorDot').style.background='transparent'; $('#cColor').lastChild.textContent='צבע: אוטומטי'; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
+  $('#cName').value=''; $('#cDesc').value=''; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
 });
 
 
