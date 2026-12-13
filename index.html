@@ -442,6 +442,12 @@ main:has(#listView:not([hidden])){margin-top:50px}
 .cstrip.static{position:static;margin:16px 0 22px;padding:0;justify-content:center}
 .back::after,.sprig::after,.sprigimg,.cstrip .sp,.cstrip.static .sp{display:none!important}
 .divl .sprigimg{display:none!important}
+.dlgov{position:fixed;inset:0;background:rgba(30,20,50,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(380px,100%);box-shadow:0 20px 50px -10px rgba(0,0,0,.35)}
+.dlg h3{margin:0 0 12px;color:var(--head)}
+.aboutlink{text-align:center;margin:26px 0 6px}.aboutlink a{color:var(--head);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--line);padding-bottom:2px}
+.about{max-width:760px;margin:0 auto}.about h2{margin-top:0;color:var(--head);font-family:Heebo,inherit;font-weight:800}
+.abbody{white-space:pre-line;line-height:1.95;font-size:1.05rem}.abbody p{margin:0 0 1em}.abbody h3{margin:1.4em 0 .4em;color:var(--head)}
 </style>
 </head>
 <body>
@@ -456,6 +462,7 @@ main:has(#listView:not([hidden])){margin-top:50px}
         <div class="ver">גרסת האתר: 13.12 · תגיות משניות</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
+        <button type="button" id="mnAbout">אודות האתר</button>
         <button id="themeBtn" type="button">מצב כהה</button>
         <button id="logoutBtn" type="button">התנתקות</button>
       </div>
@@ -524,6 +531,16 @@ main:has(#listView:not([hidden])){margin-top:50px}
   </div>
   <h2 id="resTitle" hidden>תוצאות חיפוש</h2>
   <div id="wlist" class="wlist"></div>
+  <p class="aboutlink no-print"><a href="#/about" id="aboutLink">אודות האתר</a></p>
+</section>
+
+<section id="aboutView" hidden>
+  <p class="no-print"><button type="button" class="back" id="abBack">← חזרה לדף הבית</button></p>
+  <article class="card about">
+    <h2 id="abTitle"></h2>
+    <div id="abBody" class="abbody"></div>
+    <p class="no-print" id="abEditP" hidden><button type="button" class="small" id="abEdit">עריכת הדף</button></p>
+  </article>
 </section>
 
 <section id="catView" hidden>
@@ -648,6 +665,9 @@ main:has(#listView:not([hidden])){margin-top:50px}
         <select id="wAs"><option value="">אני (השם שלי)</option></select></div>
       <label for="wBody">הטקסט</label>
       <textarea id="wBody" class="big" maxlength="60000"></textarea>
+      <label for="wWhen">לשלוח למנהלת רק בתאריך ושעה (לא חובה)</label>
+      <input type="datetime-local" id="wWhen">
+      <p class="muted" style="margin:4px 0 0;font-size:.88rem">אם משאירים ריק, הקטע נשלח מיד. עד המועד שבחרתם המנהלת לא רואה אותו, ואפשר לערוך או לבטל אותו ברשימה למטה. לא חל על טיוטות.</p>
       <div class="controls" style="margin-top:14px">
         <button class="small" id="wSend" type="button">שליחה לאישור</button>
         <button class="small" id="wDraft" type="button">שמירה כטיוטה</button>
@@ -681,6 +701,7 @@ main:has(#listView:not([hidden])){margin-top:50px}
     <button type="button" role="tab" data-tab="tabReqs" aria-selected="false" id="tabReqsBtn">בקשות לפינה</button>
     <button type="button" role="tab" data-tab="tabChats" aria-selected="false" id="tabChatsBtn">צ'אטים</button>
     <button type="button" role="tab" data-tab="tabAnn" aria-selected="false">הודעות באתר</button>
+    <button type="button" role="tab" data-tab="tabAbout" aria-selected="false">אודות</button>
     <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
   </div>
   <div id="tabPend"><div class="card"><div id="admPend" class="wlist"></div></div></div>
@@ -705,6 +726,9 @@ main:has(#listView:not([hidden])){margin-top:50px}
         <input id="aAuthor" maxlength="80">
         <label for="aBody">הטקסט</label>
         <textarea id="aBody" class="big" maxlength="60000"></textarea>
+        <label for="aWhen">תזמון פרסום (לא חובה)</label>
+        <input type="datetime-local" id="aWhen">
+        <p class="muted" style="margin:4px 0 0;font-size:.88rem">אם משאירים ריק, הקטע מתפרסם מיד. אחרת הוא יופיע לקוראות רק בתאריך ובשעה שנבחרו.</p>
         <div class="controls" style="margin-top:14px">
           <button class="small" id="aSend" type="button">פרסום</button>
           <button class="small" id="aCancel" type="button" hidden>ביטול עריכה</button>
@@ -744,6 +768,22 @@ main:has(#listView:not([hidden])){margin-top:50px}
         <div class="chmsgs" id="chAMsgs"></div>
         <div class="chin"><textarea id="chAText" rows="2" maxlength="2000" placeholder="כתבי תשובה…"></textarea><button class="small" id="chASend" type="button">שליחה</button></div>
       </div>
+    </div>
+  </div>
+  <div id="tabAbout" hidden>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">דף אודות</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">מה שנכתב כאן מופיע בדף "אודות האתר", שאליו מגיעים מהתפריט של העיגול העליון ומתחתית דף הבית.
+        שורה ריקה מפרידה בין פסקאות. שורה שמתחילה ב-<b>##</b> ורווח הופכת לכותרת קטנה.</p>
+      <label for="abTitleIn">כותרת</label>
+      <input id="abTitleIn" maxlength="120">
+      <label for="abBodyIn">הטקסט</label>
+      <textarea id="abBodyIn" class="big" maxlength="20000"></textarea>
+      <div class="controls" style="margin-top:14px">
+        <button class="small" id="abSave" type="button">שמירה</button>
+        <button class="small" id="abView" type="button">צפייה בדף</button>
+      </div>
+      <p id="abMsg" class="st" role="status"></p>
     </div>
   </div>
   <div id="tabAnn" hidden>
@@ -864,6 +904,35 @@ function btn(text,cls,fn){ const b=mk('button','small'+(cls?' '+cls:''),text); b
 function empty(box,t){ box.textContent=''; box.appendChild(mk('p','muted',t)).style.margin='0'; }
 const ST={draft:['טיוטה','st-pending'],pending:['ממתין לאישור','st-pending'],approved:['מפורסם','st-approved'],rejected:['נדחה','st-rejected']};
 function chip(st){ const x=ST[st]||[st,'']; return mk('span','chip '+x[1],x[0]); }
+const nowIso=()=>new Date().toISOString();
+const fdtm=d=>new Date(d).toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const toLocalInput=d=>{ const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
+const isFuture=d=>!!d&&new Date(d).getTime()>Date.now();
+const isLive=w=>!!w&&w.status==='approved'&&!isFuture(w.approved_at);
+function rowChip(row){
+  if(row.status==='pending'&&isFuture(row.send_at)) return mk('span','chip st-pending','מתוזמן לשליחה: '+fdtm(row.send_at));
+  if(row.status==='approved'&&isFuture(row.approved_at)) return mk('span','chip st-pending','מתוזמן לפרסום: '+fdtm(row.approved_at));
+  return chip(row.status);
+}
+function askDate(title,initial,okText){
+  return new Promise(res=>{
+    const ov=mk('div','dlgov'), bx=mk('div','dlg'); ov.appendChild(bx);
+    bx.appendChild(mk('h3','',title));
+    const inp=document.createElement('input'); inp.type='datetime-local'; inp.min=toLocalInput(new Date());
+    inp.value=initial?toLocalInput(initial):toLocalInput(new Date(Date.now()+3600e3));
+    bx.appendChild(inp);
+    const er=mk('p','st error',''); bx.appendChild(er);
+    const row=mk('div','controls');
+    const ok=mk('button','small',okText||'אישור'); ok.type='button';
+    const no=mk('button','small','ביטול'); no.type='button';
+    row.append(ok,no); bx.appendChild(row);
+    const done=v=>{ ov.remove(); res(v); };
+    ok.addEventListener('click',()=>{ if(!inp.value){ er.textContent='בחרו תאריך ושעה.'; return; } const d=new Date(inp.value); if(isNaN(d)){ er.textContent='תאריך לא תקין.'; return; } if(d.getTime()<Date.now()-60e3){ er.textContent='בחרו מועד שעוד לא עבר.'; return; } done(d); });
+    no.addEventListener('click',()=>done(null));
+    ov.addEventListener('click',e=>{ if(e.target===ov) done(null); });
+    document.body.appendChild(ov); inp.focus();
+  });
+}
 const ID_RE=/^#\/w\/([0-9a-fA-F-]{36})$/;
 const linkFor=id=>location.origin+location.pathname+'#/w/'+id;
 async function copyLink(id){
@@ -873,7 +942,7 @@ async function copyLink(id){
 }
 
 /* --- מסכים --- */
-const VIEWS=['authView','resetView','listView','catView','readView','authorView','accountView','adminView'];
+const VIEWS=['authView','resetView','listView','catView','readView','authorView','accountView','adminView','aboutView'];
 const AU_RE=/^#\/a\/([0-9a-fA-F-]{36})(?:\/(.*))?$/;
 const PEN_RE=/^#\/p\/([0-9a-fA-F-]{36})$/;
 const CAT_RE=/^#\/c\/([0-9a-fA-F-]{36}|all)$/;
@@ -887,8 +956,9 @@ function showView(id){
   if(id==='listView') loadList();
   if(id==='accountView') loadAccount();
   if(id==='adminView') loadAdmin();
+  if(id==='aboutView') loadAbout();
 }
-function leavePiece(){ if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
+function leavePiece(){ if(location.hash==='#/about'||ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
 function go(id){ leavePiece(); showView(id); }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 $('#siteName').addEventListener('click',()=>{ if(user) go('listView'); });
@@ -896,7 +966,8 @@ $('#readBack').addEventListener('click',()=>go('listView'));
 function route(){
   if(!user||recovering) return;
   const m=ID_RE.exec(location.hash), mc=CAT_RE.exec(location.hash), ma=AU_RE.exec(location.hash), mp=PEN_RE.exec(location.hash);
-  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(ma){ openAuthor(ma[1],ma[2]?decodeURIComponent(ma[2]):''); } else if(mp){ openPen(mp[1]); } else if(['readView','catView','authorView','authView','resetView'].includes(currentView)){ showView('listView'); }
+  if(location.hash==='#/about'){ showView('aboutView'); return; }
+  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(ma){ openAuthor(ma[1],ma[2]?decodeURIComponent(ma[2]):''); } else if(mp){ openPen(mp[1]); } else if(['readView','catView','authorView','authView','resetView'].includes(currentView)){ showView('listView'); } else if(currentView==='aboutView'){ showView('listView'); }
 }
 window.addEventListener('hashchange',route);
 
@@ -976,7 +1047,7 @@ async function checkAdmin(){
   isAdmin=!r.error && r.data===true;
   renderAuth();
   if(isAdmin){
-    const p=await sb.from('writings').select('id',{count:'exact',head:true}).eq('status','pending');
+    const p=await sb.from('writings').select('id',{count:'exact',head:true}).eq('status','pending').or('send_at.is.null,send_at.lte.'+nowIso());
     if(!p.error && p.count) toast(p.count+' קטעים ממתינים לאישור שלך באיזור ניהול');
   }
 }
@@ -1080,7 +1151,7 @@ async function loadList(){
   const t=$('#q').value.trim().replace(/[%,()*\\"]/g,' ').trim();
   if(t.length>=2){
     $('#homeBlock').hidden=true; $('#resTitle').hidden=false;
-    const r=await sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').order('approved_at',{ascending:false}).limit(200)
+    const r=await sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').lte('approved_at',nowIso()).order('approved_at',{ascending:false}).limit(200)
       .or('title.ilike.%'+t+'%,author_name.ilike.%'+t+'%,body.ilike.%'+t+'%');
     if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
     if(!r.data.length){ empty(box,'לא נמצאו קטעים לחיפוש הזה.'); return; }
@@ -1089,9 +1160,9 @@ async function loadList(){
   $('#homeBlock').hidden=false; $('#resTitle').hidden=true;
   const [cats,cnt,latest,qs]=await Promise.all([
     loadCategories(),
-    sb.from('writings').select('category_id').eq('status','approved').limit(3000),
-    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').order('approved_at',{ascending:false}).limit(6),
-    sb.from('writings').select('id,title,author_name,quote').eq('status','approved').not('quote','is',null).limit(40)
+    sb.from('writings').select('category_id').eq('status','approved').lte('approved_at',nowIso()).limit(3000),
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').lte('approved_at',nowIso()).order('approved_at',{ascending:false}).limit(6),
+    sb.from('writings').select('id,title,author_name,quote').eq('status','approved').lte('approved_at',nowIso()).not('quote','is',null).limit(40)
   ]);
   const counts={}; let total=0; (cnt.data||[]).forEach(x=>{ total++; if(x.category_id) counts[x.category_id]=(counts[x.category_id]||0)+1; });
   drawQuote(qs&&qs.data||[]);
@@ -1114,7 +1185,7 @@ async function openCategory(id,keep){
   $('#cvLink').hidden=false;
   $('#cvTitle').textContent=c?c.name:'כל הקטעים';
   $('#cvDesc').textContent=c?[(c.owner_name?'הפינה של '+c.owner_name:''),c.description||''].filter(Boolean).join(' · '):'כל מה שפורסם באתר';
-  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').order('approved_at',{ascending:$('#cvSort').value==='old'}).limit(500);
+  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').lte('approved_at',nowIso()).order('approved_at',{ascending:$('#cvSort').value==='old'}).limit(500);
   const subs=c?CATS.filter(x=>x.parent_id===c.id):[];
   const aggr=!!(c&&subs.length);
   if(c) q=aggr? q.in('category_id',[c.id].concat(subs.map(x=>x.id))) : q.eq('category_id',c.id);
@@ -1146,18 +1217,18 @@ async function openPiece(id){
   const rm=$('#rMeta'); rm.textContent=''; if(cur.author_name) rm.appendChild(document.createTextNode('מאת '));
   if(cur.author_name&&(cur.pen_name_id||cur.author_id)){ const al=mk('button','alink',cur.author_name); al.type='button'; al.addEventListener('click',()=>{ location.hash=cur.pen_name_id?'#/p/'+cur.pen_name_id:'#/a/'+cur.author_id+'/'+encodeURIComponent(cur.author_name); }); rm.appendChild(al); }
   else if(cur.author_name) rm.appendChild(document.createTextNode(cur.author_name));
-  rm.appendChild(document.createTextNode([ '',fd(cur.approved_at||cur.created_at),cur.status!=='approved'?'(עדיין לא פורסם)':''].filter((x,i)=>i==0||x).join(' · ')));
+  rm.appendChild(document.createTextNode([ '',fd(cur.approved_at||cur.created_at),!isLive(cur)?(cur.status==='approved'?'(מתוזמן לפרסום)':'(עדיין לא פורסם)'):''].filter((x,i)=>i==0||x).join(' · ')));
   $('#rBody').textContent=cur.body;
   { const wc=String(cur.body||'').trim().split(/\s+/).filter(Boolean).length; $('#rMin').textContent=Math.max(1,Math.round(wc/180))+' דק\' קריאה'; $('#rCat2').textContent=(cur.category||''); }
-  if(cur.status==='approved') sb.rpc('record_view',{w:cur.id}).then(()=>{},()=>{});
+  if(isLive(cur)) sb.rpc('record_view',{w:cur.id}).then(()=>{},()=>{});
   document.title=cur.title+' | הבית לסופרת הצעירה';
   $('#rCat').textContent=''; $('#rNav').textContent='';
   if(cur.category){
     await loadCategories(); const cobj=CATS.find(x=>cur.category_id?x.id===cur.category_id:x.name===cur.category);
     const cpar=cobj&&cobj.parent_id?CATS.find(x=>x.id===cobj.parent_id):null; const cb=mk('button','pill',(cpar?cpar.name+' › ':'')+cur.category); cb.type='button'; cb.addEventListener('click',()=>{ if(cobj) openCat(cobj.id); });
     $('#rCat').appendChild(cb);
-    if(cur.status==='approved'){
-      const ser=await sb.from('writings').select('id,title').eq('status','approved').eq(cur.category_id?'category_id':'category',cur.category_id||cur.category).order('approved_at',{ascending:true}).limit(500);
+    if(isLive(cur)){
+      const ser=await sb.from('writings').select('id,title').eq('status','approved').lte('approved_at',nowIso()).eq(cur.category_id?'category_id':'category',cur.category_id||cur.category).order('approved_at',{ascending:true}).limit(500);
       if(!ser.error&&ser.data){
         const i=ser.data.findIndex(x=>x.id===cur.id);
         const nav=$('#rNav');
@@ -1186,9 +1257,9 @@ $('#rPrint').addEventListener('click',()=>window.print());
 /* --- טופס כתיבה משותף (משתמש ומנהלת) --- */
 function editor(ids,admin,after){
   const catEl=()=>$(ids.category);
-  let editId=null;
+  let editId=null, wasSched=false;
   const msg=$(ids.msg), sendB=$(ids.send), cancelB=$(ids.cancel), draftB=ids.draft?$(ids.draft):null;
-  function reset(){ editId=null; if(ids.as) $(ids.as).value=''; setCat(ids.category,''); $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
+  function reset(){ editId=null; wasSched=false; if(ids.when) $(ids.when).value=''; if(ids.as) $(ids.as).value=''; setCat(ids.category,''); $(ids.title).value=''; $(ids.body).value=''; if(ids.author) $(ids.author).value=''; cancelB.hidden=true; sendB.textContent=admin?'פרסום':'שליחה לאישור'; if(ids.head) $(ids.head).textContent='הוספת קטע חדש'; }
   cancelB.addEventListener('click',()=>{ reset(); say(msg,''); });
   async function save(asDraft){
     const title=$(ids.title).value.trim(), body=$(ids.body).value.trim();
@@ -1203,17 +1274,25 @@ function editor(ids,admin,after){
       else { row.pen_name_id=null; row.author_name=$(ids.author).value.trim()||((user.user_metadata&&user.user_metadata.full_name)||(user.email||'').split('@')[0]); }
     }
     else { row.status=asDraft?'draft':'pending'; if(ids.as) row.pen_name_id=$(ids.as).value||null; }
+    let whenD=null;
+    if(ids.when){
+      const wv=$(ids.when).value;
+      if(wv){ const dd=new Date(wv); if(isNaN(dd)){ say(msg,'התאריך שנבחר לא תקין.','error'); sendB.disabled=false; if(draftB) draftB.disabled=false; return; } if(dd.getTime()>Date.now()+30e3) whenD=dd; }
+      if(admin){ if(whenD) row.approved_at=whenD.toISOString(); else if(wasSched) row.approved_at=nowIso(); }
+      else { row.send_at=(whenD&&!asDraft)?whenD.toISOString():null; }
+    }
     const r=editId? await sb.from('writings').update(row).eq('id',editId) : await sb.from('writings').insert(row);
     sendB.disabled=false; if(draftB) draftB.disabled=false;
     if(r.error){ say(msg,'השמירה נכשלה. נסו שוב.','error'); console.error(r.error); return; }
     const was=editId; reset();
-    say(msg,admin?(was?'הקטע עודכן.':'הקטע פורסם.'):asDraft?'נשמר כטיוטה. המנהלת לא רואה אותו עד שתשלחו לאישור.':(was?'הקטע עודכן ונשלח שוב לאישור.':'הקטע נשלח. הוא יופיע באתר אחרי אישור המנהלת.'),'ok');
+    say(msg,admin?(whenD?'הקטע נשמר ויפורסם ב-'+fdtm(whenD)+'.':was?'הקטע עודכן.':'הקטע פורסם.'):asDraft?'נשמר כטיוטה. המנהלת לא רואה אותו עד שתשלחו לאישור.':whenD?'הקטע נשמר ויישלח למנהלת ב-'+fdtm(whenD)+'. עד אז היא לא רואה אותו, ואפשר לערוך או לבטל אותו ברשימה למטה.':(was?'הקטע עודכן ונשלח שוב לאישור.':'הקטע נשלח. הוא יופיע באתר אחרי אישור המנהלת.'),'ok');
     after();
   }
   sendB.addEventListener('click',()=>save(false));
   if(draftB) draftB.addEventListener('click',()=>save(true));
   return function edit(row){
     editId=row.id; setCat(ids.category,row.category_id||''); $(ids.title).value=row.title; $(ids.body).value=row.body;
+    if(ids.when){ const dt=admin?row.approved_at:row.send_at; wasSched=admin&&isFuture(row.approved_at); $(ids.when).value=isFuture(dt)?toLocalInput(dt):''; }
     if(ids.as) $(ids.as).value=row.pen_name_id||'';
     if(ids.author) $(ids.author).value=row.pen_name_id?'':(row.author_name||'');
     cancelB.hidden=false; sendB.textContent=admin?'שמירת שינויים':'שמירה ושליחה לאישור';
@@ -1222,8 +1301,8 @@ function editor(ids,admin,after){
   };
 }
 ['#wCategory','#aCategory'].forEach(id=>$(id).addEventListener('change',()=>syncSub(id)));
-let editMine=editor({title:'#wTitle',category:'#wCategory',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel',draft:'#wDraft',as:'#wAs'},false,()=>loadMine());
-let editAdmin=editor({title:'#aTitle',category:'#aCategory',body:'#aBody',author:'#aAuthor',as:'#aAs',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead'},true,()=>loadAdmin());
+let editMine=editor({title:'#wTitle',category:'#wCategory',body:'#wBody',msg:'#wMsg',send:'#wSend',cancel:'#wCancel',draft:'#wDraft',as:'#wAs',when:'#wWhen'},false,()=>loadMine());
+let editAdmin=editor({title:'#aTitle',category:'#aCategory',body:'#aBody',author:'#aAuthor',as:'#aAs',msg:'#aMsg',send:'#aSend',cancel:'#aCancel',head:'#aHead',when:'#aWhen'},true,()=>loadAdmin());
 
 async function removeWriting(row,after){
   if(!confirm('למחוק את "'+row.title+'"? אי אפשר לבטל.')) return;
@@ -1265,10 +1344,11 @@ async function loadMine(){
   box.textContent='';
   { let nl=0,nc=0; Object.values(STATS).forEach(x=>{ nl+=x.new_likes||0; nc+=x.new_comments||0; }); const sm=$('#mySum'); sm.hidden=!(nl||nc); sm.textContent=(nl?(nl===1?'לב חדש':nl+' לבבות חדשים'):'')+(nl&&nc?' ו-':'')+(nc?(nc===1?'תגובה חדשה':nc+' תגובות חדשות'):'')+' על הקטעים שלך. פתחו קטע כדי לסמן אותו כנצפה.'; }
   r.data.forEach(row=>{
-    const acts=[chip(row.status)];
-    const st=STATS[row.id]; if(st&&row.status==='approved'){ acts.push(statChip('♥',st.likes,st.new_likes,'לבבות')); acts.push(statChip('💬',st.comments,st.new_comments,'תגובות')); }
+    const acts=[rowChip(row)];
+    const st=STATS[row.id]; if(st&&isLive(row)){ acts.push(statChip('♥',st.likes,st.new_likes,'לבבות')); acts.push(statChip('💬',st.comments,st.new_comments,'תגובות')); }
+    if(row.status==='pending'&&isFuture(row.send_at)) acts.push(btn('שליחה עכשיו','',async()=>{ const u=await sb.from('writings').update({send_at:null}).eq('id',row.id); if(u.error){ toast('הפעולה נכשלה'); console.error(u.error); return; } toast('הקטע נשלח למנהלת'); loadMine(); }));
     if(row.status!=='approved'||isAdmin){ acts.push(btn('עריכה','',()=>editMine(row))); acts.push(btn('מחיקה','danger',()=>removeWriting(row,loadMine))); }
-    if(row.status==='approved') acts.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id)));
+    if(isLive(row)) acts.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id)));
     const cd=card(row,acts);
     if(row.status==='rejected'&&row.admin_note){ const n=mk('div','tkr'); n.append(mk('b','','הערת המנהלת: '),document.createTextNode(row.admin_note)); cd.appendChild(n); }
     box.appendChild(cd);
@@ -1295,29 +1375,42 @@ async function setQuote(row){
   const x=await sb.from('writings').update({quote:q.trim().slice(0,240)||null}).eq('id',row.id);
   if(x.error){ toast('העדכון נכשל'); console.error(x.error); return; } toast(q.trim()?'הציטוט נשמר':'הציטוט הוסר'); loadAdmin();
 }
+async function scheduleApprove(row){
+  const d=await askDate(row.status==='approved'?'שינוי מועד הפרסום':'מתי לפרסם את "'+row.title+'"?',isFuture(row.approved_at)?row.approved_at:null,'תזמון');
+  if(!d) return;
+  const x=await sb.from('writings').update({status:'approved',admin_note:null,approved_at:d.toISOString()}).eq('id',row.id);
+  if(x.error){ toast('התזמון נכשל'); console.error(x.error); return; }
+  toast('הקטע יפורסם ב-'+fdtm(d)); loadAdmin();
+}
+async function publishNow(row){
+  const x=await sb.from('writings').update({approved_at:nowIso()}).eq('id',row.id);
+  if(x.error){ toast('הפרסום נכשל'); console.error(x.error); return; }
+  toast('הקטע פורסם'); loadAdmin();
+}
 async function setStatus(row,st){
   const x=await sb.from('writings').update(st==='approved'?{status:st,admin_note:null}:{status:st}).eq('id',row.id);
   if(x.error){ toast('העדכון נכשל'); console.error(x.error); return; }
   toast(st==='approved'?'הקטע פורסם':st==='rejected'?'הקטע נדחה':'עודכן'); loadAdmin();
 }
 function adminActs(row){
-  const a=[chip(row.status)];
-  if(row.status!=='approved') a.push(btn('אישור ופרסום','',()=>setStatus(row,'approved')));
+  const a=[rowChip(row)];
+  if(row.status!=='approved'){ a.push(btn('אישור ופרסום','',()=>setStatus(row,'approved'))); a.push(btn('אישור ותזמון','',()=>scheduleApprove(row))); }
+  if(row.status==='approved'&&isFuture(row.approved_at)){ a.push(btn('פרסום עכשיו','',()=>publishNow(row))); a.push(btn('שינוי מועד','',()=>scheduleApprove(row))); }
   if(row.status==='pending') a.push(btn('דחייה עם הערה','danger',()=>rejectWithNote(row)));
-  if(row.status==='approved'){ a.push(btn(row.quote?'עריכת ציטוט לבית':'ציטוט לבית','',()=>setQuote(row))); a.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id))); a.push(btn('הסרה מהאתר','',()=>setStatus(row,'rejected'))); }
+  if(isLive(row)){ a.push(btn(row.quote?'עריכת ציטוט לבית':'ציטוט לבית','',()=>setQuote(row))); a.push(btn('🔗 העתקת קישור','',()=>copyLink(row.id))); a.push(btn('הסרה מהאתר','',()=>setStatus(row,'rejected'))); }
   a.push(btn('עריכה','',()=>{ document.querySelector('[data-tab="tabNew"]').click(); editAdmin(row); }));
   a.push(btn('מחיקה','danger',()=>removeWriting(row,loadAdmin)));
   return a;
 }
 async function loadAdmin(){
   if(!isAdmin) return;
-  await loadCategories(); loadAdminAnn(); loadPens(); loadMyPens(); loadReqs();
+  await loadCategories(); loadAdminAnn(); loadAboutAdmin(); loadPens(); loadMyPens(); loadReqs();
   const r=await sb.from('writings').select('*').order('created_at',{ascending:false}).limit(500);
   if(r.error){ console.error(r.error); return; }
-  r.data=r.data.filter(x=>x.status!=='draft');
+  r.data=r.data.filter(x=>x.status!=='draft'&&!(x.status==='pending'&&isFuture(x.send_at)));
   const pend=r.data.filter(x=>x.status==='pending');
-  latest=r.data.filter(x=>x.status==='approved').sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at))[0]||null;
-  approvedList=r.data.filter(x=>x.status==='approved').sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at)).slice(0,20);
+  latest=r.data.filter(isLive).sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at))[0]||null;
+  approvedList=r.data.filter(isLive).sort((a,b)=>new Date(b.approved_at)-new Date(a.approved_at)).slice(0,20);
   const ps=$('#mPiece'), keep=ps.value; ps.length=1;
   approvedList.forEach(w=>{ const o=document.createElement('option'); o.value=w.id; o.textContent=w.title; ps.appendChild(o); });
   if(approvedList.some(w=>w.id===keep)) ps.value=keep;
@@ -1325,7 +1418,7 @@ async function loadAdmin(){
   const P=$('#admPend'); if(!pend.length) empty(P,'אין קטעים שממתינים לאישור.'); else { P.textContent=''; pend.forEach(row=>{ const c=card(row,adminActs(row)); P.appendChild(c); }); }
   const A=$('#admAll'); if(!r.data.length) empty(A,'עדיין אין קטעים.'); else { A.textContent=''; r.data.forEach(row=>A.appendChild(card(row,adminActs(row)))); }
   const S=$('#admStats'); S.textContent='';
-  [['קטעים מפורסמים',r.data.filter(x=>x.status==='approved').length],['ממתינים',pend.length],['נדחו',r.data.filter(x=>x.status==='rejected').length]].forEach(a=>{
+  [['קטעים מפורסמים',r.data.filter(isLive).length],['מתוזמנים לפרסום',r.data.filter(x=>x.status==='approved'&&isFuture(x.approved_at)).length],['ממתינים',pend.length],['נדחו',r.data.filter(x=>x.status==='rejected').length]].forEach(a=>{
     const c=mk('div','stat'); c.append(mk('div','n',a[1]),mk('div','l',a[0])); S.appendChild(c);
   });
   renderAdminCats(r.data);
@@ -1383,7 +1476,7 @@ $('#cAdd').addEventListener('click',async()=>{
 
 /* --- תגובות --- */
 async function loadComments(){
-  const box=$('#cmBox'), list=$('#cmList'); const w=cur; if(!w||w.status!=='approved'){ box.hidden=true; return; }
+  const box=$('#cmBox'), list=$('#cmList'); const w=cur; if(!isLive(w)){ box.hidden=true; return; }
   box.hidden=false;
   const r=await sb.from('comments').select('*').eq('writing_id',w.id).order('created_at',{ascending:true}).limit(500);
   if(!cur||cur.id!==w.id) return;
@@ -1569,7 +1662,7 @@ async function openAuthor(id,name){
   showView('authorView');
   $('#auName').textContent=name||'סופרת'; $('#auBio').textContent=''; $('#auCount').textContent=''; $('#auList').textContent='';
   $('#auAvatar').textContent=(name||'?').trim().charAt(0); $('#auEditRow').hidden=!(user&&user.id===id);
-  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').eq('author_id',id).order('approved_at',{ascending:false}).limit(200);
+  let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').lte('approved_at',nowIso()).eq('author_id',id).order('approved_at',{ascending:false}).limit(200);
   if(name) q=q.eq('author_name',name);
   const [w,p]=await Promise.all([q,sb.from('profiles').select('bio').eq('user_id',id).maybeSingle()]);
   if(p&&p.data&&p.data.bio) $('#auBio').textContent=p.data.bio;
@@ -1637,7 +1730,7 @@ async function loadPens(){
 async function openPen(id){
   showView('authorView'); $('#auName').textContent=''; $('#auBio').textContent=''; $('#auCount').textContent=''; $('#auList').textContent=''; $('#auEditRow').hidden=true;
   const [w,p]=await Promise.all([
-    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id,pen_name_id').eq('status','approved').eq('pen_name_id',id).order('approved_at',{ascending:false}).limit(200),
+    sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id,pen_name_id').eq('status','approved').lte('approved_at',nowIso()).eq('pen_name_id',id).order('approved_at',{ascending:false}).limit(200),
     sb.from('pen_names').select('name,bio').eq('id',id).maybeSingle()
   ]);
   const nm=(p&&p.data&&p.data.name)||'סופרת'; $('#auName').textContent=nm; $('#auAvatar').textContent=nm.trim().charAt(0); $('#auBio').textContent=(p&&p.data&&p.data.bio)||'';
@@ -1662,7 +1755,7 @@ function statChip(icon,total,fresh,word){
 function paintLike(){ const b=$('#rLike'); b.classList.toggle('on',curLiked); b.querySelector('.hh').textContent=curLiked?'♥':'♡'; $('#rLikeN').textContent=curLikes; b.setAttribute('aria-pressed',curLiked); }
 async function loadLike(){
   const w=cur; const b=$('#rLike');
-  if(!w||w.status!=='approved'){ b.hidden=true; return; }
+  if(!isLive(w)){ b.hidden=true; return; }
   const [c,m]=await Promise.all([sb.rpc('like_count',{w:w.id}), sb.from('likes').select('writing_id').eq('writing_id',w.id).maybeSingle()]);
   if(!cur||cur.id!==w.id) return;
   curLikes=(c&&typeof c.data==='number')?c.data:0; curLiked=!!(m&&m.data); b.hidden=false; paintLike();
@@ -1817,6 +1910,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.popwrap')) closePo
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePops(); });
 ['#avMenu','#bellPop'].forEach(id=>$(id).addEventListener('click',e=>{ if(e.target.closest('button')) closePops(); }));
 $('#mnAcc').addEventListener('click',()=>showView('accountView'));
+$('#mnAbout').addEventListener('click',()=>{ closePops(); location.hash='#/about'; });
 $('#mnAuthor').addEventListener('click',()=>{ if(user) location.hash='#/a/'+user.id+'/'+encodeURIComponent(dispName()); });
 function goAdminTab(tab){ showView('adminView'); setTimeout(()=>{ const b=document.querySelector('.atabs button[data-tab="'+tab+'"]'); if(b) b.click(); },60); }
 $('#upBtn').addEventListener('click',()=>{
@@ -1834,7 +1928,7 @@ async function refreshBell(){
       items.push({n:(x.new_likes||0)+(x.new_comments||0),t:titles[x.id]||'הקטע שלך',s:parts.join(' · '),go:()=>{ location.hash='#/w/'+x.id; }}); });
   }
   if(isAdmin){
-    try{ const p=await sb.from('writings').select('id').eq('status','pending').limit(200); const c=(p.data||[]).length; if(c) items.push({n:c,t:c===1?'קטע ממתין לאישור':c+' קטעים ממתינים לאישור',s:'לניהול',go:()=>goAdminTab('tabPend')}); }catch(e){}
+    try{ const p=await sb.from('writings').select('id').eq('status','pending').or('send_at.is.null,send_at.lte.'+nowIso()).limit(200); const c=(p.data||[]).length; if(c) items.push({n:c,t:c===1?'קטע ממתין לאישור':c+' קטעים ממתינים לאישור',s:'לניהול',go:()=>goAdminTab('tabPend')}); }catch(e){}
     try{ const q=await sb.from('column_requests').select('id').eq('status','pending').limit(100); const c=(q.data||[]).length; if(c) items.push({n:c,t:c===1?'בקשה לפינה אישית':c+' בקשות לפינה אישית',s:'ממתינות לטיפול',go:()=>goAdminTab('tabReqs')}); }catch(e){}
     if(unread) items.push({n:unread,t:unread===1?'הודעה חדשה בצ\'אט':unread+' הודעות חדשות בצ\'אט',s:'לצ\'אטים',go:()=>goAdminTab('tabChats')});
   } else if(unread){ items.push({n:unread,t:unread===1?'תשובה חדשה מניהול האתר':unread+' תשובות חדשות מניהול האתר',s:'לפתיחת הצ\'אט',go:()=>{ const f=$('#chatFab'); if(f) f.click(); }}); }
@@ -1846,6 +1940,40 @@ async function refreshBell(){
 }
 setInterval(()=>{ if(user) refreshBell(); },60000);
 
+
+/* --- דף אודות --- */
+const ABOUT_DEFAULT={title:'אודות האתר',body:'הדף הזה עדיין לא נכתב.'};
+async function fetchAbout(){
+  const r=await sb.from('site_pages').select('title,body').eq('slug','about').maybeSingle();
+  if(r.error){ console.error(r.error); return null; }
+  return r.data;
+}
+async function loadAbout(){
+  const d=(await fetchAbout())||ABOUT_DEFAULT;
+  $('#abTitle').textContent=d.title||ABOUT_DEFAULT.title;
+  const box=$('#abBody'); box.textContent='';
+  String(d.body||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).forEach(blk=>{
+    if(/^##\s+/.test(blk)){ const lines=blk.split('\n'); box.appendChild(mk('h3','',lines[0].replace(/^##\s+/,''))); const rest=lines.slice(1).join('\n').trim(); if(rest) box.appendChild(mk('p','',rest)); }
+    else box.appendChild(mk('p','',blk));
+  });
+  $('#abEditP').hidden=!isAdmin;
+}
+$('#abBack').addEventListener('click',()=>go('listView'));
+$('#abEdit').addEventListener('click',()=>goAdminTab('tabAbout'));
+$('#aboutLink').addEventListener('click',e=>{ e.preventDefault(); location.hash='#/about'; });
+async function loadAboutAdmin(){
+  const d=(await fetchAbout())||{title:'',body:''};
+  $('#abTitleIn').value=d.title||''; $('#abBodyIn').value=d.body||'';
+}
+$('#abSave').addEventListener('click',async()=>{
+  const t=$('#abTitleIn').value.trim(), b=$('#abBodyIn').value.trim();
+  if(!t){ say($('#abMsg'),'כתבו כותרת.','error'); return; }
+  say($('#abMsg'),'שומר...');
+  const r=await sb.from('site_pages').upsert({slug:'about',title:t,body:b,updated_at:nowIso()});
+  if(r.error){ say($('#abMsg'),'השמירה נכשלה. בדקו שהרצתם את קובץ ה-SQL של התזמון והאודות.','error'); console.error(r.error); return; }
+  say($('#abMsg'),'נשמר.','ok');
+});
+$('#abView').addEventListener('click',()=>{ location.hash='#/about'; });
 })();
 </script>
 </body>
