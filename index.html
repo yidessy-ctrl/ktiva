@@ -439,6 +439,7 @@ main:has(#listView:not([hidden])){margin-top:50px}
 @media (max-width:760px){.cstrip .sp{display:none}}
 @media (max-width:620px){.heroin{padding-bottom:62px}}
 .ctile .ci img,.ctab .ti img{width:100%;height:100%;object-fit:contain;display:block}
+.cstrip.static{position:static;margin:16px 0 22px;padding:0;justify-content:center}
 </style>
 </head>
 <body>
@@ -1048,9 +1049,13 @@ heart:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41S6 30 6 18a9 9
 };
 function catIcon(n){
   const m=[[/קצר|שיר|פיוט/,'feather'],[/ספוקן|הקלט|פודקאסט|שמע/,'mic'],[/דעה|מאמר|טור|כתיבה/,'pen'],[/פורום|דיון|שיחה/,'chat'],[/סיפור|ספר|רומן/,'book'],[/ויטש|ליובא|לוביא|לובב|770/,'b770'],[/בית|קהילה|חסיד|ישיבה/,'building']];
-  for(const [r,k] of m) if(r.test(n)) return CAT_ICONS[k];
-  const f=['star','leaf','heart']; let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return CAT_ICONS[f[h%f.length]];
+  let svg=null;
+  for(const [r,k] of m) if(r.test(n)){ svg=CAT_ICONS[k]; break; }
+  if(!svg){ const f=['star','leaf','heart']; let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; svg=CAT_ICONS[f[h%f.length]]; }
+  const u='i'+(++catIcoN)+'_';
+  return svg.replace(/id="([^"]+)"/g,'id="'+u+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+u+'$1)');
 }
+let catIcoN=0;
 const FOLDER_TAB='<svg class="ftab" viewBox="0 0 56 8" preserveAspectRatio="none" aria-hidden="true"><path d="M55.2 8V4.2Q55.2 .8 51.8 .8H12Q9 .8 7.4 3L4 7Q2.8 8 0 8z" style="fill:var(--card)"/><path d="M55.2 8V4.2Q55.2 .8 51.8 .8H12Q9 .8 7.4 3L4 7Q2.8 8 0 8" style="fill:none;stroke:var(--green);stroke-width:1.5" vector-effect="non-scaling-stroke"/><rect x="14" y="2.6" width="36" height="2.4" rx="1.2" fill="#efe4cf"/></svg>';
 function tile(cls,name,desc,count,id){
   const t=mk('button','ctile'+(cls?' '+cls:'')); t.type='button'; if(desc) t.title=desc;
@@ -1114,8 +1119,12 @@ async function openCategory(id,keep){
   if(aggr) q=q.limit(catLimit);
   const r=await q;
   if(r.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(r.error); return; }
-  const sg=$('#cvSubs'); sg.textContent=''; sg.hidden=!subs.length;
-  if(subs.length){ const cn={}; try{ const sc=await sb.from('writings').select('category_id').eq('status','approved').in('category_id',subs.map(x=>x.id)).limit(3000); (sc.data||[]).forEach(x=>{ if(x.category_id) cn[x.category_id]=(cn[x.category_id]||0)+1; }); }catch(e){} subs.forEach(x=>sg.appendChild(tile('',x.name,[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · '),cn[x.id]||0,x.id))); }
+  const sg=$('#cvSubs'); sg.textContent=''; sg.className=''; sg.hidden=!subs.length;
+  if(subs.length){
+    sg.className='cstrip static'; const tabs=mk('div','tabs');
+    subs.forEach(x=>{ const t=mk('button','ctab'); t.type='button'; t.title=[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · ')||x.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(x.name); t.append(ic, mk('span','tn',(x.owner_id?'🔒 ':'')+x.name)); t.addEventListener('click',()=>openCat(x.id)); tabs.appendChild(t); });
+    const l=mk('span','sp r'), r2=mk('span','sp'); sg.append(l,tabs,r2);
+  }
   const par=c&&c.parent_id?CATS.find(x=>x.id===c.parent_id):null; $('#cvParentRow').hidden=!par;
   if(par){ $('#cvParent').textContent='← '+par.name; $('#cvParent').onclick=()=>openCat(par.id); }
   if(!r.data.length){ empty(box,'עדיין אין קטעים בקטגוריה הזאת.'); return; }
