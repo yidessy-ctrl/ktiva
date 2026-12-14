@@ -583,6 +583,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
     <p id="auBio" class="muted" style="margin:0;white-space:pre-wrap"></p>
     <p class="muted" id="auCount" style="margin:8px 0 0"></p>
     <p class="no-print" id="auFollowRow" hidden style="margin:12px 0 0"><button type="button" class="small" id="auFollow"></button> <span class="muted" id="auFollowers" style="margin-inline-start:8px"></span></p>
+    <p class="muted no-print" id="auFollowNames" hidden style="margin:6px 0 0;font-size:.9rem"></p>
     <p class="no-print" id="auEditRow" hidden style="margin:10px 0 0"><button type="button" class="small" id="auEdit">עריכת הפרופיל שלי</button></p>
   </div>
   <div id="auList" class="wlist"></div>
@@ -724,6 +725,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
     <button type="button" role="tab" data-tab="tabChats" aria-selected="false" id="tabChatsBtn">צ'אטים</button>
     <button type="button" role="tab" data-tab="tabAnn" aria-selected="false">הודעות באתר</button>
     <button type="button" role="tab" data-tab="tabAbout" aria-selected="false">אודות</button>
+    <button type="button" role="tab" data-tab="tabAuthors" aria-selected="false">סופרות ועוקבות</button>
     <button type="button" role="tab" data-tab="tabUsers" aria-selected="false">משתמשים</button>
   </div>
   <div id="tabPend"><div class="card"><div id="admPend" class="wlist"></div></div></div>
@@ -837,6 +839,13 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <p id="anMsg" class="st" role="status"></p>
     </div>
     <div class="card"><h3 class="sub" style="margin-top:0">ההודעות שלי</h3><div id="anList"></div></div>
+  </div>
+  <div id="tabAuthors" hidden>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">סופרות ועוקבות</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">כל הסופרות והכינויים באתר, עם מספר העוקבות והשמות שלהן. כאן רואים גם כינויים וגם את מי שעוקבת אחריהם. לחיצה על "מי עוקבת" פותחת את הרשימה.</p>
+      <div id="admAuthors" class="wlist"></div>
+    </div>
   </div>
   <div id="tabUsers" hidden>
     <div class="card">
@@ -1481,7 +1490,7 @@ async function loadAdmin(){
     const c=mk('div','stat'); c.append(mk('div','n',a[1]),mk('div','l',a[0])); S.appendChild(c);
   });
   renderAdminCats(r.data);
-  loadUsers();
+  loadUsers(); loadAdminAuthors(r.data);
 }
 function renderAdminCats(all){
   const box=$('#cList'); box.textContent='';
@@ -1933,7 +1942,8 @@ async function loadUsers(){
   (r.data||[]).forEach(u=>{
     const row=body.insertRow(); [u.full_name||'',u.email,u.notify?'✓':'',fdt(u.created_at),fdt(u.last_sign_in_at)].forEach(v=>{ row.insertCell().textContent=v; });
     const c=row.insertCell();
-    if(u.is_admin) c.textContent='מנהלת';
+    c.appendChild(btn('דף הסופרת','linkbtn',()=>{ const nm=(u.full_name&&u.full_name.trim())||(u.email||'').split('@')[0]; location.hash='#/a/'+u.id+'/'+encodeURIComponent(nm); })); c.appendChild(document.createTextNode(' '));
+    if(u.is_admin) c.appendChild(document.createTextNode('מנהלת'));
     else c.appendChild(btn('מחיקה','linkbtn danger',async()=>{
       if(!confirm('למחוק את המשתמש '+u.email+' ואת כל הקטעים שלו? אי אפשר לבטל.')) return;
       const d=await sb.rpc('admin_delete_user',{target:u.id});
@@ -2027,13 +2037,15 @@ async function markFollowSeen(id,name){
   refreshBell();
 }
 async function paintFollow(){
-  const row=$('#auFollowRow'); if(!curAuthor||!user){ row.hidden=true; return; }
+  const row=$('#auFollowRow'); $('#auFollowNames').hidden=true; if(!curAuthor||!user){ row.hidden=true; return; }
   const a=curAuthor, mine=(a.kind==='user'&&a.id===user.id)||(a.kind==='pen'&&PENS.some(p=>p.id===a.id));
   if(mine){ row.hidden=true; return; }
   row.hidden=false;
   const on=!!followOf(a.id), b=$('#auFollow'); b.textContent=on?'🔔 עוקבת ✓ (לביטול מעקב)':'🔔 מעקב אחרי הסופרת'; b.classList.toggle('on',on);
   const c=await sb.rpc('follower_count',{t:a.id}); const n=(!c.error&&typeof c.data==='number')?c.data:0;
   if(curAuthor===a) $('#auFollowers').textContent=n?(n===1?'עוקבת אחת':n+' עוקבות'):'';
+  const nb=$('#auFollowNames'); nb.hidden=true;
+  if(isAdmin&&n){ const fa=await sb.rpc('admin_follows'); if(!fa.error&&Array.isArray(fa.data)&&curAuthor===a){ const nm=fa.data.filter(x=>x.target_id===a.id).map(x=>x.follower_name); if(nm.length){ nb.hidden=false; nb.textContent='עוקבות: '+nm.join(', '); } } }
 }
 $('#auFollow').addEventListener('click',async()=>{
   if(!curAuthor||!user) return; const a=curAuthor, on=!!followOf(a.id);
@@ -2042,6 +2054,31 @@ $('#auFollow').addEventListener('click',async()=>{
   if(r.error){ toast('המעקב לא פעיל: צריך להריץ ב-Supabase את הקובץ supabase-update-follow.sql'); console.error(r.error); return; }
   toast(on?'המעקב בוטל':'את עוקבת. כשיעלה קטע חדש תקבלי התראה בפעמון'); await loadFollows(); paintFollow(); refreshBell();
 });
+
+async function loadAdminAuthors(allW){
+  const box=$('#admAuthors'); if(!box) return;
+  const [u,f,p]=await Promise.all([sb.rpc('admin_users'),sb.rpc('admin_follows'),sb.from('pen_names').select('id,name').order('name',{ascending:true})]);
+  if(f.error){ console.error(f.error); empty(box,'אי אפשר לטעון את העוקבות. בדקו שהרצתם את supabase-update-follow-admin.sql.'); return; }
+  const fol={}; (f.data||[]).forEach(x=>{ (fol[x.target_id]=fol[x.target_id]||[]).push(x); });
+  const cnt={}; (allW||[]).forEach(w=>{ const k=w.pen_name_id||w.author_id; if(k) cnt[k]=(cnt[k]||0)+1; });
+  const rows=[];
+  (u.data||[]).forEach(x=>{ const n=cnt[x.id]||0, fl=(fol[x.id]||[]); if(!n&&!fl.length) return; const nm=(x.full_name&&x.full_name.trim())||(x.email||'').split('@')[0]; rows.push({id:x.id,kind:'user',name:nm,sub:x.email,pieces:n,fl:fl}); });
+  (p.data||[]).forEach(x=>{ rows.push({id:x.id,kind:'pen',name:x.name,sub:'כינוי',pieces:cnt[x.id]||0,fl:fol[x.id]||[]}); });
+  rows.sort((a,b)=>b.fl.length-a.fl.length||a.name.localeCompare(b.name,'he'));
+  if(!rows.length){ empty(box,'עדיין אין סופרות.'); return; }
+  box.textContent='';
+  rows.forEach(r=>{
+    const c=mk('div','tk'); const h=mk('div','tkh');
+    h.append(mk('b','',(r.kind==='pen'?'🎭 ':'')+r.name),mk('span','muted',' · '+r.sub+' · '+r.pieces+(r.pieces===1?' קטע':' קטעים')+' · '+(r.fl.length===1?'עוקבת אחת':r.fl.length+' עוקבות')));
+    c.appendChild(h);
+    const det=mk('div','tkb'); det.hidden=true;
+    r.fl.forEach(x=>{ det.appendChild(mk('div','',x.follower_name+' ('+x.follower_email+') · מאז '+fdt(x.created_at))); });
+    const acts=mk('div','controls');
+    if(r.fl.length) acts.appendChild(btn('מי עוקבת','',()=>{ det.hidden=!det.hidden; }));
+    acts.appendChild(btn('לדף הסופרת','',()=>{ location.hash=r.kind==='pen'?'#/p/'+r.id:'#/a/'+r.id+'/'+encodeURIComponent(r.name); }));
+    c.append(acts,det); box.appendChild(c);
+  });
+}
 async function loadFollowList(){
   const box=$('#followList'); await loadFollows();
   if(!FOLLOWS.length){ empty(box,'עדיין לא עוקבות אחרי אף סופרת. בדף של כל סופרת יש כפתור מעקב.'); return; }
