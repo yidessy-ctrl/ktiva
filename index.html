@@ -1939,10 +1939,13 @@ async function loadUsers(){
   const body=tb.createTBody();
   subs=(r.data||[]).filter(u=>u.notify).map(u=>u.email);
   $('#subInfo').textContent=subs.length?('מנויים לעדכונים: '+subs.length):'עדיין אין מנויים לעדכונים.';
+  const pm=await getPenMap();
   (r.data||[]).forEach(u=>{
     const row=body.insertRow(); [u.full_name||'',u.email,u.notify?'✓':'',fdt(u.created_at),fdt(u.last_sign_in_at)].forEach(v=>{ row.insertCell().textContent=v; });
+    const nm=(u.full_name&&u.full_name.trim())||(u.email||'').split('@')[0], pens=pm.byOwner[u.id]||[];
+    if(pens.length){ const sm=document.createElement('div'); sm.textContent='כינויים: '+pens.map(x=>x.name).join(', '); sm.style.cssText='font-size:.78rem;color:var(--muted);font-weight:400'; row.cells[0].appendChild(sm); }
     const c=row.insertCell();
-    c.appendChild(btn('דף הסופרת','linkbtn',()=>{ const nm=(u.full_name&&u.full_name.trim())||(u.email||'').split('@')[0]; location.hash='#/a/'+u.id+'/'+encodeURIComponent(nm); })); c.appendChild(document.createTextNode(' '));
+    c.appendChild(btn('דף הסופרת','linkbtn',()=>choosePage(nm,[{id:u.id,kind:'user',name:nm,label:'הדף הרגיל: '+nm}].concat(pens.map(x=>({id:x.id,kind:'pen',name:x.name,label:'כינוי: '+x.name})))))); c.appendChild(document.createTextNode(' '));
     if(u.is_admin) c.appendChild(document.createTextNode('מנהלת'));
     else c.appendChild(btn('מחיקה','linkbtn danger',async()=>{
       if(!confirm('למחוק את המשתמש '+u.email+' ואת כל הקטעים שלו? אי אפשר לבטל.')) return;
@@ -2055,27 +2058,54 @@ $('#auFollow').addEventListener('click',async()=>{
   toast(on?'המעקב בוטל':'את עוקבת. כשיעלה קטע חדש תקבלי התראה בפעמון'); await loadFollows(); paintFollow(); refreshBell();
 });
 
+async function getPenMap(){
+  const [p,o]=await Promise.all([sb.from('pen_names').select('id,name').order('name',{ascending:true}), sb.rpc('admin_pen_owners')]);
+  const owner={}; (o.data||[]).forEach(x=>{ owner[x.pen_id]=x.owner_id; });
+  const byOwner={}, orphans=[];
+  (p.data||[]).forEach(x=>{ const ow=owner[x.id]; if(ow) (byOwner[ow]=byOwner[ow]||[]).push({id:x.id,name:x.name}); else orphans.push({id:x.id,name:x.name}); });
+  return {byOwner:byOwner,orphans:orphans};
+}
+const pageHash=(pg)=>pg.kind==='pen'?'#/p/'+pg.id:'#/a/'+pg.id+'/'+encodeURIComponent(pg.name);
+function choosePage(title,pages){
+  if(pages.length===1){ location.hash=pageHash(pages[0]); return; }
+  const ov=mk('div','dlgov'), bx=mk('div','dlg'); ov.appendChild(bx);
+  bx.appendChild(mk('h3','',title)); bx.appendChild(mk('p','muted','לאיזה דף להיכנס?')).style.margin='0 0 10px';
+  pages.forEach(pg=>{ const b=mk('button','small',pg.label+(pg.fl!=null?' · '+(pg.fl===1?'עוקבת אחת':pg.fl+' עוקבות'):'')); b.type='button'; b.style.cssText='display:block;width:100%;margin:0 0 8px;text-align:start'; b.addEventListener('click',()=>{ ov.remove(); location.hash=pageHash(pg); }); bx.appendChild(b); });
+  const no=mk('button','small','ביטול'); no.type='button'; no.addEventListener('click',()=>ov.remove()); bx.appendChild(no);
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
 async function loadAdminAuthors(allW){
   const box=$('#admAuthors'); if(!box) return;
-  const [u,f,p]=await Promise.all([sb.rpc('admin_users'),sb.rpc('admin_follows'),sb.from('pen_names').select('id,name').order('name',{ascending:true})]);
+  const [u,f,pm]=await Promise.all([sb.rpc('admin_users'),sb.rpc('admin_follows'),getPenMap()]);
   if(f.error){ console.error(f.error); empty(box,'אי אפשר לטעון את העוקבות. בדקו שהרצתם את supabase-update-follow-admin.sql.'); return; }
   const fol={}; (f.data||[]).forEach(x=>{ (fol[x.target_id]=fol[x.target_id]||[]).push(x); });
   const cnt={}; (allW||[]).forEach(w=>{ const k=w.pen_name_id||w.author_id; if(k) cnt[k]=(cnt[k]||0)+1; });
   const rows=[];
-  (u.data||[]).forEach(x=>{ const n=cnt[x.id]||0, fl=(fol[x.id]||[]); if(!n&&!fl.length) return; const nm=(x.full_name&&x.full_name.trim())||(x.email||'').split('@')[0]; rows.push({id:x.id,kind:'user',name:nm,sub:x.email,pieces:n,fl:fl}); });
-  (p.data||[]).forEach(x=>{ rows.push({id:x.id,kind:'pen',name:x.name,sub:'כינוי',pieces:cnt[x.id]||0,fl:fol[x.id]||[]}); });
-  rows.sort((a,b)=>b.fl.length-a.fl.length||a.name.localeCompare(b.name,'he'));
+  (u.data||[]).forEach(x=>{
+    const pens=pm.byOwner[x.id]||[], n=cnt[x.id]||0, fl=fol[x.id]||[];
+    if(!n&&!fl.length&&!pens.length) return;
+    const nm=(x.full_name&&x.full_name.trim())||(x.email||'').split('@')[0];
+    const pages=[{id:x.id,kind:'user',name:nm,label:'הדף הרגיל: '+nm,pieces:n,fl:fl}];
+    pens.forEach(pn=>pages.push({id:pn.id,kind:'pen',name:pn.name,label:'כינוי: '+pn.name,pieces:cnt[pn.id]||0,fl:fol[pn.id]||[]}));
+    rows.push({name:nm,sub:x.email,pages:pages});
+  });
+  pm.orphans.forEach(pn=>rows.push({name:pn.name,sub:'כינוי ללא בעלים',pages:[{id:pn.id,kind:'pen',name:pn.name,label:'כינוי: '+pn.name,pieces:cnt[pn.id]||0,fl:fol[pn.id]||[]}]}));
+  rows.forEach(r=>{ r.pieces=r.pages.reduce((a,x)=>a+x.pieces,0); r.total=r.pages.reduce((a,x)=>a+x.fl.length,0); r.pages.forEach(x=>{ x.flc=x.fl.length; }); });
+  rows.sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'he'));
   if(!rows.length){ empty(box,'עדיין אין סופרות.'); return; }
   box.textContent='';
   rows.forEach(r=>{
     const c=mk('div','tk'); const h=mk('div','tkh');
-    h.append(mk('b','',(r.kind==='pen'?'🎭 ':'')+r.name),mk('span','muted',' · '+r.sub+' · '+r.pieces+(r.pieces===1?' קטע':' קטעים')+' · '+(r.fl.length===1?'עוקבת אחת':r.fl.length+' עוקבות')));
+    h.append(mk('b','',r.name),mk('span','muted',' · '+r.sub+' · '+r.pieces+(r.pieces===1?' קטע':' קטעים')+' · '+(r.total===1?'עוקבת אחת':r.total+' עוקבות')));
     c.appendChild(h);
+    const pens=r.pages.filter(x=>x.kind==='pen'&&r.sub!=='כינוי ללא בעלים');
+    if(pens.length){ const sm=mk('div','muted','כינויים: '+pens.map(x=>x.name).join(', ')); sm.style.cssText='font-size:.82rem;margin:2px 0 6px'; c.appendChild(sm); }
     const det=mk('div','tkb'); det.hidden=true;
-    r.fl.forEach(x=>{ det.appendChild(mk('div','',x.follower_name+' ('+x.follower_email+') · מאז '+fdt(x.created_at))); });
+    r.pages.forEach(pg=>{ if(!pg.fl.length) return; if(r.pages.length>1) det.appendChild(mk('b','',pg.label)); pg.fl.forEach(x=>{ det.appendChild(mk('div','',x.follower_name+' ('+x.follower_email+') · מאז '+fdt(x.created_at))); }); });
     const acts=mk('div','controls');
-    if(r.fl.length) acts.appendChild(btn('מי עוקבת','',()=>{ det.hidden=!det.hidden; }));
-    acts.appendChild(btn('לדף הסופרת','',()=>{ location.hash=r.kind==='pen'?'#/p/'+r.id:'#/a/'+r.id+'/'+encodeURIComponent(r.name); }));
+    if(r.total) acts.appendChild(btn('מי עוקבת','',()=>{ det.hidden=!det.hidden; }));
+    acts.appendChild(btn('לדף הסופרת','',()=>choosePage(r.name,r.pages.map(x=>({id:x.id,kind:x.kind,name:x.name,label:x.label,fl:x.flc})))));
     c.append(acts,det); box.appendChild(c);
   });
 }
