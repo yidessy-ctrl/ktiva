@@ -464,6 +464,7 @@ main:has(#listView:not([hidden])){margin-top:50px}
 header.top h1 .logo{width:auto!important;height:60px!important;aspect-ratio:560/360;object-fit:contain;display:block;max-width:none;margin:0!important;filter:none!important}
 header.top h1 .b2,header.top h1 .b3{display:none!important}
 @media (max-width:760px){header.top h1 .logo{height:46px!important}}
+#auFollow.on{background:var(--tint);color:var(--head)}
 </style>
 </head>
 <body>
@@ -581,6 +582,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
     <h2 id="auName" style="margin:8px 0 4px"></h2>
     <p id="auBio" class="muted" style="margin:0;white-space:pre-wrap"></p>
     <p class="muted" id="auCount" style="margin:8px 0 0"></p>
+    <p class="no-print" id="auFollowRow" hidden style="margin:12px 0 0"><button type="button" class="small" id="auFollow"></button> <span class="muted" id="auFollowers" style="margin-inline-start:8px"></span></p>
     <p class="no-print" id="auEditRow" hidden style="margin:10px 0 0"><button type="button" class="small" id="auEdit">עריכת הפרופיל שלי</button></p>
   </div>
   <div id="auList" class="wlist"></div>
@@ -697,6 +699,9 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
   <h2 class="sec">הקטעים ששלחתי</h2>
   <div class="card"><p id="mySum" class="mysum" hidden></p>
     <div id="myList" class="wlist"></div></div>
+
+  <h2 class="sec">הסופרות שאני עוקבת אחריהן</h2>
+  <div class="card"><div id="followList" class="wlist"></div></div>
 
   <h2 class="sec">הגדרות חשבון</h2>
   <div class="card">
@@ -1272,6 +1277,7 @@ async function openPiece(id){
   rm.appendChild(document.createTextNode([ '',fd(cur.approved_at||cur.created_at),!isLive(cur)?(cur.status==='approved'?'(מתוזמן לפרסום)':'(עדיין לא פורסם)'):''].filter((x,i)=>i==0||x).join(' · ')));
   $('#rBody').textContent=cur.body;
   { const wc=String(cur.body||'').trim().split(/\s+/).filter(Boolean).length; $('#rMin').textContent=Math.max(1,Math.round(wc/180))+' דק\' קריאה'; $('#rCat2').textContent=(cur.category||''); }
+  { const fid=cur.pen_name_id||cur.author_id; const ff=fid&&followOf(fid); if(ff&&isLive(cur)&&new Date(cur.approved_at)>new Date(ff.seen_at)) markFollowSeen(fid,''); }
   if(isLive(cur)) sb.rpc('record_view',{w:cur.id}).then(()=>{},()=>{});
   document.title=cur.title+' | הבמה, מרחב להתפתחות ספרותית';
   $('#rCat').textContent=''; $('#rNav').textContent='';
@@ -1371,7 +1377,7 @@ function loadAccount(){
   $('#pName').value=(user.user_metadata&&user.user_metadata.full_name)||'';
   $('#pNotify').checked=!!(user.user_metadata&&user.user_metadata.notify);
   sb.from('profiles').select('bio').eq('user_id',user.id).maybeSingle().then(r=>{ $('#pBio').value=(r&&r.data&&r.data.bio)||''; });
-  loadSaved(); loadMyPens().then(loadMine); loadCategories().then(loadMyColumns);
+  loadSaved(); loadFollowList(); loadMyPens().then(loadMine); loadCategories().then(loadMyColumns);
 }
 $('#pSave').addEventListener('click',async()=>{
   const r=await sb.auth.updateUser({data:{full_name:$('#pName').value.trim(),notify:$('#pNotify').checked}});
@@ -1724,6 +1730,7 @@ async function openAuthor(id,name){
   showView('authorView');
   $('#auName').textContent=name||'סופרת'; $('#auBio').textContent=''; $('#auCount').textContent=''; $('#auList').textContent='';
   $('#auAvatar').textContent=(name||'?').trim().charAt(0); $('#auEditRow').hidden=!(user&&user.id===id);
+  curAuthor={id:id,kind:'user',name:name||''}; $('#auFollowRow').hidden=true; loadFollows().then(()=>{ if(curAuthor&&curAuthor.id===id){ paintFollow(); markFollowSeen(id,name||''); } });
   let q=sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id').eq('status','approved').lte('approved_at',nowIso()).eq('author_id',id).order('approved_at',{ascending:false}).limit(200);
   if(name) q=q.eq('author_name',name);
   const [w,p]=await Promise.all([q,sb.from('profiles').select('bio').eq('user_id',id).maybeSingle()]);
@@ -1795,7 +1802,7 @@ async function openPen(id){
     sb.from('writings').select('id,title,author_name,excerpt,approved_at,created_at,category,category_id,pen_name_id').eq('status','approved').lte('approved_at',nowIso()).eq('pen_name_id',id).order('approved_at',{ascending:false}).limit(200),
     sb.from('pen_names').select('name,bio').eq('id',id).maybeSingle()
   ]);
-  const nm=(p&&p.data&&p.data.name)||'סופרת'; $('#auName').textContent=nm; $('#auAvatar').textContent=nm.trim().charAt(0); $('#auBio').textContent=(p&&p.data&&p.data.bio)||'';
+  const nm=(p&&p.data&&p.data.name)||'סופרת'; $('#auName').textContent=nm; curAuthor={id:id,kind:'pen',name:nm}; loadFollows().then(()=>{ if(curAuthor&&curAuthor.id===id){ paintFollow(); markFollowSeen(id,nm); } }); $('#auAvatar').textContent=nm.trim().charAt(0); $('#auBio').textContent=(p&&p.data&&p.data.bio)||'';
   if(w.error){ empty($('#auList'),'לא הצלחנו לטעון את הקטעים.'); return; }
   $('#auCount').textContent=w.data.length?(w.data.length+' קטעים באתר'):'';
   if(!w.data.length){ empty($('#auList'),'עדיין אין קטעים מפורסמים.'); return; }
@@ -1983,6 +1990,7 @@ let bellItems=[];
 async function refreshBell(){
   if(!user){ return; }
   const items=[];
+  try{ await loadFollows(); const fb=await followBellItems(); fb.forEach(x=>items.push(x)); }catch(e){ console.error(e); }
   const fresh=Object.values(STATS||{}).filter(x=>(x.new_likes||0)+(x.new_comments||0)>0);
   if(fresh.length){
     let titles={}; try{ const r=await sb.from('writings').select('id,title').in('id',fresh.map(x=>x.id)); (r.data||[]).forEach(w=>titles[w.id]=w.title); }catch(e){}
@@ -2002,6 +2010,66 @@ async function refreshBell(){
 }
 setInterval(()=>{ if(user) refreshBell(); },60000);
 
+
+
+/* --- מעקב אחרי סופרת --- */
+let FOLLOWS=[], curAuthor=null;
+async function loadFollows(){
+  if(!user){ FOLLOWS=[]; return FOLLOWS; }
+  const r=await sb.from('follows').select('*');
+  FOLLOWS=(r.error||!r.data)?[]:r.data; return FOLLOWS;
+}
+const followOf=id=>FOLLOWS.find(f=>f.target_id===id);
+async function markFollowSeen(id,name){
+  const f=followOf(id); if(!f) return;
+  const u={seen_at:nowIso()}; if(name) u.target_name=name; f.seen_at=u.seen_at;
+  await sb.from('follows').update(u).eq('target_id',id);
+  refreshBell();
+}
+async function paintFollow(){
+  const row=$('#auFollowRow'); if(!curAuthor||!user){ row.hidden=true; return; }
+  const a=curAuthor, mine=(a.kind==='user'&&a.id===user.id)||(a.kind==='pen'&&PENS.some(p=>p.id===a.id));
+  if(mine){ row.hidden=true; return; }
+  row.hidden=false;
+  const on=!!followOf(a.id), b=$('#auFollow'); b.textContent=on?'🔔 עוקבת ✓ (לביטול מעקב)':'🔔 מעקב אחרי הסופרת'; b.classList.toggle('on',on);
+  const c=await sb.rpc('follower_count',{t:a.id}); const n=(!c.error&&typeof c.data==='number')?c.data:0;
+  if(curAuthor===a) $('#auFollowers').textContent=n?(n===1?'עוקבת אחת':n+' עוקבות'):'';
+}
+$('#auFollow').addEventListener('click',async()=>{
+  if(!curAuthor||!user) return; const a=curAuthor, on=!!followOf(a.id);
+  const r=on? await sb.from('follows').delete().eq('target_id',a.id)
+            : await sb.from('follows').insert({target_id:a.id,kind:a.kind,target_name:a.name||'סופרת'});
+  if(r.error){ toast('המעקב לא פעיל: צריך להריץ ב-Supabase את הקובץ supabase-update-follow.sql'); console.error(r.error); return; }
+  toast(on?'המעקב בוטל':'את עוקבת. כשיעלה קטע חדש תקבלי התראה בפעמון'); await loadFollows(); paintFollow(); refreshBell();
+});
+async function loadFollowList(){
+  const box=$('#followList'); await loadFollows();
+  if(!FOLLOWS.length){ empty(box,'עדיין לא עוקבות אחרי אף סופרת. בדף של כל סופרת יש כפתור מעקב.'); return; }
+  box.textContent='';
+  FOLLOWS.slice().sort((a,b)=>(a.target_name||'').localeCompare(b.target_name||'','he')).forEach(f=>{
+    const c=mk('div','tk'); const h=mk('div','tkh'); h.appendChild(mk('b','',f.target_name||'סופרת')); c.appendChild(h);
+    const acts=mk('div','acts');
+    acts.appendChild(btn('לדף הסופרת','',()=>{ location.hash=f.kind==='pen'?'#/p/'+f.target_id:'#/a/'+f.target_id+'/'+encodeURIComponent(f.target_name||''); }));
+    acts.appendChild(btn('ביטול מעקב','danger',async()=>{ const d=await sb.from('follows').delete().eq('target_id',f.target_id); if(d.error){ toast('הפעולה נכשלה'); return; } toast('המעקב בוטל'); loadFollowList(); refreshBell(); }));
+    c.appendChild(acts); box.appendChild(c);
+  });
+}
+async function followBellItems(){
+  const out=[]; if(!user||!FOLLOWS.length) return out;
+  const users=FOLLOWS.filter(f=>f.kind==='user').map(f=>f.target_id), pens=FOLLOWS.filter(f=>f.kind==='pen').map(f=>f.target_id);
+  const minSeen=FOLLOWS.reduce((m,f)=>f.seen_at<m?f.seen_at:m,FOLLOWS[0].seen_at);
+  const parts=[]; if(users.length) parts.push('author_id.in.('+users.join(',')+')'); if(pens.length) parts.push('pen_name_id.in.('+pens.join(',')+')');
+  const r=await sb.from('writings').select('id,title,author_id,pen_name_id,approved_at').eq('status','approved').lte('approved_at',nowIso()).gt('approved_at',minSeen).or(parts.join(',')).order('approved_at',{ascending:false}).limit(200);
+  if(r.error||!r.data) return out;
+  FOLLOWS.forEach(f=>{
+    const mine=r.data.filter(w=>(f.kind==='user'?(w.author_id===f.target_id&&!w.pen_name_id):w.pen_name_id===f.target_id)&&new Date(w.approved_at)>new Date(f.seen_at)&&w.author_id!==user.id);
+    if(!mine.length) return;
+    const nm=f.target_name||'סופרת';
+    out.push({n:mine.length,t:mine.length===1?'קטע חדש מאת '+nm:mine.length+' קטעים חדשים מאת '+nm,s:mine.length===1?mine[0].title:'לדף הסופרת',
+      go:()=>{ if(mine.length===1){ location.hash='#/w/'+mine[0].id; } else { location.hash=f.kind==='pen'?'#/p/'+f.target_id:'#/a/'+f.target_id+'/'+encodeURIComponent(nm); } }});
+  });
+  return out;
+}
 
 /* --- דף אודות --- */
 const ABOUT_DEFAULT={title:'אודות האתר',body:'הדף הזה עדיין לא נכתב.'};
