@@ -475,7 +475,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 15.12 · ניווט</div>
+        <div class="ver">גרסת האתר: 15.12 · כפתורי חזרה</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -552,7 +552,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
 </section>
 
 <section id="aboutView" hidden>
-  <p class="no-print"><button type="button" class="back" id="abBack">← חזרה לדף הבית</button></p>
+  <p class="no-print"><button type="button" class="back" id="abBack">← חזרה</button></p>
   <article class="card about">
     <h2 id="abTitle"></h2>
     <div id="abBody" class="abbody"></div>
@@ -561,7 +561,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
 </section>
 
 <section id="catView" hidden>
-  <p class="no-print"><button type="button" class="back" id="cvBack">← חזרה לדף הבית</button></p>
+  <p class="no-print"><button type="button" class="back" id="cvBack">← חזרה</button></p>
   <h2 id="cvTitle" class="sprig"></h2>
   <p class="muted" id="cvDesc" style="margin-top:-6px"></p>
   <p class="no-print" id="cvParentRow" hidden><button type="button" class="alink" id="cvParent"></button></p>
@@ -575,7 +575,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
 </section>
 
 <section id="authorView" hidden>
-  <p class="no-print"><button type="button" class="back" id="auBack">← חזרה לדף הבית</button></p>
+  <p class="no-print"><button type="button" class="back" id="auBack">← חזרה</button></p>
   <div class="card" style="text-align:center">
     <div class="avatar" id="auAvatar"></div>
     <h2 id="auName" style="margin:8px 0 4px"></h2>
@@ -589,7 +589,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
 </section>
 
 <section id="readView" hidden>
-  <p class="no-print"><button type="button" class="back" id="readBack">← חזרה לכל הקטעים</button></p>
+  <p class="no-print"><button type="button" class="back" id="readBack">← חזרה</button></p>
   <div class="readwrap">
   <aside class="rside no-print" id="rSide"><div class="rmin" id="rMin"></div><div class="rcat2" id="rCat2"></div><span class="sprigimg" aria-hidden="true"></span></aside>
   <article class="card reader" id="readCard">
@@ -991,17 +991,27 @@ function showView(id){
 }
 function leavePiece(){}
 /* ניווט לפי כתובת: כל דף הוא רשומה בהיסטוריה, ולכן כפתור "אחורה" חוזר דף אחד, ורענון חוזר לאותו מקום */
+/* סופרים כמה דפים באתר יש מאחור, כדי שכפתור "חזרה" יחזור דף אחד, ואם אין דף קודם באתר יחזור לדף הבית */
+let navIdx=null, navDepth=0;
+function stampNav(){
+  let st=history.state;
+  if(!st||typeof st.i!=='number'){ st={i:(navIdx==null?0:navIdx+1)}; history.replaceState(st,'',location.href); }
+  if(navIdx!=null) navDepth=Math.max(0,navDepth+(st.i-navIdx));
+  navIdx=st.i;
+}
+window.addEventListener('hashchange',stampNav); window.addEventListener('popstate',stampNav); stampNav();
+function goBack(){ if(navDepth>0){ history.back(); } else navTo(''); }
 function navTo(h){
   h=h||''; const cur=location.hash||'';
   if(h===cur){ route(); return; }
   if(h){ location.hash=h; }
-  else { history.pushState(null,'',location.pathname+location.search); route(); }
+  else { history.pushState({i:(navIdx==null?0:navIdx)+1},'',location.pathname+location.search); stampNav(); route(); }
 }
 const VIEW_HASH={listView:'',accountView:'#/me',adminView:'#/admin',aboutView:'#/about'};
 function go(id){ if(id in VIEW_HASH) navTo(VIEW_HASH[id]); else showView(id); }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 $('#siteName').addEventListener('click',()=>{ if(user) go('listView'); });
-$('#readBack').addEventListener('click',()=>go('listView'));
+$('#readBack').addEventListener('click',goBack);
 function route(){
   if(!user||recovering) return;
   const m=ID_RE.exec(location.hash), mc=CAT_RE.exec(location.hash), ma=AU_RE.exec(location.hash), mp=PEN_RE.exec(location.hash);
@@ -1157,7 +1167,7 @@ function card(row,extra){
 let qT, CATS=[], curCatId='all';
 $('#allLink').addEventListener('click',()=>openCat('all'));
 $('#q').addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(loadList,300); });
-$('#cvBack').addEventListener('click',()=>go('listView'));
+$('#cvBack').addEventListener('click',goBack);
 $('#cvSort').addEventListener('change',()=>openCategory(curCatId,true));
 $('#cvLink').addEventListener('click',()=>copyText(location.origin+location.pathname+'#/c/'+curCatId,'הקישור הועתק'));
 async function loadCategories(){
@@ -1767,7 +1777,7 @@ async function openAuthor(id,name){
   if(!w.data.length){ empty($('#auList'),'עדיין אין קטעים מפורסמים.'); return; }
   w.data.forEach(row=>$('#auList').appendChild(card(row)));
 }
-$('#auBack').addEventListener('click',()=>go('listView'));
+$('#auBack').addEventListener('click',goBack);
 $('#auEdit').addEventListener('click',()=>go('accountView'));
 $('#btnMyPage').addEventListener('click',()=>{ const n=$('#pName').value.trim()||(user.user_metadata&&user.user_metadata.full_name)||(user.email||'').split('@')[0]; location.hash='#/a/'+user.id+'/'+encodeURIComponent(n); });
 
@@ -2173,7 +2183,7 @@ async function loadAbout(){
   });
   $('#abEditP').hidden=!isAdmin;
 }
-$('#abBack').addEventListener('click',()=>go('listView'));
+$('#abBack').addEventListener('click',goBack);
 $('#abEdit').addEventListener('click',()=>goAdminTab('tabAbout'));
 $('#aboutLink').addEventListener('click',e=>{ e.preventDefault(); location.hash='#/about'; });
 async function loadAboutAdmin(){
