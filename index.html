@@ -475,7 +475,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 15.12 · אייקון מגירה</div>
+        <div class="ver">גרסת האתר: 15.12 · ניווט</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -989,16 +989,32 @@ function showView(id){
   if(id==='adminView') loadAdmin();
   if(id==='aboutView') loadAbout();
 }
-function leavePiece(){ if(location.hash==='#/about'||ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) history.pushState(null,'',location.pathname+location.search); }
-function go(id){ leavePiece(); showView(id); }
+function leavePiece(){}
+/* ניווט לפי כתובת: כל דף הוא רשומה בהיסטוריה, ולכן כפתור "אחורה" חוזר דף אחד, ורענון חוזר לאותו מקום */
+function navTo(h){
+  h=h||''; const cur=location.hash||'';
+  if(h===cur){ route(); return; }
+  if(h){ location.hash=h; }
+  else { history.pushState(null,'',location.pathname+location.search); route(); }
+}
+const VIEW_HASH={listView:'',accountView:'#/me',adminView:'#/admin',aboutView:'#/about'};
+function go(id){ if(id in VIEW_HASH) navTo(VIEW_HASH[id]); else showView(id); }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 $('#siteName').addEventListener('click',()=>{ if(user) go('listView'); });
 $('#readBack').addEventListener('click',()=>go('listView'));
 function route(){
   if(!user||recovering) return;
   const m=ID_RE.exec(location.hash), mc=CAT_RE.exec(location.hash), ma=AU_RE.exec(location.hash), mp=PEN_RE.exec(location.hash);
-  if(location.hash==='#/about'){ showView('aboutView'); return; }
-  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(ma){ openAuthor(ma[1],ma[2]?decodeURIComponent(ma[2]):''); } else if(mp){ openPen(mp[1]); } else if(['readView','catView','authorView','authView','resetView'].includes(currentView)){ showView('listView'); } else if(currentView==='aboutView'){ showView('listView'); }
+  const h=location.hash;
+  if(h==='#/about'){ showView('aboutView'); return; }
+  if(h==='#/me'){ showView('accountView'); return; }
+  if(h==='#/admin'||h.indexOf('#/admin/')===0){
+    if(!isAdmin){ history.replaceState(null,'',location.pathname+location.search); showView('listView'); return; }
+    showView('adminView'); const tb=h.split('/')[2]||'';
+    const bt=tb&&document.querySelector('#adminView [data-tab="'+tb.replace(/[^A-Za-z0-9_-]/g,'')+'"]'); if(bt) bt.click();
+    return;
+  }
+  if(m){ openPiece(m[1]); } else if(mc){ openCategory(mc[1]); } else if(ma){ openAuthor(ma[1],ma[2]?decodeURIComponent(ma[2]):''); } else if(mp){ openPen(mp[1]); } else if(currentView!=='listView'){ showView('listView'); }
 }
 window.addEventListener('hashchange',route);
 
@@ -1043,12 +1059,12 @@ $('#authForm').addEventListener('submit',async ev=>{
   finally{ b.disabled=false; }
 });
 $('#btnPass').addEventListener('click',()=>{ say($('#resetMsg'),''); showView('resetView'); });
-$('#resetBack').addEventListener('click',()=>{ recovering=false; showView(user?'accountView':'authView'); });
+$('#resetBack').addEventListener('click',()=>{ recovering=false; if(user) navTo('#/me'); else showView('authView'); });
 $('#resetForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const r=await sb.auth.updateUser({password:$('#newPw').value});
   if(r.error){ say($('#resetMsg'),heErr(r.error),'error'); return; }
-  recovering=false; $('#resetForm').reset(); toast('הסיסמה עודכנה'); showView('listView');
+  recovering=false; $('#resetForm').reset(); toast('הסיסמה עודכנה'); navTo('');
 });
 $('#logoutBtn').addEventListener('click',async()=>{ await sb.auth.signOut(); toast('התנתקת'); });
 
@@ -1069,7 +1085,7 @@ sb.auth.onAuthStateChange((ev,session)=>{
       await checkAdmin();
       loadAnnouncements(); chatInit(); loadStats();
       if(recovering){ showView('resetView'); return; }
-      if(ID_RE.test(location.hash)||CAT_RE.test(location.hash)||AU_RE.test(location.hash)||PEN_RE.test(location.hash)) route(); else showView('listView');
+      route();
     }
   },0);
 });
@@ -1433,6 +1449,7 @@ $('#btnDelMe').addEventListener('click',async()=>{
 /* --- ניהול --- */
 document.querySelectorAll('#adminView [data-tab]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#adminView [data-tab]').forEach(x=>{ const on=(x===b); x.setAttribute('aria-selected',String(on)); $('#'+x.dataset.tab).hidden=!on; });
+  if(currentView==='adminView'){ const nh='#/admin/'+b.dataset.tab; if(location.hash!==nh) history.replaceState(null,'',location.pathname+location.search+nh); }
 }));
 async function rejectWithNote(row){
   const n=prompt('הערה לכותבת: מה כדאי לתקן? (אפשר להשאיר ריק)',row.admin_note||''); if(n===null) return;
@@ -1679,7 +1696,7 @@ function chatInit(){
   chatTick();
 }
 $('#chatFab').addEventListener('click',()=>{
-  if(isAdmin){ showView('adminView'); $('#tabChatsBtn').click(); return; }
+  if(isAdmin){ goAdminTab('tabChats'); return; }
   chatOpen=!chatOpen; $('#chatPanel').hidden=!chatOpen;
   if(chatOpen){ chatSig=''; $('#chatMsgs').dataset.first='0'; loadChat().then(()=>{ $('#chatText').focus(); }); chatTick(); }
 });
@@ -1992,13 +2009,13 @@ $('#bellBtn').addEventListener('click',e=>{ e.stopPropagation(); togglePop('bell
 document.addEventListener('click',e=>{ if(!e.target.closest('.popwrap')) closePops(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePops(); });
 ['#avMenu','#bellPop'].forEach(id=>$(id).addEventListener('click',e=>{ if(e.target.closest('button')) closePops(); }));
-$('#mnAcc').addEventListener('click',()=>showView('accountView'));
+$('#mnAcc').addEventListener('click',()=>{ closePops(); navTo('#/me'); });
 $('#mnAbout').addEventListener('click',()=>{ closePops(); location.hash='#/about'; });
 $('#mnAuthor').addEventListener('click',()=>{ if(user) location.hash='#/a/'+user.id+'/'+encodeURIComponent(dispName()); });
-function goAdminTab(tab){ showView('adminView'); setTimeout(()=>{ const b=document.querySelector('.atabs button[data-tab="'+tab+'"]'); if(b) b.click(); },60); }
+function goAdminTab(tab){ navTo('#/admin/'+tab); }
 $('#upBtn').addEventListener('click',()=>{
   if(isAdmin){ goAdminTab('tabNew'); return; }
-  showView('accountView'); setTimeout(()=>{ const t=$('#subSec'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },350);
+  navTo('#/me'); setTimeout(()=>{ const t=$('#subSec'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },350);
 });
 let bellItems=[];
 async function refreshBell(){
