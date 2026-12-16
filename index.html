@@ -447,7 +447,15 @@ main:has(#listView:not([hidden])){margin-top:50px}
 .dlg h3{margin:0 0 12px;color:var(--head)}
 .aboutlink{text-align:center;margin:26px 0 6px}.aboutlink a{color:var(--head);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--line);padding-bottom:2px}
 .about{max-width:760px;margin:0 auto}.about h2{margin-top:0;color:var(--head);font-family:Heebo,inherit;font-weight:800}
-.abbody{white-space:pre-line;line-height:1.95;font-size:1.05rem}.abbody p{margin:0 0 1em}.abbody h3{margin:1.4em 0 .4em;color:var(--head)}
+.abbody{line-height:1.95;font-size:1.05rem;overflow-wrap:anywhere}.abbody p,.abbody div{margin:0 0 1em}.abbody h2{margin:1.3em 0 .4em;color:var(--head);font-size:1.7rem;line-height:1.3}.abbody h3{margin:1.4em 0 .4em;color:var(--head)}.abbody h4{margin:1.2em 0 .3em;color:var(--head);font-size:1.05rem}
+.abbody ul,.abbody ol{margin:0 0 1em;padding-inline-start:1.6em}.abbody blockquote{margin:0 0 1em;padding:.4em 1em;border-inline-start:4px solid var(--rose,#d4688f);background:rgba(0,0,0,.03);border-radius:8px}.abbody hr{border:0;border-top:1.5px solid #e6d9c6;margin:1.4em 0}.abbody a{color:#5b3d8f;text-decoration:underline}
+.rtb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#fbf6ee;border:1.5px solid #e6d9c6;border-bottom:0;border-radius:12px 12px 0 0;position:sticky;top:64px;z-index:5}
+.rtb select{width:auto;max-width:150px}
+.rtb button,.rtb select,.rtb .cp{height:34px;min-width:34px;border:1.5px solid #e6d9c6;background:#fff;border-radius:8px;font:inherit;font-size:.9rem;color:var(--head);cursor:pointer;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}
+.rtb button:hover,.rtb select:hover,.rtb .cp:hover{border-color:#5b3d8f}.rtb .sep{width:1px;height:22px;background:#e6d9c6;margin:0 2px}
+.rtb .cp{position:relative;font-weight:700;overflow:hidden}.rtb .cp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
+.rte{min-height:320px;padding:16px;background:#fff;border:1.5px solid #e6d9c6;border-radius:0 0 12px 12px;outline:none}.rte:focus{border-color:#5b3d8f}
+.rte:empty::before{content:'כתבי כאן...';color:#a89a8a}
 .ctab[data-c]:hover::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--cc)}
 .swgrid{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
 .sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1.5px var(--line);font:inherit;font-size:.68rem;color:var(--head);background:var(--card)}
@@ -475,7 +483,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 15.12 · כפתורי חזרה</div>
+        <div class="ver">גרסת האתר: 16.12 · עורך אודות</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -798,11 +806,38 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
     <div class="card">
       <h3 class="sub" style="margin-top:0">דף אודות</h3>
       <p class="muted" style="margin-top:0;font-size:.9rem">מה שנכתב כאן מופיע בדף "אודות האתר", שאליו מגיעים מהתפריט של העיגול העליון ומתחתית דף הבית.
-        שורה ריקה מפרידה בין פסקאות. שורה שמתחילה ב-<b>##</b> ורווח הופכת לכותרת קטנה.</p>
+        כותבים ישר בתיבה, ובוחרים טקסט כדי לעצב אותו בכלים שמעליה.</p>
       <label for="abTitleIn">כותרת</label>
       <input id="abTitleIn" maxlength="120">
-      <label for="abBodyIn">הטקסט</label>
-      <textarea id="abBodyIn" class="big" maxlength="20000"></textarea>
+      <label>הטקסט</label>
+      <div class="rtb" id="abTb" role="toolbar" aria-label="כלי עיצוב">
+        <select data-cmd="block" title="סגנון פסקה"><option value="p">פסקה רגילה</option><option value="h2">כותרת גדולה</option><option value="h3">כותרת בינונית</option><option value="h4">כותרת קטנה</option><option value="blockquote">ציטוט</option></select>
+        <select data-cmd="size" title="גודל כתב"><option value="">גודל</option><option value="0.85rem">קטן</option><option value="1.05rem">רגיל</option><option value="1.4rem">גדול</option><option value="1.9rem">גדול מאוד</option><option value="2.6rem">ענק</option></select>
+        <span class="sep"></span>
+        <button type="button" data-cmd="bold" title="מודגש"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="נטוי"><i>I</i></button>
+        <button type="button" data-cmd="underline" title="קו תחתון"><u>U</u></button>
+        <button type="button" data-cmd="strikeThrough" title="קו חוצה"><s>S</s></button>
+        <span class="sep"></span>
+        <label class="cp" title="צבע טקסט">A<input type="color" data-cmd="foreColor" value="#2e1a5c"></label>
+        <label class="cp hl" title="סימון רקע">🖍<input type="color" data-cmd="hiliteColor" value="#fff3a3"></label>
+        <span class="sep"></span>
+        <button type="button" data-cmd="justifyRight" title="יישור לימין">&#8680;</button>
+        <button type="button" data-cmd="justifyCenter" title="מירכוז">&#8801;</button>
+        <button type="button" data-cmd="justifyLeft" title="יישור לשמאל">&#8678;</button>
+        <button type="button" data-cmd="justifyFull" title="יישור לשני הצדדים">&#9776;</button>
+        <span class="sep"></span>
+        <button type="button" data-cmd="insertUnorderedList" title="רשימה עם נקודות">&bull;&#8195;</button>
+        <button type="button" data-cmd="insertOrderedList" title="רשימה ממוספרת">1.</button>
+        <button type="button" data-cmd="link" title="הוספת קישור">🔗</button>
+        <button type="button" data-cmd="unlink" title="הסרת קישור">⛓</button>
+        <button type="button" data-cmd="insertHorizontalRule" title="קו מפריד">&#8212;</button>
+        <span class="sep"></span>
+        <button type="button" data-cmd="removeFormat" title="ניקוי עיצוב">⌫</button>
+        <button type="button" data-cmd="undo" title="ביטול">&#8630;</button>
+        <button type="button" data-cmd="redo" title="חזרה">&#8631;</button>
+      </div>
+      <div id="abBodyIn" class="abbody rte" contenteditable="true" dir="rtl" role="textbox" aria-multiline="true" aria-label="תוכן הדף"></div>
       <div class="controls" style="margin-top:14px">
         <button class="small" id="abSave" type="button">שמירה</button>
         <button class="small" id="abView" type="button">צפייה בדף</button>
@@ -2173,14 +2208,61 @@ async function fetchAbout(){
   if(r.error){ console.error(r.error); return null; }
   return r.data;
 }
+/* ניקוי HTML: רק תגיות ועיצובים בטוחים, כדי שאי אפשר יהיה להכניס קוד לדף */
+function cleanHtml(html){
+  const doc=new DOMParser().parseFromString('<div id="r">'+html+'</div>','text/html'); const root=doc.getElementById('r');
+  const OK=/^(P|DIV|BR|B|STRONG|I|EM|U|S|STRIKE|H2|H3|H4|UL|OL|LI|A|HR|SPAN|BLOCKQUOTE|FONT|SUB|SUP)$/;
+  const DROP=/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|NOSCRIPT|TEMPLATE|SVG|MATH|FORM|INPUT|TEXTAREA|BUTTON|SELECT|LINK|META|IMG|VIDEO|AUDIO)$/;
+  const COL=/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]+)$/i;
+  const FS=['.8rem','.9rem','1rem','1.2rem','1.5rem','2rem','2.8rem'];
+  function styleOf(el){
+    const st=el.style||{}, o=[];
+    if(st.color&&COL.test(st.color)) o.push('color:'+st.color);
+    if(st.backgroundColor&&COL.test(st.backgroundColor)) o.push('background-color:'+st.backgroundColor);
+    if(st.fontSize&&/^\d+(\.\d+)?(px|rem|em|%)$/.test(st.fontSize)) o.push('font-size:'+st.fontSize);
+    if(st.textAlign&&/^(left|right|center|justify|start|end)$/.test(st.textAlign)) o.push('text-align:'+st.textAlign);
+    if(st.fontWeight&&/^(normal|bold|[1-9]00)$/.test(st.fontWeight)) o.push('font-weight:'+st.fontWeight);
+    if(st.fontStyle&&/^(normal|italic)$/.test(st.fontStyle)) o.push('font-style:'+st.fontStyle);
+    const td=st.textDecorationLine||st.textDecoration; if(td&&/^(underline|line-through|none|underline line-through|line-through underline)$/.test(td)) o.push('text-decoration:'+td);
+    return o.join(';');
+  }
+  function walk(node){
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType===3) return;
+      if(ch.nodeType!==1){ ch.remove(); return; }
+      if(DROP.test(ch.tagName)){ ch.remove(); return; }
+      walk(ch);
+      let t=ch.tagName;
+      if(!OK.test(t)){ while(ch.firstChild) ch.parentNode.insertBefore(ch.firstChild,ch); ch.remove(); return; }
+      let st=styleOf(ch), href=null;
+      if(t==='FONT'){
+        const sp=doc.createElement('span'); const c=ch.getAttribute('color'), z=parseInt(ch.getAttribute('size'),10);
+        const extra=[]; if(c&&COL.test(c)) extra.push('color:'+c); if(z>=1&&z<=7) extra.push('font-size:'+FS[z-1]);
+        st=[st].concat(extra).filter(Boolean).join(';');
+        while(ch.firstChild) sp.appendChild(ch.firstChild); ch.replaceWith(sp); ch=sp; t='SPAN';
+      }
+      if(t==='A'){ const h=(ch.getAttribute('href')||'').trim(); if(/^(https?:\/\/|mailto:|tel:)/i.test(h)) href=h; else { while(ch.firstChild) ch.parentNode.insertBefore(ch.firstChild,ch); ch.remove(); return; } }
+      [...ch.attributes].forEach(a=>ch.removeAttribute(a.name));
+      if(st) ch.setAttribute('style',st);
+      if(href){ ch.setAttribute('href',href); ch.setAttribute('target','_blank'); ch.setAttribute('rel','noopener noreferrer'); }
+    });
+  }
+  walk(root); return root.innerHTML;
+}
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* טקסט ישן (בלי עיצוב) מומר ל-HTML: שורה ריקה = פסקה, ## = כותרת */
+function aboutHtml(body){
+  body=String(body||'');
+  if(/<\/?(p|div|h[1-6]|br|b|i|u|s|span|ul|ol|li|a|hr|blockquote|strong|em|font)\b/i.test(body)) return cleanHtml(body);
+  return body.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).map(blk=>{
+    if(/^##\s+/.test(blk)){ const lines=blk.split('\n'); const rest=lines.slice(1).join('\n').trim(); return '<h3>'+esc(lines[0].replace(/^##\s+/,''))+'</h3>'+(rest?'<p>'+esc(rest).replace(/\n/g,'<br>')+'</p>':''); }
+    return '<p>'+esc(blk).replace(/\n/g,'<br>')+'</p>';
+  }).join('');
+}
 async function loadAbout(){
   const d=(await fetchAbout())||ABOUT_DEFAULT;
   $('#abTitle').textContent=d.title||ABOUT_DEFAULT.title;
-  const box=$('#abBody'); box.textContent='';
-  String(d.body||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).forEach(blk=>{
-    if(/^##\s+/.test(blk)){ const lines=blk.split('\n'); box.appendChild(mk('h3','',lines[0].replace(/^##\s+/,''))); const rest=lines.slice(1).join('\n').trim(); if(rest) box.appendChild(mk('p','',rest)); }
-    else box.appendChild(mk('p','',blk));
-  });
+  const box=$('#abBody'); box.innerHTML=aboutHtml(d.body||ABOUT_DEFAULT.body);
   $('#abEditP').hidden=!isAdmin;
 }
 $('#abBack').addEventListener('click',goBack);
@@ -2188,13 +2270,45 @@ $('#abEdit').addEventListener('click',()=>goAdminTab('tabAbout'));
 $('#aboutLink').addEventListener('click',e=>{ e.preventDefault(); location.hash='#/about'; });
 async function loadAboutAdmin(){
   const d=(await fetchAbout())||{title:'',body:''};
-  $('#abTitleIn').value=d.title||''; $('#abBodyIn').value=d.body||'';
+  $('#abTitleIn').value=d.title||''; $('#abBodyIn').innerHTML=aboutHtml(d.body||'');
 }
+/* עורך טקסט עשיר */
+(function(){
+  const ed=$('#abBodyIn'), tb=$('#abTb'); let saved=null;
+  document.addEventListener('selectionchange',()=>{ const sel=getSelection(); if(sel.rangeCount&&ed.contains(sel.anchorNode)) saved=sel.getRangeAt(0).cloneRange(); });
+  function focusEd(){ ed.focus(); const sel=getSelection(); if(saved&&!(sel.rangeCount&&ed.contains(sel.anchorNode))){ sel.removeAllRanges(); sel.addRange(saved); } try{ document.execCommand('styleWithCSS',false,true); }catch(e){} }
+  function exec(c,v){ focusEd(); document.execCommand(c,false,v==null?null:v); }
+  function applySize(v){
+    focusEd(); if(!v) return;
+    document.execCommand('fontSize',false,'7');
+    ed.querySelectorAll('font[size="7"]').forEach(f=>{ const sp=document.createElement('span'); sp.style.fontSize=v; while(f.firstChild) sp.appendChild(f.firstChild); f.replaceWith(sp); });
+    ed.querySelectorAll('span[style*="xxx-large"]').forEach(sp=>{ sp.style.fontSize=v; });
+  }
+  tb.addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+  tb.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; const c=b.dataset.cmd;
+    if(c==='link'){ const u=prompt('כתובת הקישור (למשל https://example.com):','https://'); if(u&&/^(https?:\/\/|mailto:|tel:)/i.test(u.trim())) exec('createLink',u.trim()); else if(u) alert('הקישור צריך להתחיל ב-https:// או ב-mailto:'); return; }
+    exec(c);
+  });
+  tb.addEventListener('change',e=>{
+    const el=e.target, c=el.dataset.cmd; if(!c) return;
+    if(c==='block'){ exec('formatBlock',el.value); }
+    else if(c==='size'){ applySize(el.value); el.value=''; }
+    else if(c==='foreColor'||c==='hiliteColor'){ exec(c,el.value); }
+  });
+  tb.addEventListener('input',e=>{ const el=e.target; if(el.type==='color') exec(el.dataset.cmd,el.value); });
+  /* הדבקה כטקסט רגיל, כדי שלא יכנס עיצוב מוזר מוורד או מאתרים */
+  ed.addEventListener('paste',e=>{ e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text/plain'); document.execCommand('insertText',false,t); });
+  ed.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ setTimeout(()=>{ try{ document.execCommand('defaultParagraphSeparator',false,'p'); }catch(x){} },0); } });
+  try{ document.execCommand('defaultParagraphSeparator',false,'p'); }catch(e){}
+})();
 $('#abSave').addEventListener('click',async()=>{
-  const t=$('#abTitleIn').value.trim(), b=$('#abBodyIn').value.trim();
+  const t=$('#abTitleIn').value.trim(), ed=$('#abBodyIn'); const b=cleanHtml(ed.innerHTML).trim();
   if(!t){ say($('#abMsg'),'כתבו כותרת.','error'); return; }
+  if(b.length>100000){ say($('#abMsg'),'הטקסט ארוך מדי.','error'); return; }
   say($('#abMsg'),'שומר...');
-  const r=await sb.from('site_pages').upsert({slug:'about',title:t,body:b,updated_at:nowIso()});
+  const plain=ed.textContent.trim();
+  const r=await sb.from('site_pages').upsert({slug:'about',title:t,body:plain?b:'',updated_at:nowIso()});
   if(r.error){ say($('#abMsg'),'השמירה נכשלה. בדקו שהרצתם את קובץ ה-SQL של התזמון והאודות.','error'); console.error(r.error); return; }
   say($('#abMsg'),'נשמר.','ok');
 });
