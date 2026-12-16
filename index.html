@@ -483,7 +483,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 16.12 · עורך אודות</div>
+        <div class="ver">גרסת האתר: 16.12 · יישור כותרת</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -809,6 +809,8 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
         כותבים ישר בתיבה, ובוחרים טקסט כדי לעצב אותו בכלים שמעליה.</p>
       <label for="abTitleIn">כותרת</label>
       <input id="abTitleIn" maxlength="120">
+      <label for="abTitleAl">יישור הכותרת</label>
+      <select id="abTitleAl" style="width:auto"><option value="right">לימין</option><option value="center">למרכז</option><option value="left">לשמאל</option></select>
       <label>הטקסט</label>
       <div class="rtb" id="abTb" role="toolbar" aria-label="כלי עיצוב">
         <select data-cmd="block" title="סגנון פסקה"><option value="p">פסקה רגילה</option><option value="h2">כותרת גדולה</option><option value="h3">כותרת בינונית</option><option value="h4">כותרת קטנה</option><option value="blockquote">ציטוט</option></select>
@@ -2204,10 +2206,12 @@ async function followBellItems(){
 /* --- דף אודות --- */
 const ABOUT_DEFAULT={title:'אודות האתר',body:'הדף הזה עדיין לא נכתב.'};
 async function fetchAbout(){
-  const r=await sb.from('site_pages').select('title,body').eq('slug','about').maybeSingle();
+  let r=await sb.from('site_pages').select('title,body,title_align').eq('slug','about').maybeSingle();
+  if(r.error){ r=await sb.from('site_pages').select('title,body').eq('slug','about').maybeSingle(); }
   if(r.error){ console.error(r.error); return null; }
   return r.data;
 }
+const ALIGNS=['right','center','left'];
 /* ניקוי HTML: רק תגיות ועיצובים בטוחים, כדי שאי אפשר יהיה להכניס קוד לדף */
 function cleanHtml(html){
   const doc=new DOMParser().parseFromString('<div id="r">'+html+'</div>','text/html'); const root=doc.getElementById('r');
@@ -2261,7 +2265,7 @@ function aboutHtml(body){
 }
 async function loadAbout(){
   const d=(await fetchAbout())||ABOUT_DEFAULT;
-  $('#abTitle').textContent=d.title||ABOUT_DEFAULT.title;
+  $('#abTitle').textContent=d.title||ABOUT_DEFAULT.title; $('#abTitle').style.textAlign=ALIGNS.includes(d.title_align)?d.title_align:'right';
   const box=$('#abBody'); box.innerHTML=aboutHtml(d.body||ABOUT_DEFAULT.body);
   $('#abEditP').hidden=!isAdmin;
 }
@@ -2270,7 +2274,7 @@ $('#abEdit').addEventListener('click',()=>goAdminTab('tabAbout'));
 $('#aboutLink').addEventListener('click',e=>{ e.preventDefault(); location.hash='#/about'; });
 async function loadAboutAdmin(){
   const d=(await fetchAbout())||{title:'',body:''};
-  $('#abTitleIn').value=d.title||''; $('#abBodyIn').innerHTML=aboutHtml(d.body||'');
+  $('#abTitleIn').value=d.title||''; $('#abTitleAl').value=ALIGNS.includes(d.title_align)?d.title_align:'right'; $('#abBodyIn').innerHTML=aboutHtml(d.body||'');
 }
 /* עורך טקסט עשיר */
 (function(){
@@ -2308,7 +2312,9 @@ $('#abSave').addEventListener('click',async()=>{
   if(b.length>100000){ say($('#abMsg'),'הטקסט ארוך מדי.','error'); return; }
   say($('#abMsg'),'שומר...');
   const plain=ed.textContent.trim();
-  const r=await sb.from('site_pages').upsert({slug:'about',title:t,body:plain?b:'',updated_at:nowIso()});
+  const al=$('#abTitleAl').value, row={slug:'about',title:t,body:plain?b:'',updated_at:nowIso()};
+  let r=await sb.from('site_pages').upsert(Object.assign({title_align:al},row));
+  if(r.error){ r=await sb.from('site_pages').upsert(row); if(!r.error){ if(al!=='right'){ say($('#abMsg'),'הטקסט נשמר, אבל יישור הכותרת עדיין לא פעיל: צריך להריץ ב-Supabase את הקובץ supabase-update-aboutalign.sql.','error'); return; } } }
   if(r.error){ say($('#abMsg'),'השמירה נכשלה. בדקו שהרצתם את קובץ ה-SQL של התזמון והאודות.','error'); console.error(r.error); return; }
   say($('#abMsg'),'נשמר.','ok');
 });
