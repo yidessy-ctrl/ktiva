@@ -479,6 +479,22 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
   .copyr .c1{font-weight:700;font-size:12pt}
   .copyr .c2{font-size:9.5pt;color:#444;margin-top:2px}
 }
+
+#tourDim{position:fixed;inset:0;z-index:9990;background:transparent}
+#tourSpot{position:fixed;z-index:9991;border-radius:14px;box-shadow:0 0 0 9999px rgba(30,20,50,.62),0 0 0 3px #fff;transition:all .28s ease;pointer-events:none}
+#tourSpot.none{box-shadow:0 0 0 9999px rgba(30,20,50,.62)}
+#tourBox{position:fixed;z-index:9992;width:min(360px,calc(100vw - 24px));background:var(--card,#fffdfa);color:var(--ink,#2e1a5c);border-radius:18px;padding:18px 18px 14px;box-shadow:0 16px 44px rgba(30,20,50,.38);direction:rtl;text-align:right}
+body.dark #tourBox{background:#241c3f;color:#efe9ff}
+#tourBox h3{margin:0 0 6px;font-size:1.15rem;color:var(--head)}
+body.dark #tourBox h3{color:#fff}
+#tourBox p{margin:0 0 14px;line-height:1.7;font-size:.97rem}
+#tourBox .tf{display:flex;align-items:center;gap:8px}
+#tourBox .tdots{display:flex;gap:5px;flex:1}
+#tourBox .tdots i{width:7px;height:7px;border-radius:50%;background:#d9cde8}
+#tourBox .tdots i.on{background:var(--cta,#c9457c);width:18px;border-radius:99px}
+#tourBox button{font:inherit}
+#tourBox .tskip{background:none;border:0;color:#7a6c91;cursor:pointer;text-decoration:underline;padding:4px}
+@media (prefers-reduced-motion:reduce){#tourSpot{transition:none}}
 </style>
 </head>
 <body>
@@ -490,10 +506,11 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 26.12 · זכויות יוצרים בהדפסה</div>
+        <div class="ver">גרסת האתר: 26.12 · סיור באתר</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
+        <button type="button" id="mnTour">סיור באתר</button>
         <button id="themeBtn" type="button">מצב כהה</button>
         <button id="logoutBtn" type="button">התנתקות</button>
       </div>
@@ -1141,6 +1158,7 @@ sb.auth.onAuthStateChange((ev,session)=>{
       loadAnnouncements(); chatInit(); loadStats();
       if(recovering){ showView('resetView'); return; }
       route();
+      maybeAutoTour();
     }
   },0);
 });
@@ -2332,6 +2350,89 @@ $('#abSave').addEventListener('click',async()=>{
   say($('#abMsg'),'נשמר.','ok');
 });
 $('#abView').addEventListener('click',()=>{ location.hash='#/about'; });
+
+/* --- סיור היכרות --- */
+const TOUR_STEPS=[
+  {t:'ברוכה הבאה להבמה! 👋',p:'זה מרחב לכתיבה ולקריאה של סופרות צעירות. בעוד דקה נראה לך מה יש כאן ואיך משתמשים בו.'},
+  {sel:'.hsearch',t:'חיפוש',p:'כאן מחפשים קטע לפי כותרת, שם כותבת או מילה מהטקסט.',pos:'below'},
+  {sel:'#catStrip',t:'קטגוריות',p:'כל קטגוריה היא פינה לסוג אחר של כתיבה: שירים, סיפורת, טורי דעה ועוד. לוחצים על קטגוריה כדי לראות את הקטעים שבה. בחלק מהקטגוריות יש גם תתי-קטגוריות.',pos:'below'},
+  {sel:'#latestTitle',t:'הקטעים האחרונים',p:'מתחת מופיעים הקטעים שפורסמו לאחרונה. לוחצים על קטע כדי לקרוא אותו. בסוף כל קטע אפשר לסמן לב ♥, לכתוב תגובה, להדפיס ולשמור אותו באיזור האישי.',pos:'below'},
+  {sel:'#nav',t:'התפריט הראשי',p:'"בית" מחזיר לדף הראשי, "אני" הוא האיזור האישי שלך עם הקטעים ששלחת וההתראות עליהם, ו"אודות" מספר על האתר.',pos:'below'},
+  {sel:'#upBtn',t:'שליחת קטע משלך ✍️',p:'כאן שולחים קטע חדש. אפשר לשמור אותו כטיוטה, לבחור קטגוריה, ואפילו לקבוע שעה לשליחה. כל קטע עובר אישור של מנהלת האתר לפני שהוא מתפרסם.',pos:'below'},
+  {sel:'#bellBtn',t:'התראות 🔔',p:'כשמישהי סימנה לב או הגיבה על קטע שלך, או כשכותבת שאת עוקבת אחריה פרסמה משהו חדש, יופיע כאן מספר אדום.',pos:'below'},
+  {sel:'#avBtn',t:'התפריט שלי',p:'כאן נמצא האיזור האישי, דף הסופרת שלך (עם כמה מילים עלייך), מצב כהה והתנתקות. את הסיור הזה אפשר להפעיל שוב מכאן, בכל זמן.',pos:'below',menu:true},
+  {sel:'#chatFab',t:'צ\'אט עם ניהול האתר 💬',p:'שאלה, בעיה או רעיון? אפשר לכתוב לנו כאן ישירות, ונענה בתוך האתר.',pos:'above'},
+  {t:'הכול מוכן! 🎉',p:'מומלץ להתחיל בקריאה, לסמן לב לקטע שאהבת, ואולי גם לשלוח קטע משלך. בהצלחה!'}
+];
+let tourOn=false;
+function tourKey(){ return 'tour_seen_'+(user&&user.id); }
+function tourSeenLocal(){ try{ return localStorage.getItem(tourKey())==='1'; }catch(e){ return false; } }
+async function tourMarkSeen(){
+  try{ localStorage.setItem(tourKey(),'1'); }catch(e){}
+  if(!user) return;
+  try{ await sb.from('profiles').upsert({user_id:user.id,tour_seen:true}); }catch(e){}
+}
+function startTour(){
+  if(tourOn||!user) return; tourOn=true; closePops();
+  if(currentView!=='listView'){ navTo(''); }
+  let i=0; const steps=TOUR_STEPS;
+  const dim=mk('div'); dim.id='tourDim';
+  const spot=mk('div'); spot.id='tourSpot';
+  const box=mk('div'); box.id='tourBox'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','סיור באתר');
+  document.body.append(dim,spot,box);
+  const visible=el=>{ if(!el) return false; const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return r.width>4&&r.height>4&&cs.visibility!=='hidden'&&cs.display!=='none'; };
+  function end(done){
+    tourOn=false; dim.remove(); spot.remove(); box.remove(); document.removeEventListener('keydown',onKey,true);
+    window.removeEventListener('resize',place); closePops();
+    if(done) tourMarkSeen();
+  }
+  function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); end(true); } else if(e.key==='ArrowLeft'||e.key==='Enter'){ if(!/BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); go(1); } } else if(e.key==='ArrowRight'){ go(-1); } }
+  document.addEventListener('keydown',onKey,true);
+  function go(d){ const n=i+d; if(n<0) return; if(n>=steps.length){ end(true); return; } i=n; render(); }
+  function render(){
+    const st=steps[i]; closePops();
+    let el=st.sel?document.querySelector(st.sel):null;
+    if(el&&!visible(el)) el=null;
+    if(el&&!st.menu){ const r=el.getBoundingClientRect(); if(r.top<70||r.bottom>innerHeight-20){ el.scrollIntoView({block:'center'}); } }
+    box.textContent='';
+    box.appendChild(mk('h3','',st.t)); box.appendChild(mk('p','',st.p));
+    const f=mk('div','tf'); const dots=mk('div','tdots'); steps.forEach((x,k)=>{ const d=mk('i'); if(k===i) d.className='on'; dots.appendChild(d); }); f.appendChild(dots);
+    if(i<steps.length-1){ const sk=mk('button','tskip','דלגי'); sk.type='button'; sk.addEventListener('click',()=>end(true)); f.appendChild(sk); }
+    if(i>0){ const bk=mk('button','small','הקודם'); bk.type='button'; bk.addEventListener('click',()=>go(-1)); f.appendChild(bk); }
+    const nx=mk('button','small',i===steps.length-1?'סיום':'הבא'); nx.type='button'; nx.addEventListener('click',()=>go(1)); f.appendChild(nx);
+    box.appendChild(f);
+    current=el; place(); nx.focus({preventScroll:true});
+  }
+  let current=null;
+  function place(){
+    const st=steps[i]; const el=current&&visible(current)?current:null;
+    const bw=box.offsetWidth, bh=box.offsetHeight, vw=innerWidth, vh=innerHeight;
+    if(!el){
+      spot.className='none'; Object.assign(spot.style,{top:'50%',left:'50%',width:'0px',height:'0px'});
+      box.style.top=Math.max(12,(vh-bh)/2)+'px'; box.style.left=Math.max(12,(vw-bw)/2)+'px'; return;
+    }
+    const r=el.getBoundingClientRect(), pad=6;
+    spot.className=''; Object.assign(spot.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+    let top; const below=r.bottom+pad+12, above=r.top-pad-12-bh;
+    if(st.pos==='above'&&above>=12) top=above; else if(below+bh<=vh-12) top=below; else if(above>=12) top=above; else top=Math.max(12,vh-bh-12);
+    let left=r.left+r.width/2-bw/2; left=Math.max(12,Math.min(vw-bw-12,left));
+    box.style.top=top+'px'; box.style.left=left+'px';
+  }
+  window.addEventListener('resize',place);
+  dim.addEventListener('click',e=>e.stopPropagation());
+  render();
+}
+async function maybeAutoTour(){
+  if(!user||isAdmin||tourOn) return;
+  const created=user.created_at?Date.parse(user.created_at):0;
+  if(!created||Date.now()-created>30*864e5) return;
+  if(tourSeenLocal()) return;
+  const r=await sb.from('profiles').select('tour_seen').eq('user_id',user.id).maybeSingle();
+  if(!r.error&&r.data&&r.data.tour_seen===true){ try{ localStorage.setItem(tourKey(),'1'); }catch(e){} return; }
+  if(currentView!=='listView') return;
+  setTimeout(()=>{ if(user&&!tourOn&&currentView==='listView') startTour(); },900);
+}
+$('#mnTour').addEventListener('click',()=>{ closePops(); startTour(); });
 })();
 </script>
 </body>
