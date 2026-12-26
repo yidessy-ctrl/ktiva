@@ -483,15 +483,15 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
 #tourDim{position:fixed;inset:0;z-index:9990;background:transparent}
 #tourSpot{position:fixed;z-index:9991;border-radius:14px;box-shadow:0 0 0 9999px rgba(30,20,50,.62),0 0 0 3px #fff;transition:all .28s ease;pointer-events:none}
 #tourSpot.none{box-shadow:0 0 0 9999px rgba(30,20,50,.62)}
-#tourBox{position:fixed;z-index:9992;width:min(360px,calc(100vw - 24px));background:var(--card,#fffdfa);color:var(--ink,#2e1a5c);border-radius:18px;padding:18px 18px 14px;box-shadow:0 16px 44px rgba(30,20,50,.38);direction:rtl;text-align:right}
+#tourBox{position:fixed;z-index:9992;max-height:calc(100vh - 24px);overflow:auto;width:min(360px,calc(100vw - 24px));background:var(--card,#fffdfa);color:var(--ink,#2e1a5c);border-radius:18px;padding:18px 18px 14px;box-shadow:0 16px 44px rgba(30,20,50,.38);direction:rtl;text-align:right}
 body.dark #tourBox{background:#241c3f;color:#efe9ff}
 #tourBox h3{margin:0 0 6px;font-size:1.15rem;color:var(--head)}
 body.dark #tourBox h3{color:#fff}
 #tourBox p{margin:0 0 14px;line-height:1.7;font-size:.97rem}
 #tourBox .tf{display:flex;align-items:center;gap:8px}
-#tourBox .tdots{display:flex;gap:5px;flex:1}
-#tourBox .tdots i{width:7px;height:7px;border-radius:50%;background:#d9cde8}
-#tourBox .tdots i.on{background:var(--cta,#c9457c);width:18px;border-radius:99px}
+#tourBox .tprog{height:4px;border-radius:99px;background:#eadff3;margin:0 0 12px;overflow:hidden}
+#tourBox .tprog i{display:block;height:100%;background:var(--cta,#c9457c);border-radius:99px;transition:width .25s}
+#tourBox .tcount{font-size:.82rem;color:#7a6c91}
 #tourBox button{font:inherit}
 #tourBox .tskip{background:none;border:0;color:#7a6c91;cursor:pointer;text-decoration:underline;padding:4px}
 @media (prefers-reduced-motion:reduce){#tourSpot{transition:none}}
@@ -506,7 +506,7 @@ body.dark #tourBox h3{color:#fff}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 26.12 · סיור באתר</div>
+        <div class="ver">גרסת האתר: 26.12 · סיור מלא</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -2352,17 +2352,60 @@ $('#abSave').addEventListener('click',async()=>{
 $('#abView').addEventListener('click',()=>{ location.hash='#/about'; });
 
 /* --- סיור היכרות --- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const hOf=t=>()=>[...document.querySelectorAll('#accountView h2.sec')].find(h=>h.textContent.includes(t));
+const tabOf=t=>()=>document.querySelector('#adminView [data-tab="'+t+'"]');
+let TOUR_CTX={};
+async function tourFindPiece(){
+  if(TOUR_CTX.piece!==undefined) return TOUR_CTX.piece;
+  let p=null;
+  try{ const r=await sb.from('writings').select('id,author_id,author_name,pen_name_id').eq('status','approved').lte('approved_at',nowIso()).order('approved_at',{ascending:false}).limit(1); if(!r.error&&r.data&&r.data[0]) p=r.data[0]; }catch(e){}
+  TOUR_CTX.piece=p; return p;
+}
+async function tourFindCat(){
+  if(TOUR_CTX.cat!==undefined) return TOUR_CTX.cat;
+  let c=null; try{ await loadCategories(); c=CATS.find(x=>!x.parent_id&&!x.owner_id)||CATS[0]||null; }catch(e){}
+  TOUR_CTX.cat=c; return c;
+}
+const toHome=async()=>{ if(currentView!=='listView'){ navTo(''); await wait(450); } };
+const toMe=async()=>{ if(currentView!=='accountView'){ navTo('#/me'); await wait(700); } };
+const toAdmin=tab=>async()=>{ const h='#/admin/'+tab; if(location.hash!==h){ navTo(h); await wait(700); } };
 const TOUR_STEPS=[
-  {t:'ברוכה הבאה להבמה! 👋',p:'זה מרחב לכתיבה ולקריאה של סופרות צעירות. בעוד דקה נראה לך מה יש כאן ואיך משתמשים בו.'},
-  {sel:'.hsearch',t:'חיפוש',p:'כאן מחפשים קטע לפי כותרת, שם כותבת או מילה מהטקסט.',pos:'below'},
-  {sel:'#catStrip',t:'קטגוריות',p:'כל קטגוריה היא פינה לסוג אחר של כתיבה: שירים, סיפורת, טורי דעה ועוד. לוחצים על קטגוריה כדי לראות את הקטעים שבה. בחלק מהקטגוריות יש גם תתי-קטגוריות.',pos:'below'},
-  {sel:'#latestTitle',t:'הקטעים האחרונים',p:'מתחת מופיעים הקטעים שפורסמו לאחרונה. לוחצים על קטע כדי לקרוא אותו. בסוף כל קטע אפשר לסמן לב ♥, לכתוב תגובה, להדפיס ולשמור אותו באיזור האישי.',pos:'below'},
-  {sel:'#nav',t:'התפריט הראשי',p:'"בית" מחזיר לדף הראשי, "אני" הוא האיזור האישי שלך עם הקטעים ששלחת וההתראות עליהם, ו"אודות" מספר על האתר.',pos:'below'},
-  {sel:'#upBtn',t:'שליחת קטע משלך ✍️',p:'כאן שולחים קטע חדש. אפשר לשמור אותו כטיוטה, לבחור קטגוריה, ואפילו לקבוע שעה לשליחה. כל קטע עובר אישור של מנהלת האתר לפני שהוא מתפרסם.',pos:'below'},
-  {sel:'#bellBtn',t:'התראות 🔔',p:'כשמישהי סימנה לב או הגיבה על קטע שלך, או כשכותבת שאת עוקבת אחריה פרסמה משהו חדש, יופיע כאן מספר אדום.',pos:'below'},
-  {sel:'#avBtn',t:'התפריט שלי',p:'כאן נמצא האיזור האישי, דף הסופרת שלך (עם כמה מילים עלייך), מצב כהה והתנתקות. את הסיור הזה אפשר להפעיל שוב מכאן, בכל זמן.',pos:'below',menu:true},
-  {sel:'#chatFab',t:'צ\'אט עם ניהול האתר 💬',p:'שאלה, בעיה או רעיון? אפשר לכתוב לנו כאן ישירות, ונענה בתוך האתר.',pos:'above'},
-  {t:'הכול מוכן! 🎉',p:'מומלץ להתחיל בקריאה, לסמן לב לקטע שאהבת, ואולי גם לשלוח קטע משלך. בהצלחה!'}
+  {t:'ברוכה הבאה להבמה! 👋',p:'זה מרחב לכתיבה ולקריאה של סופרות צעירות. בסיור הזה נעבור על כל מה שיש באתר ואיך משתמשים בו. אפשר לדלג בכל רגע, ולחזור אליו מהתפריט של העיגול העליון.',pre:toHome},
+  {sel:'.hsearch',t:'חיפוש',p:'כאן מחפשים קטע לפי כותרת, שם כותבת או מילה מהטקסט.',pre:toHome},
+  {sel:'#catStrip',t:'קטגוריות',p:'כל קטגוריה היא פינה לסוג אחר של כתיבה: שירים, סיפורת, טורי דעה ועוד. לוחצים על קטגוריה כדי לראות את הקטעים שבה. כשעוברים עם העכבר על קטגוריה מופיע קו צבעוני מתחתיה.',pre:toHome},
+  {sel:'#latestTitle',t:'הקטעים האחרונים',p:'מתחת מופיעים הקטעים שפורסמו לאחרונה, ובכל כרטיס רואים את הקטגוריה, כמה לבבות וכמה תגובות יש לקטע. "לכל הקטעים" פותח את כל מה שפורסם. לוחצים על קטע כדי לקרוא אותו.',pre:toHome},
+  {sel:'#nav',t:'התפריט הראשי',p:'"בית" מחזיר לדף הראשי, "אני" הוא האיזור האישי שלך, ו"אודות" מספר על האתר. הלוגו למעלה מחזיר תמיד לדף הבית, וכפתור "אחורה" של הדפדפן חוזר דף אחד.',pre:toHome},
+  {sel:'#navAdmin',t:'ניהול האתר',p:'הכפתור הזה מופיע רק למנהלת. בהמשך הסיור נעבור על כל לשוניות הניהול.',admin:true,pre:toHome},
+  {sel:'#upBtn',t:'שליחת קטע משלך ✍️',p:'לחיצה על הכפתור פותחת את טופס שליחת קטע. בהמשך נראה אותו מקרוב.',pre:toHome},
+  {sel:'#bellBtn',t:'התראות 🔔',p:'מספר אדום על הפעמון אומר שיש חדש: לבבות או תגובות על קטעים שלך, תשובה מניהול האתר בצ\'אט, או קטע חדש מסופרת שאת עוקבת אחריה. לחיצה על שורה בהתראות מובילה ישר למקום.',pre:toHome},
+  {sel:'#avBtn',t:'התפריט שלי',p:'כאן: האיזור האישי, דף הסופרת שלך, אודות האתר, סיור באתר (כדי לראות אותו שוב), מצב כהה לקריאה נוחה בערב, והתנתקות.',pre:toHome,open:'#avMenu',target:'#avMenu'},
+  {sel:'#chatFab',t:'צ\'אט עם ניהול האתר 💬',p:'שאלה, בעיה או רעיון? אפשר לכתוב לנו כאן ישירות, ונענה בתוך האתר. כשיש תשובה חדשה מופיע מספר אדום על העיגול.',pre:toHome},
+  {sel:'#cvSort',t:'דף קטגוריה',p:'בדף של קטגוריה רואים את הקטעים שלה ואפשר לבחור סדר: חדשים או ישנים קודם. בקטגוריה ראשית שיש לה תתי-קטגוריות, מוצגים בראש הדף כרטיסי התתי-קטגוריות, והקטעים האחרונים מכולן (אפשר ללחוץ "הצגת עוד").',pre:async()=>{ const c=await tourFindCat(); if(!c) return; navTo('#/c/'+c.id); await wait(900); },needs:'#cvSort'},
+  {sel:'#rMeta',t:'קריאת קטע',p:'בראש הקטע רואים את הכותרת, שם הכותבת ותאריך. שם הכותבת הוא קישור לדף שלה. בצד אפשר לראות זמן קריאה, והקטגוריה מסומנת כתגית.',pre:async()=>{ const p=await tourFindPiece(); if(!p) return; navTo('#/w/'+p.id); await wait(900); },needs:'#rMeta'},
+  {sel:'#readCard .actbar',t:'פעולות על הקטע',p:'מתחת לקטע: ♥ לייק (סימון שאהבת), הדפסה (הקטע מודפס עם הכיתוב "כל הזכויות שמורות" לכותבת), העתקת קישור לשיתוף, שמירה באיזור האישי כדי לחזור אליו, וכפתורי "הקטע הקודם" ו"הקטע הבא" כשהקטע חלק מסדרה.',pre:async()=>{ const p=await tourFindPiece(); if(!p) return; if(!/^#\/w\//.test(location.hash)){ navTo('#/w/'+p.id); await wait(900); } },needs:'#readCard .actbar'},
+  {sel:'#cmBox',t:'תגובות',p:'כאן כותבים תגובה לכותבת. אפשר למחוק את התגובה שכתבת. כותבת מקבלת התראה בפעמון על כל תגובה חדשה.',pre:async()=>{ const p=await tourFindPiece(); if(!p) return; if(!/^#\/w\//.test(location.hash)){ navTo('#/w/'+p.id); await wait(900); } },needs:'#cmBox'},
+  {sel:()=>{ const f=document.querySelector('#auFollowRow'); return f&&!f.hidden&&f.getBoundingClientRect().width>4?f:(document.querySelector('#auName')||document.querySelector('#authorView .card')); },t:'דף הסופרת',p:'לכל כותבת יש דף משלה עם כמה מילים עליה וכל הקטעים שלה. כפתור "מעקב אחרי הסופרת" גורם לכך שכשהיא תפרסם קטע חדש תקבלי התראה בפעמון. אפשר לבטל מעקב בכל רגע. גם כינויים (שמות בדויים) יש להם דף כזה.',pre:async()=>{ const p=await tourFindPiece(); if(!p) return; navTo(p.pen_name_id?'#/p/'+p.pen_name_id:'#/a/'+p.author_id+'/'+encodeURIComponent(p.author_name||'')); await wait(1100); },needs:'#authorView:not([hidden])'},
+  {sel:'#profileForm',t:'האיזור האישי: הפרופיל שלי',p:'כאן את בוחרת איך יקראו לך, מסמנת אם את רוצה לקבל עדכונים במייל על קטעים חדשים, וכותבת "קצת עליי", שמופיע בדף הסופרת שלך. "הדף שלי כסופרת" פותח אותו.',pre:toMe},
+  {sel:'#myList',t:'הקטעים ששלחתי',p:'רשימת כל הקטעים שלך עם הסטטוס: ממתין לאישור, פורסם, טיוטה, או נדחה. אם מנהלת האתר השאירה לך הערה לתיקון, היא מופיעה כאן. ליד כל קטע שפורסם יש מספר לבבות ותגובות, ואדום כשיש חדשים.',pre:toMe},
+  {sel:hOf('הכינויים שלי'),t:'כינויים (שמות בדויים)',p:'אפשר ליצור עד שני כינויים ולפרסם קטעים תחתיהם. לכל כינוי יש דף סופרת משלו. הקוראות לא יכולות לדעת מי מאחורי הכינוי, אבל מנהלת האתר יודעת.',pre:toMe},
+  {sel:hOf('בקשה לפינה אישית'),t:'פינה אישית',p:'רוצה בלוג, סיפור בהמשכים או פינה קבועה משלך? שלחי בקשה עם שם מוצע ותיאור קצר. אם היא תאושר, תיפתח קטגוריה שרק את יכולה לפרסם בה, וכולן יכולות לקרוא. את הסטטוס של הבקשות רואים ב"הבקשות שלי".',pre:toMe},
+  {sel:hOf('הקטעים ששמרתי'),t:'הקטעים ששמרתי',p:'קטעים ששמרת בכפתור "שמירה באיזור האישי" שבתחתית הקטע, כדי שיהיה קל לחזור אליהם.',pre:toMe},
+  {sel:'#subSec',t:'שליחת קטע לפרסום',p:'הטופס שמתחת: כותרת וטקסט, בחירת קטגוריה ראשית ואז קטגוריה משנית, "שליחה בתור" (אני או אחד הכינויים שלי), ושדה "לשלוח למנהלת רק בתאריך ושעה" כדי לתזמן. "שליחה לאישור" שולחת למנהלת, ו"שמירה כטיוטה" שומרת רק אצלך, כדי להמשיך מאוחר יותר. כל קטע מתפרסם רק אחרי אישור.',pre:toMe},
+  {sel:'#abTitle',t:'אודות האתר',p:'כאן מסופר על האתר. אפשר להגיע אליו גם מהתפריט הראשי, מהתפריט של העיגול העליון ומתחתית דף הבית.',pre:async()=>{ navTo('#/about'); await wait(700); },needs:'#abTitle'},
+  /* מנהלת בלבד */
+  {sel:tabOf('tabPend'),t:'ניהול: ממתינים לאישור',p:'כל קטע שנשלח מגיע לכאן. אפשר לאשר מיד, לאשר ולתזמן לפרסום בתאריך ושעה, לדחות, או לדחות עם הערה שהכותבת תראה ותוכל לתקן ולשלוח שוב. קטע שמשתמשת תזמנה לשליחה עתידית יופיע כאן רק כשיגיע המועד.',admin:true,pre:toAdmin('tabPend')},
+  {sel:tabOf('tabAll'),t:'ניהול: כל הקטעים',p:'כל הקטעים באתר, עם סטטיסטיקה: כמה מפורסמים, מתוזמנים, ממתינים ונדחו. לכל קטע אפשר לערוך, למחוק, להסתיר, להגדיר כציטוט שמופיע בראש דף הבית ("ציטוט לבית"), ולשנות את מועד הפרסום.',admin:true,pre:toAdmin('tabAll')},
+  {sel:tabOf('tabNew'),t:'ניהול: הוספת קטע',p:'כאן את כותבת וממפרסמת קטע בעצמך: בחירת קטגוריה ראשית ומשנית, "פרסום בתור" (השם שלך או אחד הכינויים שלך, בלי הגבלה), ותזמון פרסום לתאריך ושעה.',admin:true,pre:toAdmin('tabNew')},
+  {sel:tabOf('tabCats'),t:'ניהול: קטגוריות',p:'יצירה ועריכה של קטגוריות: קטגוריה ראשית או תת-קטגוריה ("בתוך"), אפשר לתת שמות זהים בקטגוריות שונות, צבע לכל קטגוריה מגלגל צבעים מלא, ושינוי שם, תיאור וסדר. קטגוריה פרטית של כותבת מסומנת 🔒.',admin:true,pre:toAdmin('tabCats')},
+  {sel:tabOf('tabPens'),t:'ניהול: כינויים',p:'כל הכינויים באתר ושל מי הם (רק את רואה את זה). את יכולה ליצור כינויים בלי הגבלה, ולערוך ולמחוק. אי אפשר למחוק כינוי שיש לו קטעים.',admin:true,pre:toAdmin('tabPens')},
+  {sel:tabOf('tabReqs'),t:'ניהול: בקשות לפינה',p:'בקשות של כותבות לבלוג, סיפור בהמשכים או פינה. באישור נפתחת קטגוריה פרטית ששייכת לכותבת, ואפשר לשנות לפני כן את השם והתיאור. אפשר גם לדחות עם הערה.',admin:true,pre:toAdmin('tabReqs')},
+  {sel:tabOf('tabChats'),t:'ניהול: צ\'אטים',p:'השיחות עם משתמשות. שיחה חדשה מסומנת באדום, ואת עונה בתוך האתר והמשתמשת רואה את התשובה בצ\'אט שלה.',admin:true,pre:toAdmin('tabChats')},
+  {sel:tabOf('tabAnn'),t:'ניהול: הודעות באתר',p:'הודעות שמופיעות לכולן: באנר עם איקס שאפשר לסגור, או מידע קבוע בתוך הדף. בוחרים באילו דפים להציג, ואפשר להסתיר, להציג מחדש, לערוך ולמחוק. כאן גם שולחים התראה במייל למנויות.',admin:true,pre:toAdmin('tabAnn')},
+  {sel:tabOf('tabAbout'),t:'ניהול: עריכת אודות',p:'עורך עם כלי עיצוב לדף "אודות האתר": כותרות, גדלים, צבעים, מירכוז, רשימות וקישורים, וגם יישור לכותרת.',admin:true,pre:toAdmin('tabAbout')},
+  {sel:tabOf('tabAuthors'),t:'ניהול: סופרות ועוקבות',p:'כל הסופרות והכינויים, כמה קטעים וכמה עוקבות לכל אחת, ובלחיצה "מי עוקבת" רואים שמות ותאריכים. "לדף הסופרת" פותח את הדף שלה, ואם יש לה כינויים, בוחרים לאיזה דף להיכנס.',admin:true,pre:toAdmin('tabAuthors')},
+  {sel:tabOf('tabUsers'),t:'ניהול: משתמשים',p:'רשימת כל המשתמשות, סימון מי מנהלת, ומי מאחורי כל כינוי. מכאן גם נכנסים לדף הסופרת של כל אחת.',admin:true,pre:toAdmin('tabUsers')},
+  {t:'הכול מוכן! 🎉',p:'מומלץ להתחיל בקריאה, לסמן לב לקטע שאהבת, ואולי גם לשלוח קטע משלך. אפשר לראות את הסיור שוב בכל זמן מהתפריט של העיגול העליון ← "סיור באתר".',pre:async()=>{ await toHome(); }}
 ];
 let tourOn=false;
 function tourKey(){ return 'tour_seen_'+(user&&user.id); }
@@ -2373,37 +2416,44 @@ async function tourMarkSeen(){
   try{ await sb.from('profiles').upsert({user_id:user.id,tour_seen:true}); }catch(e){}
 }
 function startTour(){
-  if(tourOn||!user) return; tourOn=true; closePops();
-  if(currentView!=='listView'){ navTo(''); }
-  let i=0; const steps=TOUR_STEPS;
+  if(tourOn||!user) return; tourOn=true; closePops(); TOUR_CTX={};
+  const steps=TOUR_STEPS.filter(x=>!x.admin||isAdmin);
+  let i=0, dir=1, token=0, current=null;
   const dim=mk('div'); dim.id='tourDim';
   const spot=mk('div'); spot.id='tourSpot';
   const box=mk('div'); box.id='tourBox'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','סיור באתר');
   document.body.append(dim,spot,box);
   const visible=el=>{ if(!el) return false; const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return r.width>4&&r.height>4&&cs.visibility!=='hidden'&&cs.display!=='none'; };
-  function end(done){
-    tourOn=false; dim.remove(); spot.remove(); box.remove(); document.removeEventListener('keydown',onKey,true);
+  const pick=sel=>{ try{ return typeof sel==='function'?sel():document.querySelector(sel); }catch(e){ return null; } };
+  async function end(done){
+    token++; tourOn=false; dim.remove(); spot.remove(); box.remove(); document.removeEventListener('keydown',onKey,true);
     window.removeEventListener('resize',place); closePops();
     if(done) tourMarkSeen();
+    if(currentView!=='listView'){ navTo(''); }
   }
-  function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); end(true); } else if(e.key==='ArrowLeft'||e.key==='Enter'){ if(!/BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); go(1); } } else if(e.key==='ArrowRight'){ go(-1); } }
+  function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); end(true); } else if(e.key==='ArrowLeft'){ go(1); } else if(e.key==='ArrowRight'){ go(-1); } }
   document.addEventListener('keydown',onKey,true);
-  function go(d){ const n=i+d; if(n<0) return; if(n>=steps.length){ end(true); return; } i=n; render(); }
-  function render(){
-    const st=steps[i]; closePops();
-    let el=st.sel?document.querySelector(st.sel):null;
-    if(el&&!visible(el)) el=null;
-    if(el&&!st.menu){ const r=el.getBoundingClientRect(); if(r.top<70||r.bottom>innerHeight-20){ el.scrollIntoView({block:'center'}); } }
+  function go(d){ const n=i+d; if(n<0) return; if(n>=steps.length){ end(true); return; } i=n; dir=d; render(); }
+  async function render(){
+    const my=++token, st=steps[i]; closePops();
+    box.style.visibility='hidden';
+    if(st.pre){ try{ await st.pre(); }catch(e){ console.error(e); } }
+    if(my!==token||!tourOn) return;
+    if(st.needs){ let tries=0; while(!visible(pick(st.needs))&&tries++<25){ await wait(100); if(my!==token) return; } if(!visible(pick(st.needs))){ if(i+dir>=0&&i+dir<steps.length){ i+=dir; render(); } else if(dir>0) end(true); else { dir=1; render(); } return; } }
+    let el=st.sel?pick(st.sel):null; if(el&&!visible(el)) el=null;
+    if(st.open){ const m=document.querySelector(st.open); if(m) m.hidden=false; el=pick(st.target||st.sel)||el; }
+    if(el){ const r=el.getBoundingClientRect(); if(r.top<80||r.bottom>innerHeight-30){ el.scrollIntoView({block:r.height>innerHeight*.5?'start':'center'}); window.scrollBy(0,-90); await wait(260); } }
     box.textContent='';
     box.appendChild(mk('h3','',st.t)); box.appendChild(mk('p','',st.p));
-    const f=mk('div','tf'); const dots=mk('div','tdots'); steps.forEach((x,k)=>{ const d=mk('i'); if(k===i) d.className='on'; dots.appendChild(d); }); f.appendChild(dots);
+    const pr=mk('div','tprog'); const bar=mk('i'); bar.style.width=Math.round((i+1)/steps.length*100)+'%'; pr.appendChild(bar); box.appendChild(pr);
+    const f=mk('div','tf'); f.appendChild(mk('span','tcount','שלב '+(i+1)+' מתוך '+steps.length));
+    const sp=mk('span'); sp.style.flex='1'; f.appendChild(sp);
     if(i<steps.length-1){ const sk=mk('button','tskip','דלגי'); sk.type='button'; sk.addEventListener('click',()=>end(true)); f.appendChild(sk); }
     if(i>0){ const bk=mk('button','small','הקודם'); bk.type='button'; bk.addEventListener('click',()=>go(-1)); f.appendChild(bk); }
     const nx=mk('button','small',i===steps.length-1?'סיום':'הבא'); nx.type='button'; nx.addEventListener('click',()=>go(1)); f.appendChild(nx);
     box.appendChild(f);
-    current=el; place(); nx.focus({preventScroll:true});
+    current=el; box.style.visibility=''; place(); nx.focus({preventScroll:true});
   }
-  let current=null;
   function place(){
     const st=steps[i]; const el=current&&visible(current)?current:null;
     const bw=box.offsetWidth, bh=box.offsetHeight, vw=innerWidth, vh=innerHeight;
@@ -2412,13 +2462,15 @@ function startTour(){
       box.style.top=Math.max(12,(vh-bh)/2)+'px'; box.style.left=Math.max(12,(vw-bw)/2)+'px'; return;
     }
     const r=el.getBoundingClientRect(), pad=6;
-    spot.className=''; Object.assign(spot.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
-    let top; const below=r.bottom+pad+12, above=r.top-pad-12-bh;
+    const top0=Math.max(4,r.top-pad), bot0=Math.min(vh-4,r.bottom+pad);
+    spot.className=''; Object.assign(spot.style,{top:top0+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(bot0-top0)+'px'});
+    let top; const below=bot0+12, above=top0-12-bh;
     if(st.pos==='above'&&above>=12) top=above; else if(below+bh<=vh-12) top=below; else if(above>=12) top=above; else top=Math.max(12,vh-bh-12);
     let left=r.left+r.width/2-bw/2; left=Math.max(12,Math.min(vw-bw-12,left));
     box.style.top=top+'px'; box.style.left=left+'px';
   }
   window.addEventListener('resize',place);
+  window.addEventListener('scroll',place,{passive:true});
   dim.addEventListener('click',e=>e.stopPropagation());
   render();
 }
