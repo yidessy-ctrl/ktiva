@@ -472,6 +472,13 @@ header.top h1 .logo{width:auto!important;height:60px!important;aspect-ratio:560/
 header.top h1 .b2,header.top h1 .b3{display:none!important}
 @media (max-width:760px){header.top h1 .logo{height:46px!important}}
 #auFollow.on{background:var(--tint);color:var(--head)}
+
+.copyr{display:none}
+@media print{
+  .copyr{display:block!important;margin-top:28px;padding-top:12px;border-top:1px solid #999;color:#222;font-size:11pt;line-height:1.6;text-align:center;page-break-inside:avoid}
+  .copyr .c1{font-weight:700;font-size:12pt}
+  .copyr .c2{font-size:9.5pt;color:#444;margin-top:2px}
+}
 </style>
 </head>
 <body>
@@ -483,7 +490,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 16.12 · יישור כותרת</div>
+        <div class="ver">גרסת האתר: 26.12 · זכויות יוצרים בהדפסה</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -606,6 +613,7 @@ header.top h1 .b2,header.top h1 .b3{display:none!important}
     <div class="m" id="rMeta"></div>
     <div class="divl" aria-hidden="true"><i></i><span class="sprigimg" aria-hidden="true"></span><i></i></div>
     <div class="body" id="rBody"></div>
+    <div class="copyr" id="rCopy" aria-hidden="true"></div>
     <div class="actbar no-print">
       <div class="rnav" id="rNav"></div>
       <button type="button" class="small" id="rPrint"><span>הדפסה</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></svg></button>
@@ -1349,6 +1357,11 @@ async function openPiece(id){
   else if(cur.author_name) rm.appendChild(document.createTextNode(cur.author_name));
   rm.appendChild(document.createTextNode([ '',fd(cur.approved_at||cur.created_at),!isLive(cur)?(cur.status==='approved'?'(מתוזמן לפרסום)':'(עדיין לא פורסם)'):''].filter((x,i)=>i==0||x).join(' · ')));
   $('#rBody').textContent=cur.body;
+  { const yr=new Date(cur.approved_at||cur.created_at||Date.now()).getFullYear()||new Date().getFullYear(), nm=cur.author_name||'הכותבת';
+    const cp=$('#rCopy'); cp.textContent='';
+    cp.append(mk('div','c1','© '+yr+' '+nm+'. כל הזכויות שמורות.'),
+      mk('div','c2','הקטע הוא יצירתה של הכותבת ופורסם ב"הבמה – מרחב להתפתחות ספרותית". אין להעתיק, לפרסם מחדש או להפיץ אותו, כולו או חלקו, ללא רשותה בכתב.'));
+  }
   { const wc=String(cur.body||'').trim().split(/\s+/).filter(Boolean).length; $('#rMin').textContent=Math.max(1,Math.round(wc/180))+' דק\' קריאה'; $('#rCat2').textContent=(cur.category||''); }
   { const fid=cur.pen_name_id||cur.author_id; const ff=fid&&followOf(fid); if(ff&&isLive(cur)&&new Date(cur.approved_at)>new Date(ff.seen_at)) markFollowSeen(fid,''); }
   if(isLive(cur)) sb.rpc('record_view',{w:cur.id}).then(()=>{},()=>{});
