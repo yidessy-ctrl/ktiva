@@ -495,6 +495,25 @@ body.dark #tourBox h3{color:#fff}
 #tourBox button{font:inherit}
 #tourBox .tskip{background:none;border:0;color:#7a6c91;cursor:pointer;text-decoration:underline;padding:4px}
 @media (prefers-reduced-motion:reduce){#tourSpot{transition:none}}
+
+.em{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:1.3rem;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.ctab .ti .em{font-size:17px}.ctile .ci .em{font-size:26px}
+.catem{display:inline-flex;width:22px;height:22px;vertical-align:middle;margin-inline-end:6px}.catem svg,.catem img{width:100%;height:100%;object-fit:contain}.catem .em{font-size:17px}
+.cicon{display:inline-flex;width:20px;height:20px;margin-inline-end:6px;vertical-align:middle;align-items:center;justify-content:center}.cicon svg,.cicon img{width:100%;height:100%;object-fit:contain}.cicon .em{font-size:16px}
+.dlg.wide{width:min(640px,calc(100vw - 20px));max-height:calc(100vh - 28px);display:flex;flex-direction:column}
+.ipTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ipQ{flex:1 1 220px;min-width:0;height:42px;border:1.5px solid #d6e3d2;border-radius:99px;padding:0 16px;font:inherit;background:#fff;color:inherit}
+.ipPv{width:42px;height:42px;border-radius:12px;border:1.5px solid #e6d9c6;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:6px}.ipPv svg,.ipPv img{width:100%;height:100%;object-fit:contain}.ipPv .em{font-size:24px}
+.ipNav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:thin}
+.ipChip{flex:none;border:1.5px solid #e6d9c6;background:#fff;border-radius:99px;padding:4px 12px;font:inherit;font-size:.82rem;color:var(--head);cursor:pointer;white-space:nowrap}.ipChip:hover{border-color:#5b3d8f}
+.ipList{flex:1 1 auto;min-height:200px;max-height:48vh;overflow:auto;border:1.5px solid #e6d9c6;border-radius:14px;background:#fff;padding:4px 10px 10px}
+.ipSec h4{margin:12px 0 6px;font-size:.88rem;color:var(--head);position:sticky;top:0;background:#fff;padding:4px 0;z-index:1}
+.ipGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}
+.ipB{height:42px;border:1.5px solid transparent;background:transparent;border-radius:10px;font-size:24px;line-height:1;cursor:pointer;padding:4px;display:inline-flex;align-items:center;justify-content:center;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.ipB:hover,.ipB:focus-visible{background:#f4ecfb;border-color:#5b3d8f;outline:none}.ipB.on{background:#efe6fa;border-color:#5b3d8f}.ipB svg,.ipB img{width:100%;height:100%;object-fit:contain}
+.ipB[hidden],.ipSec[hidden]{display:none!important}
+.ipCnt{font-size:.82rem;margin:6px 2px 0}
+body.dark .ipQ,body.dark .ipList,body.dark .ipChip,body.dark .ipPv,body.dark .ipSec h4{background:#241c3f;color:#efe9ff}
 </style>
 </head>
 <body>
@@ -506,7 +525,7 @@ body.dark #tourBox h3{color:#fff}
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 26.12 · סיור מלא</div>
+        <div class="ver">גרסת האתר: 27.12 · בורר אייקונים</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -810,6 +829,7 @@ body.dark #tourBox h3{color:#fff}
         <label>שם <input id="cName" maxlength="60" placeholder="למשל: סיפור בהמשכים"></label>
         <label>תיאור קצר (לא חובה) <input id="cDesc" maxlength="300" style="min-width:260px"></label>
         <label>בתוך <select id="cParent"><option value="">קטגוריה ראשית</option></select></label>
+        <button class="small" id="cIcon" type="button"><span class="cicon" id="cIconPv">🙂</span><span id="cIconT">אייקון: אוטומטי</span></button>
         <button class="small" id="cColor" type="button"><span class="catdot" id="cColorDot" style="background:transparent"></span>צבע: אוטומטי</button>
         <button class="small" id="cAdd" type="button">הוספה</button>
       </form>
@@ -948,6 +968,1830 @@ body.dark #tourBox h3{color:#fff}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script type="text/plain" id="emojiData">#W|כתיבה וספרות
+📚|ספרים ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|books
+📖|פתוח ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|open book
+📕|סגור ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|closed book
+📗|ירוק ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|green book
+📘|כחול ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|blue book
+📙|תפוז כתום ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|orange book
+📓|מחברת מחברת יומן פנקס כתיבה מחברת יומן פנקס כתיבה|notebook
+📔|מחברת מעוטר כריכה מחברת יומן פנקס כתיבה מחברת יומן פנקס כתיבה|notebook decorative cover
+📒|פנקס מחברת יומן פנקס כתיבה מחברת יומן פנקס כתיבה|ledger
+📃|עמוד דף|page curl
+📜|מגילה גלילה מגילה ספר תורה קלף כתב יד מגילה ספר תורה קלף כתב יד|scroll
+📄|עמוד דף למעלה|page facing up
+📰|עיתון|newspaper
+🗞️|למעלה עיתון|rolled up newspaper
+📑|סימנייה|bookmark tabs
+🔖|סימנייה|bookmark
+🏷️|תווית|label
+✏️|עיפרון כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|pencil
+✒️|שחור ציפורן עט כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|nib
+🖋️|שמאלה מזרקה נובע עט כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|lower left fountain pen
+🖊️|שמאלה עט כדורי עט כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|lower left ballpoint pen
+🖌️|שמאלה מכחול|lower left paintbrush
+🖍️|שמאלה צבעי פנדה צבע|lower left crayon
+📝|פתק תזכיר רשימה כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|memo
+✍️|כתיבה כותב יד כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|writing hand
+🗒️|ספירלה תו פתק רשימה פתקים תיעוד|spiral note pad
+🗓️|ספירלה לוח שנה|spiral calendar pad
+📅|לוח שנה|calendar
+📆|לוח שנה|tear off calendar
+📋|לוח כתיבה רשימה פתקים תיעוד רשימה פתקים תיעוד|clipboard
+📌|נעץ|pushpin
+📍|נעץ|round pushpin
+📎|אטב נייר|paperclip
+🖇️||linked paperclips
+📐|משולש סרגל סרגל מדידה סרגל מדידה|triangular ruler
+📏|ישר סרגל סרגל מדידה סרגל מדידה|straight ruler
+🔍|שמאלה מצביע זכוכית מגדלת כוס חיפוש בלש תעלומה חיפוש בלש תעלומה|left pointing magnifying glass
+🔎|ימינה מצביע זכוכית מגדלת כוס חיפוש בלש תעלומה חיפוש בלש תעלומה|right pointing magnifying glass
+💡|חשמל אור נורה רעיון השראה אור רעיון השראה אור|electric bulb
+🕯️|נר נר נשמה שבת חג אור|candle
+🎭|אמנויות תיאטרון דרמה מחזה הצגה תיאטרון דרמה מחזה הצגה|performing arts
+🎨|אמן אמנית אמנות ציור צבע יצירה אמנות ציור צבע יצירה|artist palette
+🖼️|תמונה ציור|frame picture
+🎤|מיקרופון שירה זמרת פודקאסט ספוקן וורד הקראה שיר שירה זמרת פודקאסט ספוקן וורד הקראה שיר|microphone
+🎙️|אולפן מיקרופון שירה זמרת פודקאסט ספוקן וורד הקראה שיר|studio microphone
+🎧|אוזניות|headphone
+📻|רדיו|radio
+🪶|נוצה נוצה קולמוס כתיבה השראה נוצה קולמוס כתיבה השראה|feather
+🗝️|מפתח מפתח סוד תעלומה|old key
+🔑|מפתח מפתח סוד תעלומה מפתח סוד תעלומה|key
+🕰️|שעון|mantelpiece clock
+⏳|שעון חול|hourglass flowing sand
+☕|חם משקה קפה תה כתיבה בוקר קפה תה כתיבה בוקר|hot beverage
+🍵|כוס תה קפה תה כתיבה בוקר קפה תה כתיבה בוקר|teacup without handle
+🌙|סהר ירח לבנה לילה חלום שינה ירח לילה חלום שינה ירח|crescent moon
+🌟|זוהר כוכב כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|glowing star
+⭐|לבן בינוני כוכב כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|star
+✨|נצנוצים ניצוצות קסם כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|sparkles
+💫|סחרחורת סמל כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|dizzy
+🌹|ורד שושנה ורד שושנה ורד שושנה|rose
+🥀|פרח ורד שושנה ורד שושנה|wilted flower
+🍂|שלכת נשר עלה סתיו שלכת סתיו שלכת|fallen leaf
+🍁|אדר עלה סתיו שלכת סתיו שלכת|maple leaf
+🌿|עשב תיבול הדס ערבה לולב הדס ערבה לולב|herb
+🌱|שתיל נבט|seedling
+🌸|דובדבן פריחת דובדבן פריחה פרח פרחים אביב פרח פרחים אביב|cherry blossom
+🌺|היביסקוס פרח פרחים אביב פרח פרחים אביב|hibiscus
+🌻|חמנייה פרח פרחים אביב פרח פרחים אביב|sunflower
+🌷|צבעוני פרח פרחים אביב פרח פרחים אביב|tulip
+🕊️|יונה שלום יונה שלום|dove peace
+🦉|ינשוף|owl
+🦋|פרפר|butterfly
+🐦|ציפור|bird
+🪞||mirror
+🎻|כינור|violin
+🎹|מוזיקלי מקלדת|musical keyboard
+🎼|מוזיקלי פרטיטורה שיר שירים מנגינה שיר שירים מנגינה|musical score
+🎵|מוזיקלי תו פתק שיר שירים מנגינה שיר שירים מנגינה|musical note
+🎬|סרט קולנוע סרט קולנוע|clapper board
+🎞️|סרט סרט קולנוע|film frames
+📷|מצלמה צילום תמונה צילום תמונה|camera
+🏛️|בניין עמודים היסטוריה|classical building
+🏰|טירה טירה פנטזיה אגדה סיפור טירה פנטזיה אגדה סיפור|european castle
+⚜️||fleur de lis
+💭|מחשבה בלון מחשבות חלום חלומות מחשבות חלום חלומות|thought balloon
+🗨️|שמאלה דיבור בועה|left speech bubble
+💬|דיבור בלון|speech balloon
+❤️|שחור לב אהבה אהבה לב חברות|heart
+💜|סגול לב אהבה אהבה לב חברות אהבה לב חברות|purple heart
+🤍|לבן לב אהבה אהבה לב חברות אהבה לב חברות|heart
+💌|אהבה אות מכתב דואר מעטפה מכתב דואר מעטפה|love letter
+📮|מכתב דואר מעטפה מכתב דואר מעטפה|postbox
+✉️|מעטפה מכתב דואר מעטפה|envelope
+📨|מעטפה מכתב דואר מעטפה מכתב דואר מעטפה|incoming envelope
+🏆|גביע|trophy
+🎓|סיום לימודים כובע סיום לימודים תואר סיום לימודים תואר|graduation cap
+🧠|מוח מוח חשיבה מחשבה מוח חשיבה מחשבה|brain
+🌈|קשת קשת קשת|rainbow
+☁️|ענן ענן חלום|cloud
+🌊|מים גל נפנוף ים גל ים גל|water wave
+⛰️|הר|mountain
+🌅|זריחה זריחה שקיעה זריחה שקיעה|sunrise
+🌄|זריחה הרים זריחה שקיעה זריחה שקיעה|sunrise mountains
+🔥|אש להבה אש להבה תשוקה אש להבה תשוקה|fire
+🌍|כדור הארץ עולם גלובוס|earth globe europe africa
+⚓|עוגן עוגן עוגן|anchor
+🧭|מצפן מצפן הרפתקה כיוון מצפן הרפתקה כיוון|compass
+🗺️|עולם מפה מפה מסע הרפתקה|world map
+🪄|קסם שרביט שרביט קסם שרביט קסם|magic wand
+🔮|קריסטל כדור קסם עתיד פנטזיה קסם עתיד פנטזיה|crystal ball
+🧵|חוט תפירה חוט תפירה|spool thread
+🕸️|עכביש קורי עכביש רשת|spider web
+🪔|מנורה|diya lamp
+🫶|לב אהבה ידיים אהבה לבבות ידיים אהבה לבבות ידיים|heart hands
+🙏|אדם מקופלות תודה תפילה ידיים תפילה תודה בקשה תפילה תודה בקשה|person folded hands
+👑|כתר כתר מלכה מלכות כתר מלכה מלכות|crown
+#J|ישראל ויהדות
+🇮🇱|דגל ישראל ישראל|flag israel
+✡️|כוכב דוד מגן דוד יהדות|star david
+🕎|חנוכייה מנורה תשע חנוכה חנוכייה חנוכה חנוכייה|menorah nine branches
+🕍|בית כנסת בית כנסת בית מדרש בית כנסת בית מדרש|synagogue
+📜|מגילה גלילה מגילה ספר תורה קלף כתב יד מגילה ספר תורה קלף כתב יד|scroll
+🕯️|נר נר נשמה שבת חג אור|candle
+🍷|יין כוס קידוש יין שבת לחיים קידוש יין שבת לחיים|wine glass
+🥖|לחם חלה שבת לחם חלה שבת לחם|baguette bread
+🍯|דבש סיר ראש השנה דבש תפוח ראש השנה דבש תפוח|honey pot
+🍎|אדום תפוח ראש השנה דבש תפוח ראש השנה דבש תפוח|red apple
+🕊️|יונה שלום יונה שלום|dove peace
+🫒|זית זית שמן זית שמן|olive
+🍇|ענבים ענבים גפן יין ענבים גפן יין|grapes
+🌾|אוזן אורז שיבולים קציר שבועות שיבולים קציר שבועות|ear rice
+🔯|שש כוכב מגן דוד יהדות מגן דוד יהדות|six pointed star middle dot
+🍋|לימון אתרוג סוכות אתרוג סוכות|lemon
+🌴|דקל כף יד עץ דקל לולב סוכות דקל לולב סוכות|palm tree
+🌳|עץ נשיר עץ עץ אילן ט"ו בשבט עץ אילן ט"ו בשבט|deciduous tree
+🏔️|שלג הר|snow capped mountain
+⛰️|הר|mountain
+🏠|בית בניין בית משפחה בית משפחה|house building
+📖|פתוח ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|open book
+🙏|אדם מקופלות תודה תפילה ידיים תפילה תודה בקשה תפילה תודה בקשה|person folded hands
+🕰️|שעון|mantelpiece clock
+🌙|סהר ירח לבנה לילה חלום שינה ירח לילה חלום שינה ירח|crescent moon
+⭐|לבן בינוני כוכב כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|star
+🌟|זוהר כוכב כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|glowing star
+🎶|מוזיקלי תווים שיר שירים מנגינה שיר שירים מנגינה|multiple musical notes
+🎵|מוזיקלי תו פתק שיר שירים מנגינה שיר שירים מנגינה|musical note
+🥂|מצלצל לחיים משקפיים קידוש יין שבת לחיים קידוש יין שבת לחיים|clinking glasses
+🍾|בקבוק פקק|bottle popping cork
+🎉|מסיבה קונפטי חג שמחה חגיגה סיום חג שמחה חגיגה סיום|party popper
+🎊|קונפטי כדור חג שמחה חגיגה סיום חג שמחה חגיגה סיום|confetti ball
+🥳|פנים פרצוף מסיבה כובע חג שמחה חגיגה סיום חג שמחה חגיגה סיום|face party horn party hat
+👑|כתר כתר מלכה מלכות כתר מלכה מלכות|crown
+🌹|ורד שושנה ורד שושנה ורד שושנה|rose
+💐|זר פרחים|bouquet
+🪔|מנורה|diya lamp
+🐑|כבשה כבשה כבש כבשה כבש|sheep
+🐟|דג|fish
+🦁|אריה פנים פרצוף אריה לוויתן אריה לוויתן|lion face
+🐪|גמל|dromedary camel
+🌅|זריחה זריחה שקיעה זריחה שקיעה|sunrise
+🌄|זריחה הרים זריחה שקיעה זריחה שקיעה|sunrise mountains
+🌇|שקיעה בניינים זריחה שקיעה זריחה שקיעה|sunset buildings
+🏛️|בניין עמודים היסטוריה|classical building
+🕋|כעבה|kaaba
+📿|תפילה חרוזים|prayer beads
+🧿|עין הרע קמיע עין הרע חמסה עין הרע חמסה|nazar amulet
+🪬|חמסה חמסה חמסה|hamsa
+🧡|תפוז כתום לב אהבה אהבה לב חברות אהבה לב חברות|orange heart
+💙|כחול לב אהבה אהבה לב חברות אהבה לב חברות|blue heart
+🤍|לבן לב אהבה אהבה לב חברות אהבה לב חברות|heart
+#f|פרצופים ורגשות
+☠️|גולגולת|skull crossbones
+☹️|לבן פנים פרצוף|frowning face
+☺️|לבן מחייך חיוך פנים פרצוף|smiling face
+❤️|שחור לב אהבה אהבה לב חברות|heart
+🌚|חדש ירח לבנה פנים פרצוף|new moon face
+🌛|ראשון ירח לבנה פנים פרצוף|first quarter moon face
+🌜|ירח לבנה פנים פרצוף|last quarter moon face
+🌝|ירח לבנה פנים פרצוף|full moon face
+🌞|שמש פנים פרצוף|sun face
+🌬️|רוח פנים פרצוף|wind blowing face
+👹||japanese ogre
+👺||japanese goblin
+👻|רוח רפאים|ghost
+👽|חייזר|extraterrestrial alien
+👾|חייזר מפלצת|alien monster
+👿|שדון|imp
+💀|גולגולת|skull
+💆|פנים פרצוף|face massage
+💋|נשיקה סימן|kiss
+💏|נשיקה|kiss
+💑|זוג לב אהבה|couple heart
+💓|פועם לב אהבה|beating heart
+💔|שבור לב אהבה|broken heart
+💕|שניים לבבות אהבה|two hearts
+💖|נוצץ נצנוץ לב אהבה|sparkling heart
+💗|גדל לב אהבה|growing heart
+💘|לב אהבה חץ|heart arrow
+💙|כחול לב אהבה אהבה לב חברות אהבה לב חברות|blue heart
+💚|ירוק לב אהבה אהבה לב חברות אהבה לב חברות|green heart
+💛|צהוב לב אהבה אהבה לב חברות אהבה לב חברות|yellow heart
+💜|סגול לב אהבה אהבה לב חברות אהבה לב חברות|purple heart
+💝|לב אהבה סרט|heart ribbon
+💞|מסתובבים לבבות אהבה|revolving hearts
+💢|סמל|anger
+💥|התנגשות סמל|collision
+💦|התזה זיעה סמל|splashing sweat
+💩|ערימה קקי|pile poo
+💫|סחרחורת סמל כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|dizzy
+💬|דיבור בלון|speech balloon
+💭|מחשבה בלון מחשבות חלום חלומות מחשבות חלום חלומות|thought balloon
+💯|מאה נקודות סמל|hundred points
+🖤|שחור לב אהבה אהבה לב חברות אהבה לב חברות|heart
+🗨️|שמאלה דיבור בועה|left speech bubble
+🗯️|ימינה בועה|right anger bubble
+😀|מגחך חיוך רחב פנים פרצוף|grinning face
+😁|מגחך חיוך רחב פנים פרצוף מחייך חיוך עיניים|grinning face smiling eyes
+😂|פנים פרצוף דמעות שמחה דמעות שמחה|face tears joy
+😃|מחייך חיוך פנים פרצוף פתוח פה|smiling face open mouth
+😄|מחייך חיוך פנים פרצוף פתוח פה עיניים|smiling face open mouth smiling eyes
+😅|מחייך חיוך פנים פרצוף פתוח פה זיעה|smiling face open mouth cold sweat
+😆|מחייך חיוך פנים פרצוף פתוח פה סגור עיניים|smiling face open mouth tightly closed eyes
+😇|מחייך חיוך פנים פרצוף הילה|smiling face halo
+😈|מחייך חיוך פנים פרצוף קרניים|smiling face horns
+😉|קורץ קריצה פנים פרצוף|winking face
+😊|מחייך חיוך פנים פרצוף עיניים|smiling face smiling eyes
+😋|פנים פרצוף אוכל|face savouring delicious food
+😌|נרגע פנים פרצוף|relieved face
+😍|מחייך חיוך פנים פרצוף לב אהבה עיניים|smiling face heart shaped eyes
+😎|מחייך חיוך פנים פרצוף משקפי שמש|smiling face sunglasses
+😏|מחייך בערמומיות פנים פרצוף|smirking face
+😐|ניטרלי פנים פרצוף|neutral face
+😑|חסר הבעה פנים פרצוף|expressionless face
+😒|לא מרוצה פנים פרצוף|unamused face
+😓|פנים פרצוף זיעה|face cold sweat
+😔|מהורהר פנים פרצוף|pensive face
+😕|מבולבל פנים פרצוף|confused face
+😖|פנים פרצוף|confounded face
+😗|נשיקה מנשק פנים פרצוף|kissing face
+😘|פנים פרצוף נשיקה|face throwing kiss
+😙|נשיקה מנשק פנים פרצוף מחייך חיוך עיניים|kissing face smiling eyes
+😚|נשיקה מנשק פנים פרצוף סגור עיניים|kissing face closed eyes
+😛|פנים פרצוף לשון|face stuck out tongue
+😜|פנים פרצוף לשון קורץ קריצה עין|face stuck out tongue winking eye
+😝|פנים פרצוף לשון סגור עיניים|face stuck out tongue tightly closed eyes
+😞|מאוכזב פנים פרצוף|disappointed face
+😟|מודאג פנים פרצוף|worried face
+😠|כועס כעס פנים פרצוף|angry face
+😡|זועף פנים פרצוף|pouting face
+😢|בוכה בכי פנים פרצוף|crying face
+😣|פנים פרצוף|persevering face
+😤|פנים פרצוף|face look triumph
+😥|מאוכזב נרגע פנים פרצוף|disappointed but relieved face
+😦|פנים פרצוף פתוח פה|frowning face open mouth
+😧|מיוסר פנים פרצוף|anguished face
+😨|מפחד פנים פרצוף|fearful face
+😩|פנים פרצוף|weary face
+😪|מנומנם פנים פרצוף|sleepy face
+😫|פנים פרצוף|tired face
+😬|פנים פרצוף|grimacing face
+😭|בוכה בכי פנים פרצוף|loudly crying face
+😮|פנים פרצוף פתוח פה|face open mouth
+😯|פנים פרצוף|hushed face
+😰|פנים פרצוף פתוח פה זיעה|face open mouth cold sweat
+😱|פנים פרצוף צורח|face screaming fear
+😲|נדהם פנים פרצוף|astonished face
+😳|פנים פרצוף|flushed face
+😴|ישן שינה פנים פרצוף|sleeping face
+😵|סחרחורת פנים פרצוף|dizzy face
+😶|פנים פרצוף פה|face without mouth
+😷|פנים פרצוף רפואי מסכה|face medical mask
+😸|מגחך חיוך רחב חתול פנים פרצוף מחייך חיוך עיניים|grinning cat face smiling eyes
+😺|מחייך חיוך חתול פנים פרצוף פתוח פה|smiling cat face open mouth
+😻|מחייך חיוך חתול פנים פרצוף לב אהבה עיניים|smiling cat face heart shaped eyes
+😽|נשיקה מנשק חתול פנים פרצוף סגור עיניים|kissing cat face closed eyes
+😾|זועף חתול פנים פרצוף|pouting cat face
+😿|בוכה בכי חתול פנים פרצוף|crying cat face
+🙀|חתול פנים פרצוף|weary cat face
+🙁|פנים פרצוף|slightly frowning face
+🙂|מחייך חיוך פנים פרצוף|slightly smiling face
+🙃|למטה פנים פרצוף|upside down face
+🙄|פנים פרצוף מגלגל עיניים|face rolling eyes
+🙅|פנים פרצוף מחווה|face good gesture
+🙆|פנים פרצוף בסדר מחווה|face ok gesture
+🙇|אדם קידה|person bowing deeply
+🙋|אדם מרים אחד יד|happy person raising one hand
+🙌|אדם מרים ידיים חגיגה|person raising both hands celebration
+🙍|אדם|person frowning
+🙎|אדם זועף פנים פרצוף|person pouting face
+🙏|אדם מקופלות תודה תפילה ידיים תפילה תודה בקשה תפילה תודה בקשה|person folded hands
+🤍|לבן לב אהבה אהבה לב חברות אהבה לב חברות|heart
+🤎|חום לב אהבה|brown heart
+🤐|פה פנים פרצוף|zipper mouth face
+🤑|כסף פה פנים פרצוף|money mouth face
+🤒|פנים פרצוף מד חום|face thermometer
+🤓|חנון פנים פרצוף|nerd face
+🤔|חושב מחשבה פנים פרצוף|thinking face
+🤕|פנים פרצוף ראש פלסטר|face head bandage
+🤖|רובוט פנים פרצוף|robot face
+🤗|מחבק חיבוק פנים פרצוף|hugging face
+🤠|פנים פרצוף כובע|face cowboy hat
+🤡|ליצן פנים פרצוף|clown face
+🤢|פנים פרצוף|nauseated face
+🤤|פנים פרצוף|drooling face
+🤥|פנים פרצוף|lying face
+🤦|פנים פרצוף דקל כף יד|face palm
+🤧|פנים פרצוף|sneezing face
+🤨|פנים פרצוף אחד גבה מורם|face one eyebrow raised
+🤩|מגחך חיוך רחב פנים פרצוף כוכב עיניים|grinning face star eyes
+🤪|מגחך חיוך רחב פנים פרצוף אחד גדול קטן עין|grinning face one one eye
+🤫|פנים פרצוף אצבע סגור שפתיים|face finger covering closed lips
+🤬|פנים פרצוף סמלים פה|serious face symbols covering mouth
+🤭|מחייך חיוך פנים פרצוף עיניים יד פה|smiling face smiling eyes hand covering mouth
+🤮|פנים פרצוף פתוח פה|face open mouth vomiting
+🤯|פנים פרצוף ראש|shocked face exploding head
+🥰|מחייך חיוך פנים פרצוף עיניים שלוש לבבות אהבה|smiling face smiling eyes three hearts
+🥱|מפהק פנים פרצוף|yawning face
+🥲|מחייך חיוך פנים פרצוף|smiling face tear
+🥳|פנים פרצוף מסיבה כובע חג שמחה חגיגה סיום חג שמחה חגיגה סיום|face party horn party hat
+🥴|פנים פרצוף עיניים פה|face uneven eyes wavy mouth
+🥵|פנים פרצוף|overheated face
+🥶|פנים פרצוף|freezing face
+🥸|פנים פרצוף|disguised face
+🥹|פנים פרצוף דמעות|face holding back tears
+🥺|פנים פרצוף מתחנן עיניים|face pleading eyes
+🧐|פנים פרצוף עינית|face monocle
+🧡|תפוז כתום לב אהבה אהבה לב חברות אהבה לב חברות|orange heart
+🩵|אור כחול לב אהבה|blue heart
+🩶|אפור לב אהבה|grey heart
+🩷|ורוד לב אהבה|pink heart
+🫀|לב אהבה|anatomical heart
+🫠|נמס פנים פרצוף|melting face
+🫡|מצדיע פנים פרצוף|saluting face
+🫢|פנים פרצוף פתוח עיניים יד פה|face open eyes hand mouth
+🫣|פנים פרצוף מציץ עין|face peeking eye
+🫤|פנים פרצוף פה|face diagonal mouth
+🫥|פנים פרצוף|dotted line face
+🫨|פנים פרצוף|shaking face
+🫶|לב אהבה ידיים אהבה לבבות ידיים אהבה לבבות ידיים|heart hands
+#p|אנשים וידיים
+⛹️|אדם כדור|person ball
+✊|מורם אגרוף|raised fist
+✋|מורם יד|raised hand
+✌️|ניצחון יד|victory hand
+✍️|כתיבה כותב יד כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|writing hand
+🍗|רגל|poultry leg
+🏃|רץ|runner
+🏄|גולש|surfer
+🏊|שחיין|swimmer
+👀|עיניים|eyes
+👁️|עין|eye
+👂|אוזן|ear
+👃|אף|nose
+👅|לשון|tongue
+👊|אגרוף יד שלט|fisted hand
+👋|מנופף יד שלט|waving hand
+👌|בסדר יד שלט|ok hand
+👍|אגודל למעלה שלט|thumbs up
+👎|אגודל למטה שלט|thumbs down
+👏|מחיאות כפיים ידיים שלט|clapping hands
+👐|פתוח ידיים שלט|open hands
+👣|עקבות רגליים|footprints
+👤|חזה צללית|bust silhouette
+👥|צללית|busts silhouette
+👦|ילד|boy
+👧|ילדה|girl
+👨|גבר איש|man
+👩|אישה|woman
+👪|משפחה|family
+👫|גבר איש אישה ידיים|man woman holding hands
+👬|שניים ידיים|two men holding hands
+👭|שניים ידיים|two women holding hands
+👮|משטרה שוטר קצין|police officer
+👯|אישה|woman bunny ears
+👰|כלה|bride veil
+👱|אדם|person blond hair
+👲|גבר איש|man gua pi mao
+👳|גבר איש|man turban
+👴|קשיש מבוגר גבר איש|older man
+👵|קשיש מבוגר אישה|older woman
+👶|תינוק|baby
+👸|נסיכה|princess
+👼|תינוק מלאך|baby angel
+💁|מידע אדם|information desk person
+💂||guardsman
+💃|רקדנית|dancer
+💪|מפגין שריר|flexed biceps
+📿|תפילה חרוזים|prayer beads
+🕴️|גבר איש עסקים חליפה|man business suit levitating
+🕵️|בלש|sleuth spy
+🕺|גבר איש רוקד ריקוד|man dancing
+🖐️|מורם יד אצבעות|raised hand fingers splayed
+🖕|יד אצבע|reversed hand middle finger extended
+🖖|מורם יד טבעת אצבעות|raised hand part between middle ring fingers
+🗣️|מדבר ראש צללית|speaking head silhouette
+🗾|צללית|silhouette japan
+🚅|רכבת אף|high speed train bullet nose
+🚓|משטרה שוטר מכונית|police car
+🚔|משטרה שוטר מכונית|oncoming police car
+🚨|משטרה שוטר מסתובבים אור|police cars revolving
+🚴|רוכב אופניים|bicyclist
+🚵|הר רוכב אופניים|mountain bicyclist
+🚼|תינוק סמל|baby
+🤌|אצבעות|pinched fingers
+🤏|יד|pinching hand
+🤙|יד|call me hand
+🤚|מורם יד|raised back hand
+🤛|שמאלה אגרוף|left facing fist
+🤜|ימינה אגרוף|right facing fist
+🤝|לחיצת יד|handshake
+🤞|יד אינדקס אצבעות משוקלבות|hand index middle fingers crossed
+🤟|אהבה יד שלט|love you hand
+🤰|אישה|pregnant woman
+🤲|כפות ידיים למעלה|palms up together
+🤴|נסיך|prince
+🤵|גבר איש|man tuxedo
+🤷|כתיפיים|shrug
+🤸|אדם|person doing cartwheel
+🦲|אימוג'י|emoji component bald
+🦴|עצם|bone
+🦵|רגל|leg
+🦶|כף רגל|foot
+🦷|שן|tooth
+🦸|גיבור על|superhero
+🦹||supervillain
+🦻|אוזן|ear hearing aid
+🦿|רגל|mechanical leg
+🧍|אדם|standing person
+🧎|אדם|kneeling person
+🧏|אדם|deaf person
+🧑|מבוגר|adult
+🧒|ילד|child
+🧓|קשיש מבוגר|older adult
+🧔|אדם|bearded person
+🧕|אדם|person headscarf
+🧖|אדם|person steamy room
+🧗|אדם מטפס|person climbing
+🧘|אדם לוטוס תנוחה|person lotus position
+🧙|קוסם|mage
+🧚|פיה|fairy
+🧛|ערפד|vampire
+🧜||merperson
+🧝|שדון|elf
+🧞|ג'יני|genie
+🧟|זומבי|zombie
+🧠|מוח מוח חשיבה מחשבה מוח חשיבה מחשבה|brain
+🪭|יד|folding hand fan
+🫂|אנשים מחבק חיבוק|people hugging
+🫃|גבר איש|pregnant man
+🫄|אדם|pregnant person
+🫅|אדם כתר|person crown
+🫰|יד אינדקס אצבע משוקלבות|hand index finger thumb crossed
+🫱|ימינה יד|rightwards hand
+🫲|שמאלה יד|leftwards hand
+🫳|דקל כף יד למטה יד|palm down hand
+🫴|דקל כף יד למעלה יד|palm up hand
+🫷|שמאלה יד|leftwards pushing hand
+🫸|ימינה יד|rightwards pushing hand
+#a|חיות
+🍤|שרימפס|fried shrimp
+🎠|סוס|carousel horse
+🏇|סוס|horse racing
+🐀||rat
+🐁|עכבר|mouse
+🐂||ox
+🐃|מים|water buffalo
+🐄|פרה|cow
+🐅|נמר טיגריס|tiger
+🐆||leopard
+🐇|ארנב|rabbit
+🐈|חתול|cat
+🐉|דרקון|dragon
+🐊||crocodile
+🐋|לווייתן|whale
+🐌|חלזון|snail
+🐍|נחש|snake
+🐎|סוס|horse
+🐏|איל|ram
+🐐|עז|goat
+🐑|כבשה כבשה כבש כבשה כבש|sheep
+🐒|קוף|monkey
+🐓|תרנגול|rooster
+🐔|תרנגולת עוף|chicken
+🐕|כלב|dog
+🐖|חזיר|pig
+🐗|חזיר בר|boar
+🐘|פיל|elephant
+🐙|תמנון|octopus
+🐛|חרק|bug
+🐜|נמלה|ant
+🐝|דבורה|honeybee
+🐞|חיפושית|lady beetle
+🐟|דג|fish
+🐠|טרופי דג|tropical fish
+🐡||blowfish
+🐢|צב|turtle
+🐣|אפרוח|hatching chick
+🐤|תינוק אפרוח|baby chick
+🐥|תינוק אפרוח|front facing baby chick
+🐦|ציפור|bird
+🐧|פינגווין|penguin
+🐨|קואלה|koala
+🐩||poodle
+🐪|גמל|dromedary camel
+🐫|גמל|bactrian camel
+🐬|דולפין|dolphin
+🐭|עכבר פנים פרצוף|mouse face
+🐮|פרה פנים פרצוף|cow face
+🐯|נמר טיגריס פנים פרצוף|tiger face
+🐰|ארנב פנים פרצוף|rabbit face
+🐱|חתול פנים פרצוף|cat face
+🐲|דרקון פנים פרצוף|dragon face
+🐳|לווייתן|spouting whale
+🐴|סוס פנים פרצוף|horse face
+🐵|קוף פנים פרצוף|monkey face
+🐷|חזיר פנים פרצוף|pig face
+🐸|צפרדע פנים פרצוף|frog face
+🐹|אוגר פנים פרצוף|hamster face
+🐺|זאב פנים פרצוף|wolf face
+🐻|דוב פנים פרצוף|bear face
+🐼|פנדה פנים פרצוף|panda face
+🐽|חזיר אף|pig nose
+🐿️||chipmunk
+🕊️|יונה שלום יונה שלום|dove peace
+🕷️|עכביש|spider
+🕸️|עכביש קורי עכביש רשת|spider web
+🖱️|שלוש עכבר|three button mouse
+😹|חתול פנים פרצוף דמעות שמחה דמעות שמחה|cat face tears joy
+😼|חתול פנים פרצוף|cat face wry smile
+🙈|קוף|see evil monkey
+🙉|קוף|hear evil monkey
+🙊|קוף|speak evil monkey
+🦀|סרטן|crab
+🦁|אריה פנים פרצוף אריה לוויתן אריה לוויתן|lion face
+🦂|עקרב|scorpion
+🦃|תרנגול הודו|turkey
+🦄|חד קרן פנים פרצוף|unicorn face
+🦅|נשר|eagle
+🦆|ברווז|duck
+🦇|עטלף|bat
+🦈|כריש|shark
+🦉|ינשוף|owl
+🦊|שועל פנים פרצוף|fox face
+🦋|פרפר|butterfly
+🦌|צבי איל|deer
+🦍||gorilla
+🦎|לטאה|lizard
+🦏||rhinoceros
+🦐|שרימפס|shrimp
+🦑|דיו|squid
+🦒|ג'ירפה פנים פרצוף|giraffe face
+🦓|זברה פנים פרצוף|zebra face
+🦔||hedgehog
+🦕||sauropod
+🦘||kangaroo
+🦙||llama
+🦚|טווס|peacock
+🦛||hippopotamus
+🦜|תוכי|parrot
+🦝||raccoon
+🦞|לובסטר|lobster
+🦟||mosquito
+🦠||microbe
+🦡||badger
+🦢|ברבור|swan
+🦣||mammoth
+🦤|דודו|dodo
+🦥||sloth
+🦦||otter
+🦧||orangutan
+🦨||skunk
+🦩|פלמינגו|flamingo
+🦪||oyster
+🦫||beaver
+🦬||bison
+🦭||seal
+🦮|כלב|guide dog
+🧸|דובי דוב|teddy bear
+🪤|עכבר|mouse trap
+🪱||worm
+🪲|חיפושית|beetle
+🪳||cockroach
+🪼||jellyfish
+🪿||goose
+🫎||moose
+🫏|חמור|donkey
+#n|טבע ומזג אוויר
+☀️|שחור שמש|sun rays
+☁️|ענן ענן חלום|cloud
+☂️|מטרייה|umbrella
+☃️|איש שלג|snowman
+☄️||comet
+☔|מטרייה גשם|umbrella rain drops
+☘️||shamrock
+☪️|כוכב סהר|star crescent
+⛄|איש שלג שלג|snowman without snow
+⛅|שמש ענן|sun behind cloud
+⛈️|רעם סערה ענן גשם|thunder cloud rain
+⛰️|הר|mountain
+⛱️|מטרייה|umbrella ground
+❄️|פתית שלג|snowflake
+🌀||cyclone
+🌁|ערפל|foggy
+🌂|סגור מטרייה|closed umbrella
+🌃|לילה כוכבים|night stars
+🌈|קשת קשת קשת|rainbow
+🌊|מים גל נפנוף ים גל ים גל|water wave
+🌋|הר געש|volcano
+🌌||milky way
+🌍|כדור הארץ עולם גלובוס|earth globe europe africa
+🌎|כדור הארץ עולם גלובוס|earth globe americas
+🌏|כדור הארץ עולם גלובוס|earth globe asia australia
+🌐|גלובוס עולם|globe meridians
+🌑|חדש ירח לבנה סמל|new moon
+🌒|סהר ירח לבנה סמל|waxing crescent moon
+🌓|ראשון ירח לבנה סמל|first quarter moon
+🌔|ירח לבנה סמל|waxing gibbous moon
+🌕|ירח לבנה סמל|full moon
+🌖|ירח לבנה סמל|waning gibbous moon
+🌗|ירח לבנה סמל|last quarter moon
+🌘|סהר ירח לבנה סמל|waning crescent moon
+🌙|סהר ירח לבנה לילה חלום שינה ירח לילה חלום שינה ירח|crescent moon
+🌟|זוהר כוכב כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|glowing star
+🌠|נופל כוכב|shooting star
+🌡️|מד חום|thermometer
+🌤️|לבן שמש קטן ענן|sun cloud
+🌥️|לבן שמש ענן|sun behind cloud
+🌦️|לבן שמש ענן גשם|sun behind cloud rain
+🌧️|ענן גשם|cloud rain
+🌨️|ענן שלג|cloud snow
+🌩️|ענן ברק|cloud lightning
+🌪️|ענן טורנדו|cloud tornado
+🌫️|ערפל|fog
+🌱|שתיל נבט|seedling
+🌲|עץ ירוק עץ|evergreen tree
+🌳|עץ נשיר עץ עץ אילן ט"ו בשבט עץ אילן ט"ו בשבט|deciduous tree
+🌴|דקל כף יד עץ דקל לולב סוכות דקל לולב סוכות|palm tree
+🌵|קקטוס|cactus
+🌷|צבעוני פרח פרחים אביב פרח פרחים אביב|tulip
+🌸|דובדבן פריחת דובדבן פריחה פרח פרחים אביב פרח פרחים אביב|cherry blossom
+🌹|ורד שושנה ורד שושנה ורד שושנה|rose
+🌺|היביסקוס פרח פרחים אביב פרח פרחים אביב|hibiscus
+🌻|חמנייה פרח פרחים אביב פרח פרחים אביב|sunflower
+🌼|פריחה|blossom
+🌿|עשב תיבול הדס ערבה לולב הדס ערבה לולב|herb
+🍀|ארבע עלה תלתן|four leaf clover
+🍁|אדר עלה סתיו שלכת סתיו שלכת|maple leaf
+🍂|שלכת נשר עלה סתיו שלכת סתיו שלכת|fallen leaf
+🍃|עלה רוח|leaf fluttering wind
+🍄|פטרייה|mushroom
+🎄|חג המולד עץ|christmas tree
+🎋|עץ|tanabata tree
+🎐|רוח|wind chime
+🎑|ירח לבנה|moon viewing ceremony
+🎴|פרח משחק מנגן קלפים|flower playing cards
+🏔️|שלג הר|snow capped mountain
+🏖️|חוף ים מטרייה|beach umbrella
+🏜️|מדבר|desert
+🏝️|מדבר אי|desert island
+🏵️||rosette
+💎|אבן חן אבן|gem stone
+💐|זר פרחים|bouquet
+💧|טיפה|droplet
+💮|לבן פרח|flower
+🔥|אש להבה אש להבה תשוקה אש להבה תשוקה|fire
+🚾|מים|water closet
+🤽|מים|water polo
+🥀|פרח ורד שושנה ורד שושנה|wilted flower
+🥌|קרלינג אבן|curling stone
+🧯|אש להבה|fire extinguisher
+🪨|סלע|rock
+🪴|עציץ צמח|potted plant
+🪵|עץ|wood
+🪷|לוטוס|lotus
+🪹||empty nest
+🪻||hyacinth
+#e|אוכל ושתייה
+☕|חם משקה קפה תה כתיבה בוקר קפה תה כתיבה בוקר|hot beverage
+🌭|חם כלב|hot dog
+🌮|טאקו|taco
+🌯|בוריטו|burrito
+🌰|ערמון|chestnut
+🌶️|חם פלפל|hot pepper
+🌽|אוזן תירס|ear maize
+🌾|אוזן אורז שיבולים קציר שבועות שיבולים קציר שבועות|ear rice
+🍅|עגבנייה|tomato
+🍇|ענבים ענבים גפן יין ענבים גפן יין|grapes
+🍈|מלון|melon
+🍉|אבטיח|watermelon
+🍊|מנדרינה|tangerine
+🍋|לימון אתרוג סוכות אתרוג סוכות|lemon
+🍌|בננה|banana
+🍍|אננס|pineapple
+🍎|אדום תפוח ראש השנה דבש תפוח ראש השנה דבש תפוח|red apple
+🍏|ירוק תפוח|green apple
+🍐|אגס|pear
+🍑|אפרסק|peach
+🍒|דובדבנים|cherries
+🍓|תות|strawberry
+🍔|המבורגר|hamburger
+🍕|פיצה|slice pizza
+🍖|בשר עצם|meat bone
+🍘|אורז|rice cracker
+🍙|אורז כדור|rice ball
+🍚|אורז|cooked rice
+🍛|קארי אורז|curry rice
+🍜|מהביל קערה|steaming bowl
+🍝|ספגטי|spaghetti
+🍞|לחם|bread
+🍟|צ'יפס|french fries
+🍠|תפוח אדמה|roasted sweet potato
+🍡||dango
+🍢||oden
+🍣|סושי|sushi
+🍥|דג עוגה|fish cake swirl design
+🍦|קרח גלידה קרם|soft ice cream
+🍧|קרח גלידה|shaved ice
+🍨|קרח גלידה קרם|ice cream
+🍩|סופגנייה|doughnut
+🍪|עוגייה|cookie
+🍫|שוקולד עמודות|chocolate bar
+🍬|ממתק|candy
+🍭|סוכריה על מקל|lollipop
+🍮||custard
+🍯|דבש סיר ראש השנה דבש תפוח ראש השנה דבש תפוח|honey pot
+🍰||shortcake
+🍱||bento box
+🍲|סיר אוכל|pot food
+🍳|בישול|cooking
+🍴|מזלג סכין|fork knife
+🍵|כוס תה קפה תה כתיבה בוקר קפה תה כתיבה בוקר|teacup without handle
+🍶|בקבוק|sake bottle cup
+🍷|יין כוס קידוש יין שבת לחיים קידוש יין שבת לחיים|wine glass
+🍸|קוקטייל כוס|cocktail glass
+🍹|טרופי שתייה|tropical drink
+🍺|בירה ספל|beer mug
+🍻|מצלצל לחיים בירה ספלים|clinking beer mugs
+🍼|תינוק בקבוק|baby bottle
+🍽️|מזלג סכין צלחת|fork knife plate
+🍾|בקבוק פקק|bottle popping cork
+🍿|פופקורן|popcorn
+🎂|יום הולדת עוגה|birthday cake
+🗡️|פגיון סכין|dagger knife
+🥂|מצלצל לחיים משקפיים קידוש יין שבת לחיים קידוש יין שבת לחיים|clinking glasses
+🥃|כוס|tumbler glass
+🥄|כף|spoon
+🥐|קרואסון|croissant
+🥑|אבוקדו|avocado
+🥒|מלפפון|cucumber
+🥓|בייקון|bacon
+🥔|תפוח אדמה|potato
+🥕|גזר|carrot
+🥖|לחם חלה שבת לחם חלה שבת לחם|baguette bread
+🥗|ירוק סלט|green salad
+🥙||stuffed flatbread
+🥚|ביצה|egg
+🥛|כוס חלב|glass milk
+🥜|בוטנים|peanuts
+🥝|קיווי|kiwifruit
+🥞|פנקייק|pancakes
+🥟||dumpling
+🥠|עוגייה|fortune cookie
+🥡||takeout box
+🥢|מקלות אכילה|chopsticks
+🥣|קערה כף|bowl spoon
+🥥|קוקוס|coconut
+🥦|ברוקולי|broccoli
+🥧|פאי|pie
+🥨|בייגלה|pretzel
+🥩|בשר|cut meat
+🥪|כריך|sandwich
+🥭|מנגו|mango
+🥮|ירח לבנה עוגה|moon cake
+🥯|בייגל|bagel
+🧀|גבינה|cheese wedge
+🧁|קאפקייק|cupcake
+🧂||salt shaker
+🧃|משקה|beverage box
+🧄|שום|garlic
+🧅|בצל|onion
+🧆|פלאפל|falafel
+🧇|וופל|waffle
+🧈||butter
+🧉|שתייה|mate drink
+🧋|בועה תה|bubble tea
+🧴|בקבוק|lotion bottle
+🪺||nest eggs
+🫐|אוכמניות|blueberries
+🫑|פעמון פלפל|bell pepper
+🫒|זית זית שמן זית שמן|olive
+🫓||flatbread
+🫔||tamale
+🫕||fondue
+🫖|קנקן תה|teapot
+🫗||pouring liquid
+🫘||beans
+🫙||jar
+🫚||ginger root
+🫛||pea pod
+#t|מקומות ונסיעות
+♿|סמל|wheelchair
+⚓|עוגן עוגן עוגן|anchor
+⛩️|מקדש|shinto shrine
+⛪|כנסייה|church
+⛲|מזרקה נובע|fountain
+⛴️||ferry
+⛵|סירת מפרש|sailboat
+⛺|אוהל|tent
+⛽|דלק משאבה|fuel pump
+✈️|מטוס|airplane
+🌄|זריחה הרים זריחה שקיעה זריחה שקיעה|sunrise mountains
+🌅|זריחה זריחה שקיעה זריחה שקיעה|sunrise
+🌆|עיר בין ערביים|cityscape dusk
+🌇|שקיעה בניינים זריחה שקיעה זריחה שקיעה|sunset buildings
+🌉|גשר לילה|bridge night
+🎒|בית ספר ילקוט|school satchel
+🎪|אוהל|circus tent
+🏍️|אופנוע|racing motorcycle
+🏎️|מכונית|racing car
+🏕️|קמפינג|camping
+🏗️|בניין בנייה|building construction
+🏘️|בית בניינים|house buildings
+🏙️|עיר|cityscape
+🏚️|בית בניין|derelict house building
+🏛️|בניין עמודים היסטוריה|classical building
+🏟️|אצטדיון|stadium
+🏠|בית בניין בית משפחה בית משפחה|house building
+🏡|בית|house garden
+🏢|משרד בניין|office building
+🏣|משרד|japanese post office
+🏤|משרד|european post office
+🏥|בית חולים|hospital
+🏦|בנק|bank
+🏨|מלון|hotel
+🏩|אהבה מלון|love hotel
+🏪||convenience store
+🏫|בית ספר|school
+🏬||department store
+🏭|מפעל|factory
+🏯|טירה|japanese castle
+🏰|טירה טירה פנטזיה אגדה סיפור טירה פנטזיה אגדה סיפור|european castle
+👷|בנייה עובד|construction worker
+💌|אהבה אות מכתב דואר מעטפה מכתב דואר מעטפה|love letter
+💒||wedding
+🕋|כעבה|kaaba
+🕌|מסגד|mosque
+🕍|בית כנסת בית כנסת בית מדרש בית כנסת בית מדרש|synagogue
+🖋️|שמאלה מזרקה נובע עט כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|lower left fountain pen
+🗻||mount fuji
+🗼|מגדל|tokyo tower
+🗽|פסל חירות|statue liberty
+🗿||moyai
+🚀|רקטה|rocket
+🚁|מסוק|helicopter
+🚂|קטר|steam locomotive
+🚃|מסילה מכונית|railway car
+🚄|רכבת|high speed train
+🚆|רכבת|train
+🚇|מטרו|metro
+🚉||station
+🚊|חשמלית|tram
+🚋|חשמלית מכונית|tram car
+🚌|אוטובוס|bus
+🚍|אוטובוס|oncoming bus
+🚎||trolleybus
+🚏|אוטובוס עצור|bus stop
+🚐||minibus
+🚑|אמבולנס|ambulance
+🚒|אש להבה מנוע|fire engine
+🚕|מונית|taxi
+🚖|מונית|oncoming taxi
+🚗|מכונית|automobile
+🚘|מכונית|oncoming automobile
+🚚|משאית|delivery truck
+🚛||articulated lorry
+🚜|טרקטור|tractor
+🚝||monorail
+🚞|הר מסילה|mountain railway
+🚟|מסילה|suspension railway
+🚠|הר|mountain cableway
+🚡||aerial tramway
+🚢|ספינה|ship
+🚣|סירת משוטים|rowboat
+🚤||speedboat
+🚥|תנועה אור|horizontal traffic
+🚦|תנועה אור|vertical traffic
+🚧|בנייה שלט|construction
+🚲|אופניים|bicycle
+🚳||bicycles
+🚶||pedestrian
+🚷||pedestrians
+🚸||children crossing
+🚻||restroom
+🚽||toilet
+🛂|דרכון בקרה|passport control
+🛃||customs
+🛄||baggage claim
+🛅|שמאלה מזוודה|left luggage
+🛕|מקדש|hindu temple
+🛖||hut
+🛗||elevator
+🛝||playground slide
+🛟|טבעת|ring buoy
+🛣️||motorway
+🛤️|מסילה|railway track
+🛥️|סירה|motor boat
+🛩️|קטן מטוס|airplane
+🛫|מטוס|airplane departure
+🛬|מטוס|airplane arriving
+🛳️|ספינה|passenger ship
+🛴|קורקינט|scooter
+🛵|קורקינט|motor scooter
+🛶||canoe
+🛷|מזחלת|sled
+🛸|עף צלחת מעופפת|flying saucer
+🛹|סקייטבורד|skateboard
+🛻|משאית|pickup truck
+🦼||motorized wheelchair
+🦽||manual wheelchair
+🧳|מזוודה|luggage
+#c|פעילויות וחגיגות
+♟️|שחור שחמט רגלי|chess pawn
+⚽|כדורגל כדור|soccer ball
+⚾|בייסבול|baseball
+⛷️|גולש סקי|skier
+⛸️|קרח גלידה החלקה|ice skate
+🀄|מהג'ונג אדום דרקון|mahjong tile red dragon
+🃏|משחק מנגן כרטיס שחור ג'וקר|playing card joker
+🎀|סרט|ribbon
+🎁|עטוף מתנה|wrapped present
+🎅|חג המולד|father christmas
+🎆|זיקוקים|fireworks
+🎇|זיקוק אלפרשט|firework sparkler
+🎈|בלון|balloon
+🎉|מסיבה קונפטי חג שמחה חגיגה סיום חג שמחה חגיגה סיום|party popper
+🎊|קונפטי כדור חג שמחה חגיגה סיום חג שמחה חגיגה סיום|confetti ball
+🎌|משוקלבות דגלים|crossed flags
+🎍|קישוט|pine decoration
+🎏||carp streamer
+🎓|סיום לימודים כובע סיום לימודים תואר סיום לימודים תואר|graduation cap
+🎖️|מדליה|military medal
+🎗️|סרט|reminder ribbon
+🎙️|אולפן מיקרופון שירה זמרת פודקאסט ספוקן וורד הקראה שיר|studio microphone
+🎟️|כרטיסים|admission tickets
+🎡|גלגל|ferris wheel
+🎢||roller coaster
+🎣|דיג דג|fishing pole fish
+🎤|מיקרופון שירה זמרת פודקאסט ספוקן וורד הקראה שיר שירה זמרת פודקאסט ספוקן וורד הקראה שיר|microphone
+🎧|אוזניות|headphone
+🎨|אמן אמנית אמנות ציור צבע יצירה אמנות ציור צבע יצירה|artist palette
+🎫|כרטיס|ticket
+🎬|סרט קולנוע סרט קולנוע|clapper board
+🎭|אמנויות תיאטרון דרמה מחזה הצגה תיאטרון דרמה מחזה הצגה|performing arts
+🎮|וידאו משחק|video game
+🎲|משחק קובייה|game die
+🎳|באולינג|bowling
+🎵|מוזיקלי תו פתק שיר שירים מנגינה שיר שירים מנגינה|musical note
+🎶|מוזיקלי תווים שיר שירים מנגינה שיר שירים מנגינה|multiple musical notes
+🎷|סקסופון|saxophone
+🎸|גיטרה|guitar
+🎹|מוזיקלי מקלדת|musical keyboard
+🎺|חצוצרה|trumpet
+🎻|כינור|violin
+🎼|מוזיקלי פרטיטורה שיר שירים מנגינה שיר שירים מנגינה|musical score
+🎽|רץ ריצה חולצה|running shirt sash
+🎾|טניס כדור|tennis racquet ball
+🎿|סקי מגף|ski ski boot
+🏀|כדורסל|basketball hoop
+🏂|סנובורד|snowboarder
+🏅|ספורט מדליה|sports medal
+🏆|גביע|trophy
+🏈|פוטבול כדורגל|american football
+🏉|רוגבי פוטבול כדורגל|rugby football
+🏌️|גולפר|golfer
+🏏|עטלף כדור|cricket bat ball
+🏐|כדורעף|volleyball
+🏑|הוקי כדור|field hockey stick ball
+🏒|קרח גלידה הוקי|ice hockey stick puck
+🏓|טניס כדור|table tennis paddle ball
+🏸|בדמינטון|badminton racquet shuttlecock
+👕|חולצה|shirt
+📹|וידאו מצלמה|video camera
+🔮|קריסטל כדור קסם עתיד פנטזיה קסם עתיד פנטזיה|crystal ball
+🛢️|תוף|oil drum
+🛼|החלקה|roller skate
+🤶|חג המולד|mother christmas
+🥁|תוף|drum drumsticks
+🥅||goal net
+🥇|ראשון מקום מדליה|first place medal
+🥈|שני מקום מדליה|second place medal
+🥉|שלישי מקום מדליה|third place medal
+🥊|אגרוף כפפה|boxing glove
+🥋|לחימה אמנויות|martial arts uniform
+🥍|כדור|lacrosse stick ball
+🥎|סופטבול|softball
+🦗||cricket
+🧧|אדום מתנה מעטפה|red gift envelope
+🧩|פאזל|jigsaw puzzle piece
+🧶|כדור|ball yarn
+🪁|עפיפון|kite
+🪂||parachute
+🪃||boomerang
+🪄|קסם שרביט שרביט קסם שרביט קסם|magic wand
+🪅|פיניאטה|pinata
+🪇||maracas
+🪈|חליל|flute
+🪕|בנג'ו|banjo
+🪗|אקורדיון|accordion
+🪘|תוף|long drum
+🪩|כדור|mirror ball
+#o|חפצים
+⌚|שעון יד|watch
+⌛|שעון חול|hourglass
+⌨️|מקלדת|keyboard
+⏰|שעון מעורר שעון|alarm clock
+⏱️|סטופר|stopwatch
+⏲️|טיימר שעון|timer clock
+⏳|שעון חול|hourglass flowing sand
+✂️|שחור מספריים|scissors
+✉️|מעטפה מכתב דואר מעטפה|envelope
+✏️|עיפרון כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|pencil
+✒️|שחור ציפורן עט כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|nib
+🍆||aubergine
+🎃|פנס|jack lantern
+🎎||japanese dolls
+🎚️|רמה מחוון|level slider
+🎛️|בקרה כפתורים|control knobs
+🎞️|סרט סרט קולנוע|film frames
+🎥|מצלמה|movie camera
+🎦||cinema
+🎩|עליון כובע|top hat
+🎯|ישיר פגיעה|direct hit
+🎰||slot machine
+🎱||billiards
+🏋️||weight lifter
+🏞️|פארק גן|national park
+🏧||automated teller machine
+🏮|פנס|izakaya lantern
+🏷️|תווית|label
+🏺||amphora
+🐚|ספירלה צדף קונכייה|spiral shell
+🐶|כלב פנים פרצוף|dog face
+🐾|כפה עקבות|paw prints
+👄|פה|mouth
+👆|לבן למעלה מצביע אינדקס|up pointing backhand index
+👇|לבן למטה מצביע אינדקס|down pointing backhand index
+👈|לבן שמאלה מצביע אינדקס|left pointing backhand index
+👉|לבן ימינה מצביע אינדקס|right pointing backhand index
+👑|כתר כתר מלכה מלכות כתר מלכה מלכות|crown
+👒|כובע|womans hat
+👓|משקפיים|eyeglasses
+👔|עניבה|necktie
+👖|ג'ינס|jeans
+👗|שמלה|dress
+👘|קימונו|kimono
+👙||bikini
+👚||womans clothes
+👛|ארנק|purse
+👜|תיק יד|handbag
+👝||pouch
+👞|נעל|mans shoe
+👟|נעל|athletic shoe
+👠|נעל|high heeled shoe
+👡|סנדל|womans sandal
+👢||womans boots
+💄|שפתון|lipstick
+💅|ציפורן לק|nail polish
+💇||haircut
+💈||barber pole
+💉|מזרק|syringe
+💊|גלולה|pill
+💍|טבעת|ring
+💟|לב אהבה קישוט|heart decoration
+💣|פצצה|bomb
+💤|ישן שינה סמל|sleeping
+💨|סמל|dash
+💰|כסף שק תיק|money bag
+💱||currency exchange
+💳|אשראי כרטיס|credit card
+💴|שטר ין שלט|banknote yen
+💵|שטר דולר שלט|banknote dollar
+💶|שטר יורו שלט|banknote euro
+💷|שטר לירה שלט|banknote pound
+💸|כסף|money wings
+💺||seat
+💻|מחשב|personal computer
+💼|תיק מסמכים|briefcase
+💽||minidisc
+💾|תקליטון דיסק|floppy disk
+💿|אופטי|optical disc
+📀|דיסק|dvd
+📁|קובץ תיקייה|file folder
+📂|פתוח קובץ תיקייה|open file folder
+📃|עמוד דף|page curl
+📄|עמוד דף למעלה|page facing up
+📅|לוח שנה|calendar
+📆|לוח שנה|tear off calendar
+📇|כרטיס אינדקס|card index
+📋|לוח כתיבה רשימה פתקים תיעוד רשימה פתקים תיעוד|clipboard
+📌|נעץ|pushpin
+📍|נעץ|round pushpin
+📎|אטב נייר|paperclip
+📏|ישר סרגל סרגל מדידה סרגל מדידה|straight ruler
+📐|משולש סרגל סרגל מדידה סרגל מדידה|triangular ruler
+📑|סימנייה|bookmark tabs
+📒|פנקס מחברת יומן פנקס כתיבה מחברת יומן פנקס כתיבה|ledger
+📓|מחברת מחברת יומן פנקס כתיבה מחברת יומן פנקס כתיבה|notebook
+📔|מחברת מעוטר כריכה מחברת יומן פנקס כתיבה מחברת יומן פנקס כתיבה|notebook decorative cover
+📕|סגור ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|closed book
+📖|פתוח ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|open book
+📗|ירוק ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|green book
+📘|כחול ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|blue book
+📙|תפוז כתום ספר ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|orange book
+📚|ספרים ספר ספרים קריאה ספרייה סיפור ספרות לימוד ספר ספרים קריאה ספרייה סיפור ספרות לימוד|books
+📛||name badge
+📜|מגילה גלילה מגילה ספר תורה קלף כתב יד מגילה ספר תורה קלף כתב יד|scroll
+📝|פתק תזכיר רשימה כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|memo
+📞|טלפון שפופרת|telephone receiver
+📟|זימונית|pager
+📠|פקס|fax machine
+📢|רמקול|public address loudspeaker
+📣|מגפון|cheering megaphone
+📤|יוצא|outbox tray
+📥|נכנס|inbox tray
+📦|חבילה|package
+📧|דואר סמל|mail
+📨|מעטפה מכתב דואר מעטפה מכתב דואר מעטפה|incoming envelope
+📮|מכתב דואר מעטפה מכתב דואר מעטפה|postbox
+📯||postal horn
+📰|עיתון|newspaper
+📱|נייד טלפון|mobile phone
+📴|נייד טלפון|mobile phone off
+📵|נייד|mobile phones
+📷|מצלמה צילום תמונה צילום תמונה|camera
+📸|מצלמה פלאש|camera flash
+📺|טלוויזיה|television
+📻|רדיו|radio
+📼|קלטת|videocassette
+📽️|סרט מקרן|film projector
+🔁|ימינה שמאלה פתוח עיגול חצים|clockwise rightwards leftwards open circle arrows
+🔂|ימינה שמאלה פתוח עיגול חצים אחד|clockwise rightwards leftwards open circle arrows circled one overlay
+🔃|למטה למעלה פתוח עיגול חצים|clockwise downwards upwards open circle arrows
+🔄|למטה למעלה פתוח עיגול חצים|anticlockwise downwards upwards open circle arrows
+🔇|רמקול|speaker cancellation stroke
+🔈|רמקול|speaker
+🔉|רמקול אחד צליל גל נפנוף|speaker one sound wave
+🔊|רמקול שלוש צליל גלים|speaker three sound waves
+🕐|שעון פנים פרצוף אחד בשעה|clock face one oclock
+🕑|שעון פנים פרצוף שניים בשעה|clock face two oclock
+🕒|שעון פנים פרצוף שלוש בשעה|clock face three oclock
+🕓|שעון פנים פרצוף ארבע בשעה|clock face four oclock
+🕔|שעון פנים פרצוף חמש בשעה|clock face five oclock
+🕕|שעון פנים פרצוף שש בשעה|clock face six oclock
+🕖|שעון פנים פרצוף שבע בשעה|clock face seven oclock
+🕗|שעון פנים פרצוף שמונה בשעה|clock face eight oclock
+🕘|שעון פנים פרצוף תשע בשעה|clock face nine oclock
+🕙|שעון פנים פרצוף עשר בשעה|clock face ten oclock
+🕚|שעון פנים פרצוף בשעה|clock face eleven oclock
+🕛|שעון פנים פרצוף בשעה|clock face twelve oclock
+🕜|שעון פנים פרצוף אחד|clock face one thirty
+🕝|שעון פנים פרצוף שניים|clock face two thirty
+🕞|שעון פנים פרצוף שלוש|clock face three thirty
+🕟|שעון פנים פרצוף ארבע|clock face four thirty
+🕠|שעון פנים פרצוף חמש|clock face five thirty
+🕡|שעון פנים פרצוף שש|clock face six thirty
+🕢|שעון פנים פרצוף שבע|clock face seven thirty
+🕣|שעון פנים פרצוף שמונה|clock face eight thirty
+🕤|שעון פנים פרצוף תשע|clock face nine thirty
+🕥|שעון פנים פרצוף עשר|clock face ten thirty
+🕦|שעון פנים פרצוף|clock face eleven thirty
+🕧|שעון פנים פרצוף|clock face twelve thirty
+🕯️|נר נר נשמה שבת חג אור|candle
+🕰️|שעון|mantelpiece clock
+🕳️||hole
+🕶️|משקפי שמש|dark sunglasses
+🕹️||joystick
+🖇️||linked paperclips
+🖊️|שמאלה עט כדורי עט כתיבה לכתוב כותבת עט עיפרון קולמוס יצירה סופרת|lower left ballpoint pen
+🖌️|שמאלה מכחול|lower left paintbrush
+🖍️|שמאלה צבעי פנדה צבע|lower left crayon
+🖥️|שולחן עבודה מחשב|desktop computer
+🖨️|מדפסת|printer
+🖲️||trackball
+🖼️|תמונה ציור|frame picture
+🗂️|כרטיס אינדקס מפרידים|card index dividers
+🗃️|כרטיס קובץ|card file box
+🗄️|קובץ ארון|file cabinet
+🗑️|פח|wastebasket
+🗒️|ספירלה תו פתק רשימה פתקים תיעוד|spiral note pad
+🗓️|ספירלה לוח שנה|spiral calendar pad
+🗜️||compression
+🗝️|מפתח מפתח סוד תעלומה|old key
+🗞️|למעלה עיתון|rolled up newspaper
+🗺️|עולם מפה מפה מסע הרפתקה|world map
+🚈|אור|rail
+🚙||recreational vehicle
+🚪||door
+🚬|סמל|smoking
+🚭|סמל|smoking
+🚮|מקום סמל|put litter its place
+🚯|סמל|do litter
+🚹|סמל|mens
+🚺|סמל|womens
+🚿||shower
+🛀|אמבטיה|bath
+🛁||bathtub
+🛋️|מנורה|couch lamp
+🛌|ישן שינה|sleeping accommodation
+🛍️||shopping bags
+🛎️|פעמון|bellhop bell
+🛏️||bed
+🛐|מקום|place worship
+🛑|שלט|octagonal
+🛒||shopping trolley
+🛜||wireless
+🛠️|פטיש מפתח ברגים|hammer wrench
+🛡️|מגן|shield
+🛰️|לוויין|satellite
+🛺||auto rickshaw
+🤘|שלט קרניים|horns
+🤣|מגלגל צוחק צחוק|rolling floor laughing
+🤱||breast feeding
+🤳||selfie
+🤹||juggling
+🤺||fencer
+🤼||wrestlers
+🤾||handball
+🤿|מסכה|diving mask
+🥏|עף|flying disc
+🥘|אוכל|shallow pan food
+🥤||cup straw
+🥫|אוכל|canned food
+🥬|ירוק|leafy green
+🥷|נינג'ה|ninja
+🥻||sari
+🥼|מעיל|lab coat
+🥽||goggles
+🥾|מגף|hiking boot
+🥿|נעל|flat shoe
+🦖||rex
+🦯||probing cane
+🦰|אימוג'י אדום|emoji component red hair
+🦳|אימוג'י לבן|emoji component hair
+🦺||safety vest
+🦾||mechanical arm
+🧊|קרח גלידה|ice cube
+🧌||troll
+🧢|כובע|billed cap
+🧣|צעיף|scarf
+🧤|כפפות|gloves
+🧥|מעיל|coat
+🧦|גרביים|socks
+🧨||firecracker
+🧪|מבחן מבחנה|test tube
+🧫|פטרי צלחת|petri dish
+🧭|מצפן מצפן הרפתקה כיוון מצפן הרפתקה כיוון|compass
+🧮||abacus
+🧰|ארגז כלים|toolbox
+🧱|לבנה|brick
+🧲|מגנט|magnet
+🧵|חוט תפירה חוט תפירה|spool thread
+🧷||safety pin
+🧹||broom
+🧺||basket
+🧻|נייר|roll paper
+🧼|עמודות|bar soap
+🧽||sponge
+🧾||receipt
+🧿|עין הרע קמיע עין הרע חמסה עין הרע חמסה|nazar amulet
+🩰||ballet shoes
+🩱|אחד|one piece swimsuit
+🩲||briefs
+🩳||shorts
+🩴|סנדל|thong sandal
+🩸|טיפה|drop blood
+🩹|פלסטר|adhesive bandage
+🩺|סטטוסקופ|stethoscope
+🩻|איקס|ray
+🩼||crutch
+🪀||yo yo
+🪆||nesting dolls
+🪐||ringed planet
+🪑||chair
+🪒||razor
+🪓|גרזן|axe
+🪔|מנורה|diya lamp
+🪖||military helmet
+🪙|מטבע|coin
+🪚|מסור|carpentry saw
+🪛|מברג|screwdriver
+🪜|סולם|ladder
+🪝||hook
+🪞||mirror
+🪟||window
+🪠||plunger
+🪡||sewing needle
+🪢||knot
+🪣||bucket
+🪥||toothbrush
+🪦||headstone
+🪧||placard
+🪪|כרטיס|identification card
+🪫|סוללה|low battery
+🪬|חמסה חמסה חמסה|hamsa
+🪮|מכוש|hair pick
+🪯||khanda
+🪰||fly
+🪶|נוצה נוצה קולמוס כתיבה השראה נוצה קולמוס כתיבה השראה|feather
+🪸||coral
+🪽||wing
+🫁||lungs
+🫦||biting lip
+🫧||bubbles
+🫵|אינדקס מצביע|index pointing viewer
+#s|סמלים
+‼️|קריאה סימן|double exclamation
+⁉️|קריאה שאלה סימן|exclamation question
+™️|סימן שלט|trade
+ℹ️|מידע מקור|information source
+↔️|שמאלה ימינה חץ|left right arrow
+↕️|למעלה למטה חץ|up down arrow
+↖️|חץ|north west arrow
+↗️|חץ|north east arrow
+↘️|חץ|south east arrow
+↙️|חץ|south west arrow
+↩️|שמאלה חץ|leftwards arrow hook
+↪️|ימינה חץ|rightwards arrow hook
+⏏️|סמל|eject
+⏩|שחור ימינה מצביע משולש|right pointing double triangle
+⏪|שחור שמאלה מצביע משולש|left pointing double triangle
+⏫|שחור למעלה מצביע משולש|up pointing double triangle
+⏬|שחור למטה מצביע משולש|down pointing double triangle
+⏭️|שחור ימינה מצביע משולש עמודות|right pointing double triangle vertical bar
+⏮️|שחור שמאלה מצביע משולש עמודות|left pointing double triangle vertical bar
+⏯️|שחור ימינה מצביע משולש עמודות|right pointing triangle double vertical bar
+⏸️|עמודות|double vertical bar
+⏹️|שחור ריבוע עצור|square stop
+⏺️|שחור עיגול|circle record
+Ⓜ️|לטיני אות|circled latin capital letter
+▪️|שחור קטן ריבוע|square
+▫️|לבן קטן ריבוע|square
+▶️|שחור ימינה מצביע משולש|right pointing triangle
+◀️|שחור שמאלה מצביע משולש|left pointing triangle
+◻️|לבן בינוני ריבוע|square
+◼️|שחור בינוני ריבוע|square
+◽|לבן בינוני קטן ריבוע|square
+◾|שחור בינוני קטן ריבוע|square
+☎️|שחור טלפון|telephone
+☑️|וי סימון|ballot box check
+☝️|לבן למעלה מצביע אינדקס|up pointing index
+☢️|שלט|radioactive
+☣️|שלט|biohazard
+☦️|אורתודוקסי צלב איקס|orthodox cross
+☮️|שלום סמל|peace
+☯️|יין יאנג|yin yang
+☸️|גלגל דהרמה|wheel dharma
+♀️|שלט|female
+♂️|שלט|male
+♈|טלה|aries
+♉|שור|taurus
+♊|תאומים|gemini
+♋|סרטן|cancer
+♌|אריה|leo
+♍|בתולה|virgo
+♎|מאזניים|libra
+♏|עקרב|scorpius
+♐|קשת|sagittarius
+♑|גדי|capricorn
+♒|דלי|aquarius
+♓|דגים|pisces
+♠️|שחור חליפה|spade suit
+♣️|שחור חליפה|club suit
+♥️|שחור לב אהבה חליפה|heart suit
+♦️|שחור יהלום מעוין חליפה|diamond suit
+♨️|חם|hot springs
+♻️|שחור מיחזור סמל|universal recycling
+♾️|נייר שלט|permanent paper
+⚒️|פטיש מכוש|hammer pick
+⚔️|משוקלבות חרבות|crossed swords
+⚕️||staff aesculapius
+⚖️||scales
+⚗️|מזקקה|alembic
+⚙️|גלגל שיניים הגדרות|gear
+⚛️|אטום סמל|atom
+⚜️||fleur de lis
+⚠️|אזהרה שלט|warning
+⚡|שלט|high voltage
+⚧️|שלט|male stroke male female
+⚪|בינוני לבן עיגול|circle
+⚫|בינוני שחור עיגול|circle
+⚰️||coffin
+⚱️||funeral urn
+⛎|נחש|ophiuchus
+⛏️|מכוש|pick
+⛑️|לבן צלב איקס|helmet cross
+⛓️|שרשראות|chains
+⛔||entry
+⛳|דגל|flag hole
+✅|לבן וי סימון סימן|check
+✔️|וי סימון סימן|check
+✖️|כפל איקס|multiplication
+✝️|לטיני צלב איקס|latin cross
+✡️|כוכב דוד מגן דוד יהדות|star david
+✨|נצנוצים ניצוצות קסם כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|sparkles
+✳️|שמונה|eight spoked asterisk
+✴️|שמונה שחור כוכב|eight pointed star
+❇️|ניצוץ|sparkle
+❌|צלב איקס סימן|cross
+❎|צלב איקס סימן|negative squared cross
+❓|שחור שאלה סימן קישוט|question ornament
+❔|לבן שאלה סימן קישוט|question ornament
+❕|לבן קריאה סימן קישוט|exclamation ornament
+❗|קריאה סימן סמל|exclamation
+❣️|לב אהבה קריאה סימן קישוט|heart exclamation ornament
+➕|פלוס שלט|plus
+➖|מינוס שלט|minus
+➗|חילוק שלט|division
+➡️|שחור ימינה חץ|rightwards arrow
+➰||curly loop
+➿||double curly loop
+⤴️|חץ מצביע ימינה למעלה|arrow pointing rightwards then curving upwards
+⤵️|חץ מצביע ימינה למטה|arrow pointing rightwards then curving downwards
+⬅️|שמאלה שחור חץ|leftwards arrow
+⬆️|למעלה שחור חץ|upwards arrow
+⬇️|למטה שחור חץ|downwards arrow
+⬛|שחור גדול ריבוע|square
+⬜|לבן גדול ריבוע|square
+⭐|לבן בינוני כוכב כוכב ניצוץ זוהר בהיר כוכב ניצוץ זוהר בהיר|star
+⭕|גדול עיגול|circle
+〰️||wavy dash
+〽️|סימן|part alternation
+㊗️||circled congratulation
+㊙️||circled secret
+🅰️|לטיני אות|negative squared latin capital letter
+🅱️|לטיני אות|negative squared latin capital letter
+🅾️|לטיני אות|negative squared latin capital letter
+🅿️|לטיני אות|negative squared latin capital letter
+🆎||negative squared ab
+🆑||squared cl
+🆒|מגניב|squared cool
+🆓|חינם|squared free
+🆔||squared id
+🆕|חדש|squared new
+🆖||squared ng
+🆗|בסדר|squared ok
+🆘|מצוקה|squared sos
+🆙|למעלה קריאה סימן|squared up exclamation
+🆚||squared vs
+🈁||squared katakana koko
+🈂️||squared katakana sa
+🈚||squared cjk unified 7121
+🈯||squared cjk unified 6307
+🈲||squared cjk unified 7981
+🈳||squared cjk unified 7a7a
+🈴||squared cjk unified 5408
+🈵||squared cjk unified 6e80
+🈶||squared cjk unified 6709
+🈷️||squared cjk unified 6708
+🈸||squared cjk unified 7533
+🈹||squared cjk unified 5272
+🈺||squared cjk unified 55b6
+🉐||circled advantage
+🉑||circled accept
+🏁|משבצות דגל|chequered flag
+🏳️|מנופף לבן דגל|waving flag
+🏴|מנופף שחור דגל|waving flag
+🏹|קשת סרט חץ|bow arrow
+💠|יהלום מעוין|diamond shape dot inside
+💡|חשמל אור נורה רעיון השראה אור רעיון השראה אור|electric bulb
+💲|דולר שלט|dollar
+💹|תרשים למעלה ין שלט|chart upwards trend yen
+📈|תרשים למעלה|chart upwards trend
+📉|תרשים למטה|chart downwards trend
+📊|עמודות תרשים|bar chart
+📡|לוויין אנטנה|satellite antenna
+📩|מעטפה למטה חץ מכתב דואר מעטפה מכתב דואר מעטפה|envelope downwards arrow
+📪|סגור תיבת דואר דגל מכתב דואר מעטפה מכתב דואר מעטפה|closed mailbox lowered flag
+📫|סגור תיבת דואר מורם דגל|closed mailbox raised flag
+📬|פתוח תיבת דואר מורם דגל מכתב דואר מעטפה מכתב דואר מעטפה|open mailbox raised flag
+📭|פתוח תיבת דואר דגל|open mailbox lowered flag
+📲|נייד טלפון ימינה חץ שמאלה|mobile phone rightwards arrow left
+📳||vibration mode
+📶|אנטנה|antenna bars
+🔀|ימינה חצים|twisted rightwards arrows
+🔅|סמל|low brightness
+🔆|סמל|high brightness
+🔋|סוללה|battery
+🔌|חשמל תקע|electric plug
+🔍|שמאלה מצביע זכוכית מגדלת כוס חיפוש בלש תעלומה חיפוש בלש תעלומה|left pointing magnifying glass
+🔎|ימינה מצביע זכוכית מגדלת כוס חיפוש בלש תעלומה חיפוש בלש תעלומה|right pointing magnifying glass
+🔏|מנעול עט|lock ink pen
+🔐|סגור מנעול מפתח|closed lock key
+🔑|מפתח מפתח סוד תעלומה מפתח סוד תעלומה|key
+🔒|מנעול|lock
+🔓|פתוח מנעול|open lock
+🔔|פעמון|bell
+🔕|פעמון|bell cancellation stroke
+🔖|סימנייה|bookmark
+🔗|קישור סמל|link
+🔘|רדיו|radio button
+🔙|שמאלה חץ|back leftwards arrow
+🔚|שמאלה חץ|end leftwards arrow
+🔛|קריאה סימן שמאלה ימינה חץ|exclamation left right arrow
+🔜|ימינה חץ|soon rightwards arrow
+🔝|עליון למעלה חץ|top upwards arrow
+🔞|אחד סמל|one under eighteen
+🔟|עשר|keycap ten
+🔠|קלט סמל לטיני אותיות|input latin capital letters
+🔡|קלט סמל לטיני קטן אותיות|input latin letters
+🔢|קלט סמל מספרים|input numbers
+🔣|קלט סמל סמלים|input symbols
+🔤|קלט סמל לטיני אותיות|input latin letters
+🔦|חשמל לפיד|electric torch
+🔧|מפתח ברגים|wrench
+🔨|פטיש|hammer
+🔩|אום בורג|nut bolt
+🔪||hocho
+🔫|אקדח|pistol
+🔬|מיקרוסקופ|microscope
+🔭|טלסקופ|telescope
+🔯|שש כוכב מגן דוד יהדות מגן דוד יהדות|six pointed star middle dot
+🔰|סמל|japanese beginner
+🔱|קלשון|trident emblem
+🔲|שחור ריבוע|square button
+🔳|לבן ריבוע|square button
+🔴|גדול אדום עיגול|red circle
+🔵|גדול כחול עיגול|blue circle
+🔶|גדול תפוז כתום יהלום מעוין|orange diamond
+🔷|גדול כחול יהלום מעוין|blue diamond
+🔸|קטן תפוז כתום יהלום מעוין|orange diamond
+🔹|קטן כחול יהלום מעוין|blue diamond
+🔺|למעלה מצביע אדום משולש|up pointing red triangle
+🔻|למטה מצביע אדום משולש|down pointing red triangle
+🔼|למעלה מצביע קטן אדום משולש|up pointing red triangle
+🔽|למטה מצביע קטן אדום משולש|down pointing red triangle
+🕉️|אום סמל|om
+🕎|חנוכייה מנורה תשע חנוכה חנוכייה חנוכה חנוכייה|menorah nine branches
+🗳️||ballot box ballot
+🚩|משולש דגל|triangular flag post
+🚫|שלט|entry
+🚰|מים סמל|potable water
+🚱|מים סמל|non potable water
+🛞|גלגל|wheel
+🟠|גדול תפוז כתום עיגול|orange circle
+🟡|גדול צהוב עיגול|yellow circle
+🟢|גדול ירוק עיגול|green circle
+🟣|גדול סגול עיגול|purple circle
+🟤|גדול חום עיגול|brown circle
+🟥|גדול אדום ריבוע|red square
+🟦|גדול כחול ריבוע|blue square
+🟧|גדול תפוז כתום ריבוע|orange square
+🟨|גדול צהוב ריבוע|yellow square
+🟩|גדול ירוק ריבוע|green square
+🟪|גדול סגול ריבוע|purple square
+🟫|גדול חום ריבוע|brown square
+🟰|שלט|equals
+🦱|אימוג'י|emoji component curly hair
+🧬|די-אן-איי|dna double helix
+#l|דגלים
+🇦🇨|דגל האי אסנשן האי אסנשן|flag ascension island
+🇦🇩|דגל אנדורה אנדורה|flag andorra
+🇦🇪|דגל איחוד האמירויות הערביות איחוד האמירויות הערביות|flag united arab emirates
+🇦🇫|דגל אפגניסטן אפגניסטן|flag afghanistan
+🇦🇬|דגל אנטיגואה וברבודה אנטיגואה וברבודה|flag antigua & barbuda
+🇦🇮|דגל אנגווילה אנגווילה|flag anguilla
+🇦🇱|דגל אלבניה אלבניה|flag albania
+🇦🇲|דגל ארמניה ארמניה|flag armenia
+🇦🇴|דגל אנגולה אנגולה|flag angola
+🇦🇶|דגל אנטארקטיקה אנטארקטיקה|flag antarctica
+🇦🇷|דגל ארגנטינה ארגנטינה|flag argentina
+🇦🇸|דגל סמואה האמריקנית סמואה האמריקנית|flag american samoa
+🇦🇹|דגל אוסטריה אוסטריה|flag austria
+🇦🇺|דגל אוסטרליה אוסטרליה|flag australia
+🇦🇼|דגל ארובה ארובה|flag aruba
+🇦🇽|דגל איי אולנד איי אולנד|flag åland islands
+🇦🇿|דגל אזרבייג׳ן אזרבייג׳ן|flag azerbaijan
+🇧🇦|דגל בוסניה והרצגובינה בוסניה והרצגובינה|flag bosnia & herzegovina
+🇧🇧|דגל ברבדוס ברבדוס|flag barbados
+🇧🇩|דגל בנגלדש בנגלדש|flag bangladesh
+🇧🇪|דגל בלגיה בלגיה|flag belgium
+🇧🇫|דגל בורקינה פאסו בורקינה פאסו|flag burkina faso
+🇧🇬|דגל בולגריה בולגריה|flag bulgaria
+🇧🇭|דגל בחריין בחריין|flag bahrain
+🇧🇮|דגל בורונדי בורונדי|flag burundi
+🇧🇯|דגל בנין בנין|flag benin
+🇧🇱|דגל סנט ברתולומיאו סנט ברתולומיאו|flag st. barthélemy
+🇧🇲|דגל ברמודה ברמודה|flag bermuda
+🇧🇳|דגל ברוניי ברוניי|flag brunei
+🇧🇴|דגל בוליביה בוליביה|flag bolivia
+🇧🇶|דגל האיים הקריביים ההולנדיים האיים הקריביים ההולנדיים|flag caribbean netherlands
+🇧🇷|דגל ברזיל ברזיל|flag brazil
+🇧🇸|דגל איי בהאמה איי בהאמה|flag bahamas
+🇧🇹|דגל בהוטן בהוטן|flag bhutan
+🇧🇻|דגל האי בובה האי בובה|flag bouvet island
+🇧🇼|דגל בוטסואנה בוטסואנה|flag botswana
+🇧🇾|דגל בלארוס בלארוס|flag belarus
+🇧🇿|דגל בליז בליז|flag belize
+🇨🇦|דגל קנדה קנדה|flag canada
+🇨🇨|דגל איי קוקוס (קילינג) איי קוקוס (קילינג)|flag cocos (keeling) islands
+🇨🇩|דגל קונגו - קינשאסה קונגו - קינשאסה|flag congo - kinshasa
+🇨🇫|דגל הרפובליקה המרכז-אפריקאית הרפובליקה המרכז-אפריקאית|flag central african republic
+🇨🇬|דגל קונגו - ברזאויל קונגו - ברזאויל|flag congo - brazzaville
+🇨🇭|דגל שווייץ שווייץ|flag switzerland
+🇨🇮|דגל חוף השנהב חוף השנהב|flag côte d’ivoire
+🇨🇰|דגל איי קוק איי קוק|flag cook islands
+🇨🇱|דגל צ׳ילה צ׳ילה|flag chile
+🇨🇲|דגל קמרון קמרון|flag cameroon
+🇨🇳|דגל סין סין|flag china
+🇨🇴|דגל קולומביה קולומביה|flag colombia
+🇨🇵|דגל האי קליפרטון האי קליפרטון|flag clipperton island
+🇨🇷|דגל קוסטה ריקה קוסטה ריקה|flag costa rica
+🇨🇺|דגל קובה קובה|flag cuba
+🇨🇻|דגל כף ורדה כף ורדה|flag cape verde
+🇨🇼|דגל קוראסאו קוראסאו|flag curaçao
+🇨🇽|דגל אי חג המולד אי חג המולד|flag christmas island
+🇨🇾|דגל קפריסין קפריסין|flag cyprus
+🇨🇿|דגל צ׳כיה צ׳כיה|flag czechia
+🇩🇪|דגל גרמניה גרמניה|flag germany
+🇩🇬|דגל דייגו גרסיה דייגו גרסיה|flag diego garcia
+🇩🇯|דגל ג׳יבוטי ג׳יבוטי|flag djibouti
+🇩🇰|דגל דנמרק דנמרק|flag denmark
+🇩🇲|דגל דומיניקה דומיניקה|flag dominica
+🇩🇴|דגל הרפובליקה הדומיניקנית הרפובליקה הדומיניקנית|flag dominican republic
+🇩🇿|דגל אלג׳יריה אלג׳יריה|flag algeria
+🇪🇦|דגל סאוטה ומלייה סאוטה ומלייה|flag ceuta & melilla
+🇪🇨|דגל אקוודור אקוודור|flag ecuador
+🇪🇪|דגל אסטוניה אסטוניה|flag estonia
+🇪🇬|דגל מצרים מצרים|flag egypt
+🇪🇭|דגל סהרה המערבית סהרה המערבית|flag western sahara
+🇪🇷|דגל אריתריאה אריתריאה|flag eritrea
+🇪🇸|דגל ספרד ספרד|flag spain
+🇪🇹|דגל אתיופיה אתיופיה|flag ethiopia
+🇪🇺|דגל האיחוד האירופי האיחוד האירופי|flag european union
+🇪🇿|דגל גוש האירו גוש האירו|flag eurozone
+🇫🇮|דגל פינלנד פינלנד|flag finland
+🇫🇯|דגל פיג׳י פיג׳י|flag fiji
+🇫🇰|דגל איי פוקלנד איי פוקלנד|flag falkland islands
+🇫🇲|דגל מיקרונזיה מיקרונזיה|flag micronesia
+🇫🇴|דגל איי פארו איי פארו|flag faroe islands
+🇫🇷|דגל צרפת צרפת|flag france
+🇬🇦|דגל גבון גבון|flag gabon
+🇬🇧|דגל בריטניה בריטניה|flag united kingdom
+🇬🇩|דגל גרנדה גרנדה|flag grenada
+🇬🇪|דגל גאורגיה גאורגיה|flag georgia
+🇬🇫|דגל גיאנה הצרפתית גיאנה הצרפתית|flag french guiana
+🇬🇬|דגל גרנזי גרנזי|flag guernsey
+🇬🇭|דגל גאנה גאנה|flag ghana
+🇬🇮|דגל גיברלטר גיברלטר|flag gibraltar
+🇬🇱|דגל גרינלנד גרינלנד|flag greenland
+🇬🇲|דגל גמביה גמביה|flag gambia
+🇬🇳|דגל גינאה גינאה|flag guinea
+🇬🇵|דגל גוואדלופ גוואדלופ|flag guadeloupe
+🇬🇶|דגל גינאה המשוונית גינאה המשוונית|flag equatorial guinea
+🇬🇷|דגל יוון יוון|flag greece
+🇬🇸|דגל ג׳ורג׳יה הדרומית ואיי סנדוויץ׳ הדרומיים ג׳ורג׳יה הדרומית ואיי סנדוויץ׳ הדרומיים|flag south georgia & south sandwich islands
+🇬🇹|דגל גואטמלה גואטמלה|flag guatemala
+🇬🇺|דגל גואם גואם|flag guam
+🇬🇼|דגל גינאה-ביסאו גינאה-ביסאו|flag guinea-bissau
+🇬🇾|דגל גיאנה גיאנה|flag guyana
+🇭🇰|דגל הונג קונג (אזור מנהלי מיוחד של סין) הונג קונג (אזור מנהלי מיוחד של סין)|flag hong kong sar china
+🇭🇲|דגל איי הרד ומקדונלד איי הרד ומקדונלד|flag heard & mcdonald islands
+🇭🇳|דגל הונדורס הונדורס|flag honduras
+🇭🇷|דגל קרואטיה קרואטיה|flag croatia
+🇭🇹|דגל האיטי האיטי|flag haiti
+🇭🇺|דגל הונגריה הונגריה|flag hungary
+🇮🇨|דגל האיים הקנריים האיים הקנריים|flag canary islands
+🇮🇩|דגל אינדונזיה אינדונזיה|flag indonesia
+🇮🇪|דגל אירלנד אירלנד|flag ireland
+🇮🇱|דגל ישראל ישראל|flag israel
+🇮🇲|דגל האי מאן האי מאן|flag isle of man
+🇮🇳|דגל הודו הודו|flag india
+🇮🇴|דגל הטריטוריה הבריטית באוקיינוס ההודי הטריטוריה הבריטית באוקיינוס ההודי|flag british indian ocean territory
+🇮🇶|דגל עיראק עיראק|flag iraq
+🇮🇷|דגל איראן איראן|flag iran
+🇮🇸|דגל איסלנד איסלנד|flag iceland
+🇮🇹|דגל איטליה איטליה|flag italy
+🇯🇪|דגל ג׳רזי ג׳רזי|flag jersey
+🇯🇲|דגל ג׳מייקה ג׳מייקה|flag jamaica
+🇯🇴|דגל ירדן ירדן|flag jordan
+🇯🇵|דגל יפן יפן|flag japan
+🇰🇪|דגל קניה קניה|flag kenya
+🇰🇬|דגל קירגיזסטן קירגיזסטן|flag kyrgyzstan
+🇰🇭|דגל קמבודיה קמבודיה|flag cambodia
+🇰🇮|דגל קיריבאטי קיריבאטי|flag kiribati
+🇰🇲|דגל קומורו קומורו|flag comoros
+🇰🇳|דגל סנט קיטס ונוויס סנט קיטס ונוויס|flag st. kitts & nevis
+🇰🇵|דגל קוריאה הצפונית קוריאה הצפונית|flag north korea
+🇰🇷|דגל קוריאה הדרומית קוריאה הדרומית|flag south korea
+🇰🇼|דגל כווית כווית|flag kuwait
+🇰🇾|דגל איי קיימן איי קיימן|flag cayman islands
+🇰🇿|דגל קזחסטן קזחסטן|flag kazakhstan
+🇱🇦|דגל לאוס לאוס|flag laos
+🇱🇧|דגל לבנון לבנון|flag lebanon
+🇱🇨|דגל סנט לוסיה סנט לוסיה|flag st. lucia
+🇱🇮|דגל ליכטנשטיין ליכטנשטיין|flag liechtenstein
+🇱🇰|דגל סרי לנקה סרי לנקה|flag sri lanka
+🇱🇷|דגל ליבריה ליבריה|flag liberia
+🇱🇸|דגל לסוטו לסוטו|flag lesotho
+🇱🇹|דגל ליטא ליטא|flag lithuania
+🇱🇺|דגל לוקסמבורג לוקסמבורג|flag luxembourg
+🇱🇻|דגל לטביה לטביה|flag latvia
+🇱🇾|דגל לוב לוב|flag libya
+🇲🇦|דגל מרוקו מרוקו|flag morocco
+🇲🇨|דגל מונקו מונקו|flag monaco
+🇲🇩|דגל מולדובה מולדובה|flag moldova
+🇲🇪|דגל מונטנגרו מונטנגרו|flag montenegro
+🇲🇫|דגל סן מרטן סן מרטן|flag st. martin
+🇲🇬|דגל מדגסקר מדגסקר|flag madagascar
+🇲🇭|דגל איי מרשל איי מרשל|flag marshall islands
+🇲🇰|דגל מקדוניה הצפונית מקדוניה הצפונית|flag north macedonia
+🇲🇱|דגל מאלי מאלי|flag mali
+🇲🇲|דגל מיאנמר (בורמה) מיאנמר (בורמה)|flag myanmar (burma)
+🇲🇳|דגל מונגוליה מונגוליה|flag mongolia
+🇲🇴|דגל מקאו (אזור מנהלי מיוחד של סין) מקאו (אזור מנהלי מיוחד של סין)|flag macao sar china
+🇲🇵|דגל איי מריאנה הצפוניים איי מריאנה הצפוניים|flag northern mariana islands
+🇲🇶|דגל מרטיניק מרטיניק|flag martinique
+🇲🇷|דגל מאוריטניה מאוריטניה|flag mauritania
+🇲🇸|דגל מונסראט מונסראט|flag montserrat
+🇲🇹|דגל מלטה מלטה|flag malta
+🇲🇺|דגל מאוריציוס מאוריציוס|flag mauritius
+🇲🇻|דגל האיים המלדיביים האיים המלדיביים|flag maldives
+🇲🇼|דגל מלאווי מלאווי|flag malawi
+🇲🇽|דגל מקסיקו מקסיקו|flag mexico
+🇲🇾|דגל מלזיה מלזיה|flag malaysia
+🇲🇿|דגל מוזמביק מוזמביק|flag mozambique
+🇳🇦|דגל נמיביה נמיביה|flag namibia
+🇳🇨|דגל קלדוניה החדשה קלדוניה החדשה|flag new caledonia
+🇳🇪|דגל ניז׳ר ניז׳ר|flag niger
+🇳🇫|דגל האי נורפוק האי נורפוק|flag norfolk island
+🇳🇬|דגל ניגריה ניגריה|flag nigeria
+🇳🇮|דגל ניקרגואה ניקרגואה|flag nicaragua
+🇳🇱|דגל הולנד הולנד|flag netherlands
+🇳🇴|דגל נורווגיה נורווגיה|flag norway
+🇳🇵|דגל נפאל נפאל|flag nepal
+🇳🇷|דגל נאורו נאורו|flag nauru
+🇳🇺|דגל ניווה ניווה|flag niue
+🇳🇿|דגל ניו זילנד ניו זילנד|flag new zealand
+🇴🇲|דגל עומאן עומאן|flag oman
+🇵🇦|דגל פנמה פנמה|flag panama
+🇵🇪|דגל פרו פרו|flag peru
+🇵🇫|דגל פולינזיה הצרפתית פולינזיה הצרפתית|flag french polynesia
+🇵🇬|דגל פפואה גינאה החדשה פפואה גינאה החדשה|flag papua new guinea
+🇵🇭|דגל הפיליפינים הפיליפינים|flag philippines
+🇵🇰|דגל פקיסטן פקיסטן|flag pakistan
+🇵🇱|דגל פולין פולין|flag poland
+🇵🇲|דגל סנט פייר ומיקלון סנט פייר ומיקלון|flag st. pierre & miquelon
+🇵🇳|דגל איי פיטקרן איי פיטקרן|flag pitcairn islands
+🇵🇷|דגל פוארטו ריקו פוארטו ריקו|flag puerto rico
+🇵🇸|דגל השטחים הפלסטיניים השטחים הפלסטיניים|flag palestinian territories
+🇵🇹|דגל פורטוגל פורטוגל|flag portugal
+🇵🇼|דגל פלאו פלאו|flag palau
+🇵🇾|דגל פרגוואי פרגוואי|flag paraguay
+🇶🇦|דגל קטאר קטאר|flag qatar
+🇷🇪|דגל ראוניון ראוניון|flag réunion
+🇷🇴|דגל רומניה רומניה|flag romania
+🇷🇸|דגל סרביה סרביה|flag serbia
+🇷🇺|דגל רוסיה רוסיה|flag russia
+🇷🇼|דגל רואנדה רואנדה|flag rwanda
+🇸🇦|דגל ערב הסעודית ערב הסעודית|flag saudi arabia
+🇸🇧|דגל איי שלמה איי שלמה|flag solomon islands
+🇸🇨|דגל איי סיישל איי סיישל|flag seychelles
+🇸🇩|דגל סודן סודן|flag sudan
+🇸🇪|דגל שוודיה שוודיה|flag sweden
+🇸🇬|דגל סינגפור סינגפור|flag singapore
+🇸🇭|דגל סנט הלנה סנט הלנה|flag st. helena
+🇸🇮|דגל סלובניה סלובניה|flag slovenia
+🇸🇯|דגל סבאלברד ויאן מאיין סבאלברד ויאן מאיין|flag svalbard & jan mayen
+🇸🇰|דגל סלובקיה סלובקיה|flag slovakia
+🇸🇱|דגל סיירה לאון סיירה לאון|flag sierra leone
+🇸🇲|דגל סן מרינו סן מרינו|flag san marino
+🇸🇳|דגל סנגל סנגל|flag senegal
+🇸🇴|דגל סומליה סומליה|flag somalia
+🇸🇷|דגל סורינאם סורינאם|flag suriname
+🇸🇸|דגל דרום סודן דרום סודן|flag south sudan
+🇸🇹|דגל סאו טומה ופרינסיפה סאו טומה ופרינסיפה|flag são tomé & príncipe
+🇸🇻|דגל אל סלבדור אל סלבדור|flag el salvador
+🇸🇽|דגל סנט מארטן סנט מארטן|flag sint maarten
+🇸🇾|דגל סוריה סוריה|flag syria
+🇸🇿|דגל אסוואטיני אסוואטיני|flag eswatini
+🇹🇦|דגל טריסטן דה קונה טריסטן דה קונה|flag tristan da cunha
+🇹🇨|דגל איי טרקס וקייקוס איי טרקס וקייקוס|flag turks & caicos islands
+🇹🇩|דגל צ׳אד צ׳אד|flag chad
+🇹🇫|דגל הטריטוריות הדרומיות של צרפת הטריטוריות הדרומיות של צרפת|flag french southern territories
+🇹🇬|דגל טוגו טוגו|flag togo
+🇹🇭|דגל תאילנד תאילנד|flag thailand
+🇹🇯|דגל טג׳יקיסטן טג׳יקיסטן|flag tajikistan
+🇹🇰|דגל טוקלאו טוקלאו|flag tokelau
+🇹🇱|דגל טימור-לסטה טימור-לסטה|flag timor-leste
+🇹🇲|דגל טורקמניסטן טורקמניסטן|flag turkmenistan
+🇹🇳|דגל תוניסיה תוניסיה|flag tunisia
+🇹🇴|דגל טונגה טונגה|flag tonga
+🇹🇷|דגל טורקיה טורקיה|flag türkiye
+🇹🇹|דגל טרינידד וטובגו טרינידד וטובגו|flag trinidad & tobago
+🇹🇻|דגל טובאלו טובאלו|flag tuvalu
+🇹🇼|דגל טייוואן טייוואן|flag taiwan
+🇹🇿|דגל טנזניה טנזניה|flag tanzania
+🇺🇦|דגל אוקראינה אוקראינה|flag ukraine
+🇺🇬|דגל אוגנדה אוגנדה|flag uganda
+🇺🇲|דגל האיים המרוחקים הקטנים של ארה״ב האיים המרוחקים הקטנים של ארה״ב|flag u.s. outlying islands
+🇺🇳|דגל האומות המאוחדות האומות המאוחדות|flag united nations
+🇺🇸|דגל ארצות הברית ארצות הברית|flag united states
+🇺🇾|דגל אורוגוואי אורוגוואי|flag uruguay
+🇺🇿|דגל אוזבקיסטן אוזבקיסטן|flag uzbekistan
+🇻🇦|דגל הוותיקן הוותיקן|flag vatican city
+🇻🇨|דגל סנט וינסנט והגרנדינים סנט וינסנט והגרנדינים|flag st. vincent & grenadines
+🇻🇪|דגל ונצואלה ונצואלה|flag venezuela
+🇻🇬|דגל איי הבתולה הבריטיים איי הבתולה הבריטיים|flag british virgin islands
+🇻🇮|דגל איי הבתולה של ארצות הברית איי הבתולה של ארצות הברית|flag u.s. virgin islands
+🇻🇳|דגל וייטנאם וייטנאם|flag vietnam
+🇻🇺|דגל ונואטו ונואטו|flag vanuatu
+🇼🇫|דגל איי ווליס ופוטונה איי ווליס ופוטונה|flag wallis & futuna
+🇼🇸|דגל סמואה סמואה|flag samoa
+🇽🇰|דגל קוסובו קוסובו|flag kosovo
+🇾🇪|דגל תימן תימן|flag yemen
+🇾🇹|דגל מאיוט מאיוט|flag mayotte
+🇿🇦|דגל דרום אפריקה דרום אפריקה|flag south africa
+🇿🇲|דגל זמביה זמביה|flag zambia
+🇿🇼|דגל זימבבואה זימבבואה|flag zimbabwe
+🏁|דגל משבצות מרוץ סיום|chequered flag race
+🚩|דגל משולש אדום|triangular flag
+🎌|דגלים מוצלבים|crossed flags
+🏴|דגל שחור|black flag
+🏳️|דגל לבן כניעה שלום|white flag</script>
 <script>
 (function(){
 'use strict';
@@ -1182,6 +3026,75 @@ function chipEl(c,name,sub,hcFn){
   const col=catColor(c); const e=mk('span','catchip'+(sub?' sub':'')+(col?'':' c'+hcFn(name)),name);
   if(col){ e.style.background=col; e.style.color=inkOn(col); } return e;
 }
+/* בורר אימוג'ים ואייקונים */
+let EMO_DB=null;
+const SITE_ICONS=[['feather','נוצה שירה שירים קצרים כתיבה feather'],['mic','מיקרופון ספוקן וורד הקראה הקלטה mic'],['pen','עט טור דעה מאמר כתיבה pen'],['chat','שיחה פורום דיון בועות chat'],['book','ספרים סיפורת סיפור רומן book'],['b770','770 ליובאוויטש חב"ד'],['drawer','מגירה כתבתי למגירה drawer'],['building','בניין בית ספר בית כנסת building'],['star','כוכב star'],['leaf','עלה טבע leaf'],['heart','לב אהבה heart']];
+const EMO_ND=/[\u0591-\u05C7\u200e\u200f]/g;
+const emoNorm=t=>String(t||'').toLowerCase().replace(EMO_ND,'').replace(/["'״׳`]/g,'').replace(/\s+/g,' ').trim();
+function emoLoad(){
+  if(EMO_DB) return EMO_DB;
+  const el=document.getElementById('emojiData'); const groups=[]; let cur=null;
+  (el?el.textContent:'').split('\n').forEach(l=>{
+    if(!l) return;
+    if(l[0]==='#'){ cur={id:l[1],name:l.slice(3),items:[]}; groups.push(cur); return; }
+    const p=l.split('|'); if(!cur||!p[0]) return;
+    cur.items.push({ch:p[0],hay:emoNorm((p[1]||'')+' '+(p[2]||'')),tip:(p[1]||'').split(' ').slice(0,3).join(' ')||p[2]||''});
+  });
+  EMO_DB=groups; return groups;
+}
+function emoMatch(hay,q){
+  const words=q.split(' ').filter(Boolean); if(!words.length) return true;
+  const toks=hay.split(' ');
+  const has=w=>w.length<=2?toks.includes(w):hay.includes(w);
+  return words.every(w=>{ if(has(w)) return true; if(w.length>=4&&'הולבכמש'.includes(w[0])&&has(w.slice(1))) return true; return false; });
+}
+function askIcon(title,current){
+  return new Promise(res=>{
+    const groups=emoLoad();
+    const ov=mk('div','dlgov'), bx=mk('div','dlg wide'); ov.appendChild(bx);
+    bx.setAttribute('role','dialog'); bx.setAttribute('aria-modal','true'); bx.appendChild(mk('h3','',title));
+    let sel=current||'';
+    const top=mk('div','ipTop'); const q=document.createElement('input'); q.type='search'; q.className='ipQ'; q.placeholder='חיפוש: ספר, לב, חתול, פרח, דגל, heart, book...'; q.setAttribute('aria-label','חיפוש אימוג\'י');
+    const pv=mk('span','ipPv'); const clear=mk('button','small','ללא אייקון (אוטומטי)'); clear.type='button';
+    const paintPv=()=>{ pv.innerHTML=sel?catIcon('',sel):'<span class="em">—</span>'; };
+    paintPv(); top.append(q,pv,clear); bx.appendChild(top);
+    const nav=mk('div','ipNav'); bx.appendChild(nav);
+    const list=mk('div','ipList'); bx.appendChild(list);
+    const cnt=mk('div','muted ipCnt'); bx.appendChild(cnt);
+    const done=v=>{ document.removeEventListener('keydown',onKey,true); ov.remove(); res(v); };
+    function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); done(null); } }
+    document.addEventListener('keydown',onKey,true);
+    const recents=(()=>{ try{ return JSON.parse(localStorage.getItem('emoji_recent')||'[]').filter(x=>typeof x==='string').slice(0,24); }catch(e){ return []; } })();
+    const choose=v=>{ if(v&&!v.startsWith('k:')){ try{ localStorage.setItem('emoji_recent',JSON.stringify([v].concat(recents.filter(x=>x!==v)).slice(0,24))); }catch(e){} } done(v); };
+    const btnFor=(v,label,html)=>{ const b=mk('button','ipB'+(v===sel?' on':'')); b.type='button'; b.title=label||''; b.setAttribute('aria-label',label||v); b.dataset.v=v; if(html) b.innerHTML=html; else b.textContent=v; return b; };
+    const siteBtn=k=>btnFor('k:'+k[0],k[1].split(' ')[0],catIcon('', 'k:'+k[0]));
+    const sections=[]; // {id,name,el,items:[{b,hay}]}
+    function section(id,name){ const sec=mk('section','ipSec'); sec.dataset.g=id; sec.appendChild(mk('h4','',name)); const g=mk('div','ipGrid'); sec.appendChild(g); list.appendChild(sec); const o={id,name,el:sec,grid:g,items:[]}; sections.push(o); return o; }
+    if(recents.length){ const s0=section('r','אחרונים'); recents.forEach(v=>s0.grid.appendChild(btnFor(v,'',null))); }
+    const s1=section('k','אייקונים מאוירים של האתר'); SITE_ICONS.forEach(k=>{ const b=siteBtn(k); s1.grid.appendChild(b); s1.items.push({b,hay:emoNorm(k[1])}); });
+    groups.forEach(g=>{ const s=section(g.id,g.name); g.items.forEach(it=>{ const b=btnFor(it.ch,it.tip,null); s.grid.appendChild(b); s.items.push({b,hay:it.hay}); }); });
+    sections.forEach(s=>{ const a=mk('button','ipChip',s.name); a.type='button'; a.addEventListener('click',()=>{ q.value=''; filter(); s.el.scrollIntoView({block:'start'}); list.scrollTop=s.el.offsetTop-list.offsetTop; }); nav.appendChild(a); });
+    const nores=mk('p','muted','לא נמצאו תוצאות. נסי מילה אחרת, למשל "לב", "ספר", "פרח", "ים" או באנגלית.'); nores.hidden=true; nores.style.padding='14px'; list.appendChild(nores);
+    function filter(){
+      const qq=emoNorm(q.value); let n=0, total=0; const seen=new Set();
+      sections.forEach(s=>{
+        let shown=0;
+        if(s.id==='r'){ s.el.hidden=!!qq; return; }
+        s.items.forEach(it=>{ total++; const v=it.b.dataset.v; let ok=!qq||emoMatch(it.hay,qq); if(ok&&qq){ if(seen.has(v)) ok=false; else seen.add(v); } it.b.hidden=!ok; if(ok){ shown++; n++; } });
+        s.el.hidden=shown===0;
+      });
+      nores.hidden=!(qq&&n===0); cnt.textContent=qq?(n+' תוצאות'):('בבורר יש '+total+' אימוג\'ים ואייקונים (חלקם מופיעים בכמה קבוצות). אפשר לחפש בעברית או באנגלית.');
+      if(!qq) list.scrollTop=0;
+    }
+    filter();
+    q.addEventListener('input',filter);
+    list.addEventListener('click',e=>{ const b=e.target.closest('.ipB'); if(b) choose(b.dataset.v); });
+    clear.addEventListener('click',()=>done(''));
+    const row=mk('div','controls'); const no=mk('button','small','ביטול'); no.type='button'; row.appendChild(no); bx.appendChild(row);
+    no.addEventListener('click',()=>done(null)); ov.addEventListener('click',e=>{ if(e.target===ov) done(null); });
+    document.body.appendChild(ov); q.focus();
+  });
+}
 function askColor(title,current){
   return new Promise(res=>{
     const ov=mk('div','dlgov'), bx=mk('div','dlg'); ov.appendChild(bx);
@@ -1275,21 +3188,24 @@ star:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l4.6 13.4L42 22l
 leaf:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40C8 20 20 8 41 7c0 21-11 33-31 33" fill="#7fb36a" stroke="#4a7f3c" stroke-width="1.4"/><path d="M8 40C16 30 24 22 36 13" fill="none" stroke="#e8f3df" stroke-width="1.6"/></svg>',
 heart:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41S6 30 6 18a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 12-18 23-18 23z" fill="#e4668c" stroke="#b03a62" stroke-width="1.4"/></svg>'
 };
-function catIcon(n){
+function catIcon(n,icon){
+  icon=String(icon||'');
+  if(/^[^\u0000-\u007f]{1,32}$/.test(icon)) return '<span class="em" aria-hidden="true">'+icon+'</span>';
+  const iconKey=/^k:[a-z0-9]+$/.test(icon)&&CAT_ICONS[icon.slice(2)]?icon.slice(2):null;
   n=String(n||'').normalize('NFC').replace(/[\u0591-\u05C7\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'');
   const m=[[/מ+ג+י*ר/,'drawer'],[/קצר|שיר|פיוט/,'feather'],[/ספוקן|הקלט|פודקאסט|שמע/,'mic'],[/דעה|מאמר|טור|כתיבה/,'pen'],[/פורום|דיון|שיחה/,'chat'],[/סיפור|ספר|רומן/,'book'],[/ויטש|ליובא|לוביא|לובב|770/,'b770'],[/בית|קהילה|חסיד|ישיבה/,'building']];
-  let svg=null;
-  for(const [r,k] of m) if(r.test(n)){ svg=CAT_ICONS[k]; break; }
+  let svg=iconKey?CAT_ICONS[iconKey]:null;
+  if(!svg) for(const [r,k] of m) if(r.test(n)){ svg=CAT_ICONS[k]; break; }
   if(!svg){ const f=['star','leaf','heart']; let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; svg=CAT_ICONS[f[h%f.length]]; }
   const u='i'+(++catIcoN)+'_';
   return svg.replace(/id="([^"]+)"/g,'id="'+u+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+u+'$1)');
 }
 let catIcoN=0;
 const FOLDER_TAB='<svg class="ftab" viewBox="0 0 56 8" preserveAspectRatio="none" aria-hidden="true"><path d="M55.2 8V4.2Q55.2 .8 51.8 .8H12Q9 .8 7.4 3L4 7Q2.8 8 0 8z" style="fill:var(--card)"/><path d="M55.2 8V4.2Q55.2 .8 51.8 .8H12Q9 .8 7.4 3L4 7Q2.8 8 0 8" style="fill:none;stroke:var(--green);stroke-width:1.5" vector-effect="non-scaling-stroke"/><rect x="14" y="2.6" width="36" height="2.4" rx="1.2" fill="#efe4cf"/></svg>';
-function tile(cls,name,desc,count,id){
+function tile(cls,name,desc,count,id){ const tc=(typeof CATS!=='undefined')?CATS.find(x=>x.id===id):null;
   const t=mk('button','ctile'+(cls?' '+cls:'')); t.type='button'; if(desc) t.title=desc;
   t.insertAdjacentHTML('beforeend',FOLDER_TAB);
-  const ic=mk('span','ci'); ic.innerHTML=catIcon(name);
+  const ic=mk('span','ci'); ic.innerHTML=catIcon(name,tc&&tc.icon);
   const tx=mk('div','ct'); tx.append(mk('div','cn',name), mk('div','cc',count+(count===1?' קטע':' קטעים')));
   t.append(ic, tx);
   t.addEventListener('click',()=>openCat(id)); return t;
@@ -1324,7 +3240,7 @@ async function loadList(){
   drawQuote(qs&&qs.data||[]);
   const tabs=$('#catTabs'); tabs.textContent='';
   cats.filter(c=>!c.parent_id).forEach(c=>{ const n=(counts[c.id]||0)+cats.filter(x=>x.parent_id===c.id).reduce((m,x)=>m+(counts[x.id]||0),0);
-    const t=mk('button','ctab'); t.type='button'; { const cc=catColor(c); if(cc){ t.dataset.c='1'; t.style.setProperty('--cc',cc); } } t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name); t.append(ic, mk('span','tn',c.name)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
+    const t=mk('button','ctab'); t.type='button'; { const cc=catColor(c); if(cc){ t.dataset.c='1'; t.style.setProperty('--cc',cc); } } t.title=c.description||c.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(c.name,c.icon); t.append(ic, mk('span','tn',c.name)); t.addEventListener('click',()=>openCat(c.id)); tabs.appendChild(t); });
   $('#catStrip').hidden=!tabs.children.length;
   if(latest.error){ empty(box,'לא הצלחנו לטעון את הקטעים.'); console.error(latest.error); return; }
   if(!latest.data.length){ empty(box,'עדיין אין קטעים באתר.'); return; }
@@ -1351,7 +3267,7 @@ async function openCategory(id,keep){
   const sg=$('#cvSubs'); sg.textContent=''; sg.className=''; sg.hidden=!subs.length;
   if(subs.length){
     sg.className='cstrip static'; const tabs=mk('div','tabs');
-    subs.forEach(x=>{ const t=mk('button','ctab'); t.type='button'; { const cc=catColor(x); if(cc){ t.dataset.c='1'; t.style.setProperty('--cc',cc); } } t.title=[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · ')||x.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(x.name); t.append(ic, mk('span','tn',(x.owner_id?'🔒 ':'')+x.name)); t.addEventListener('click',()=>openCat(x.id)); tabs.appendChild(t); });
+    subs.forEach(x=>{ const t=mk('button','ctab'); t.type='button'; { const cc=catColor(x); if(cc){ t.dataset.c='1'; t.style.setProperty('--cc',cc); } } t.title=[(x.owner_name?'הפינה של '+x.owner_name:''),x.description||''].filter(Boolean).join(' · ')||x.name; const ic=mk('span','ti'); ic.innerHTML=catIcon(x.name,x.icon); t.append(ic, mk('span','tn',(x.owner_id?'🔒 ':'')+x.name)); t.addEventListener('click',()=>openCat(x.id)); tabs.appendChild(t); });
     const l=mk('span','sp r'), r2=mk('span','sp'); sg.append(l,tabs,r2);
   }
   const par=c&&c.parent_id?CATS.find(x=>x.id===c.parent_id):null; $('#cvParentRow').hidden=!par;
@@ -1594,7 +3510,7 @@ function renderAdminCats(all){
   const cnt={}; (all||[]).forEach(w=>{ if(w.category_id) cnt[w.category_id]=(cnt[w.category_id]||0)+1; });
   catOrder().forEach(([c])=>{
     const sibs=CATS.filter(x=>(x.parent_id||null)===(c.parent_id||null)), i=sibs.findIndex(x=>x.id===c.id);
-    const row=mk('div','catrow'+(c.parent_id?' subrow':'')); const cnEl=mk('div','cn'); { const dot=mk('span','catdot'); const cc=catColor(c); if(cc) dot.style.background=cc; else dot.style.background='transparent'; cnEl.appendChild(dot); } cnEl.appendChild(document.createTextNode((c.parent_id?'↳ ':'')+c.name+' ('+(cnt[c.id]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:''))); row.appendChild(cnEl);
+    const row=mk('div','catrow'+(c.parent_id?' subrow':'')); const cnEl=mk('div','cn'); { const dot=mk('span','catdot'); const cc=catColor(c); if(cc) dot.style.background=cc; else dot.style.background='transparent'; cnEl.appendChild(dot); } { const ci=mk('span','catem'); ci.innerHTML=catIcon(c.name,c.icon); cnEl.appendChild(ci); } cnEl.appendChild(document.createTextNode((c.parent_id?'↳ ':'')+c.name+' ('+(cnt[c.id]||0)+')'+(c.owner_name?' 🔒 של '+c.owner_name:''))); row.appendChild(cnEl);
     const acts=mk('div','acts');
     if(i>0) acts.appendChild(btn('↑','',()=>moveCat(c,-1)));
     if(i<sibs.length-1) acts.appendChild(btn('↓','',()=>moveCat(c,1)));
@@ -1608,6 +3524,12 @@ function renderAdminCats(all){
       const x=await sb.from('categories').update({name:n.trim(),description:d.trim()||null,parent_id:pid}).eq('id',c.id);
       if(x.error){ toast(x.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה באותו מקום':'העדכון נכשל'); console.error(x.error); return; }
       toast('נשמר'); loadAdmin();
+    }));
+    acts.appendChild(btn('🙂 אייקון','',async()=>{
+      const v=await askIcon('אייקון לקטגוריה "'+c.name+'"',c.icon||''); if(v===null) return;
+      const x=await sb.from('categories').update({icon:v||null}).eq('id',c.id);
+      if(x.error){ toast('שמירת האייקון נכשלה. בדקו שהרצתם את קובץ ה-SQL של האייקונים.'); console.error(x.error); return; }
+      toast('האייקון נשמר'); loadAdmin();
     }));
     acts.appendChild(btn('🎨 צבע','',async()=>{
       const v=await askColor('צבע לקטגוריה "'+c.name+'"',c.color||''); if(v===null) return;
@@ -1634,16 +3556,18 @@ async function moveCat(c0,d){
   if(res.some(x=>x.error)){ toast('הסידור נכשל'); return; }
   loadAdmin();
 }
-let newCatColor='';
+let newCatColor='', newCatIcon='';
+function paintNewIcon(){ const pv=$('#cIconPv'); pv.innerHTML=''; if(newCatIcon){ pv.innerHTML=catIcon('',newCatIcon); } else pv.textContent='🙂'; $('#cIconT').textContent=newCatIcon?'אייקון נבחר':'אייקון: אוטומטי'; }
+$('#cIcon').addEventListener('click',async()=>{ const v=await askIcon('אייקון לקטגוריה החדשה',newCatIcon); if(v===null) return; newCatIcon=v; paintNewIcon(); });
 $('#cColor').addEventListener('click',async()=>{ const v=await askColor('צבע לקטגוריה החדשה',newCatColor); if(v===null) return; newCatColor=v; $('#cColorDot').style.background=v||'transparent'; $('#cColor').lastChild.textContent=v?'צבע נבחר':'צבע: אוטומטי'; });
 $('#cAdd').addEventListener('click',async()=>{
   const msg=$('#cMsg'), name=$('#cName').value.trim(), desc=$('#cDesc').value.trim();
   if(!name){ say(msg,'כתבו שם לקטגוריה.','error'); return; }
   const order=CATS.reduce((m,c)=>Math.max(m,c.sort_order||0),0)+1;
-  const ins={name:name,description:desc||null,sort_order:order,parent_id:$('#cParent').value||null}; if(newCatColor) ins.color=newCatColor;
+  const ins={name:name,description:desc||null,sort_order:order,parent_id:$('#cParent').value||null}; if(newCatColor) ins.color=newCatColor; if(newCatIcon) ins.icon=newCatIcon;
   const r=await sb.from('categories').insert(ins);
   if(r.error){ say(msg,r.error.code==='23505'?'כבר קיימת קטגוריה בשם הזה באותו מקום (אפשר באותו שם בתוך קטגוריה ראשית אחרת).':'ההוספה נכשלה.','error'); console.error(r.error); return; }
-  $('#cName').value=''; $('#cDesc').value=''; newCatColor=''; $('#cColorDot').style.background='transparent'; $('#cColor').lastChild.textContent='צבע: אוטומטי'; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
+  $('#cName').value=''; $('#cDesc').value=''; newCatColor=''; newCatIcon=''; paintNewIcon(); $('#cColorDot').style.background='transparent'; $('#cColor').lastChild.textContent='צבע: אוטומטי'; say(msg,'הקטגוריה נוספה.','ok'); loadAdmin();
 });
 
 
