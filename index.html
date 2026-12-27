@@ -543,7 +543,7 @@ body.dark .cmm,body.dark .cmmsgs,body.dark .cmreq{background:#241c3f}body.dark .
       <button type="button" id="avBtn" class="avbtn" aria-label="התפריט שלי" aria-haspopup="true" aria-expanded="false"><span id="avLetter">א</span></button>
       <div id="avMenu" class="pop menu" hidden>
         <div class="who" id="avWho"></div>
-        <div class="ver">גרסת האתר: 28.12 · קהילה סגורה</div>
+        <div class="ver">גרסת האתר: 29.12 · מיילים לקהילה וסיור</div>
         <button type="button" id="mnAcc">האיזור האישי שלי</button>
         <button type="button" id="mnAuthor">דף הסופרת שלי</button>
         <button type="button" id="mnAbout">אודות האתר</button>
@@ -999,6 +999,8 @@ body.dark .cmm,body.dark .cmmsgs,body.dark .cmreq{background:#241c3f}body.dark .
       <h3 class="sub" style="margin-top:0">✉️ שליחת התראה למנויים</h3>
       <label for="mPiece">על איזה קטע?</label>
       <select id="mPiece"><option value="">ללא קטע (הודעה כללית)</option></select>
+      <label for="mAud">למי לשלוח?</label>
+      <select id="mAud"><option value="all">כל המנויות לעדכונים</option><option value="members">חברות הקהילה בלבד (כולן, גם בלי הרשמה לעדכונים)</option></select>
       <label for="mSubject">נושא</label>
       <input id="mSubject" maxlength="150" placeholder="למשל: קטע חדש באתר">
       <label for="mText">ההודעה</label>
@@ -3996,24 +3998,34 @@ $('#mPiece').addEventListener('change',()=>{
   $('#mText').value='עלה קטע חדש באתר: '+w.title+(w.author_name?'\nמאת '+w.author_name:'')+(w.excerpt?'\n\n'+w.excerpt.slice(0,160)+'…':'');
 });
 async function sendMail(test,b){
-  const msg=$('#mMsg'), subject=$('#mSubject').value.trim(), message=$('#mText').value.trim(), pid=$('#mPiece').value;
+  const msg=$('#mMsg'), subject=$('#mSubject').value.trim(), message=$('#mText').value.trim(), pid=$('#mPiece').value, aud=$('#mAud').value;
   if(!subject||!message){ say(msg,'כתבי נושא והודעה.','error'); return; }
   if(!test){
-    if(!subs.length){ say(msg,'אין עדיין מנויים לעדכונים.','error'); return; }
-    if(!confirm('לשלוח עכשיו ל-'+subs.length+' מנויים? אי אפשר לבטל.')) return;
+    if(aud==='members'){
+      if(!cmApproved){ say(msg,'אין עדיין חברות בקהילה.','error'); return; }
+      if(!confirm('לשלוח עכשיו ל-'+cmApproved+' חברות הקהילה? אי אפשר לבטל.')) return;
+    } else {
+      if(!subs.length){ say(msg,'אין עדיין מנויים לעדכונים.','error'); return; }
+      if(!confirm('לשלוח עכשיו ל-'+subs.length+' מנויים? אי אפשר לבטל.')) return;
+    }
+  }
+  if(aud==='members'&&!test){
+    const pg=await sb.functions.invoke('send-update',{body:{ping:true}});
+    if(!(pg.data&&pg.data.v>=2)){ say(msg,'כדי לשלוח רק לחברות הקהילה צריך קודם לעדכן את פונקציית המיילים ב-Supabase (Edge Functions ← send-update ← Code). לא נשלח כלום.','error'); return; }
   }
   b.disabled=true; say(msg,'שולח…');
   const site=location.origin+location.pathname;
-  const r=await sb.functions.invoke('send-update',{body:{subject:subject,message:message,link:pid?linkFor(pid):site,siteUrl:site,test:test}});
+  const r=await sb.functions.invoke('send-update',{body:{subject:subject,message:message,link:pid?linkFor(pid):site,siteUrl:site,test:test,audience:aud}});
   b.disabled=false;
   let d=r.data, code=d&&d.error;
   if(r.error&&!d){ try{ d=await r.error.context.json(); code=d.error; }catch(e){ code='net'; } }
-  if(d&&typeof d.sent==='number'&&!d.error){ say(msg,test?'נשלחה בדיקה למייל שלך. בדקי גם בספאם.':'נשלח ל-'+d.sent+' מנויים.','ok'); return; }
+  if(d&&typeof d.sent==='number'&&!d.error){ say(msg,test?'נשלחה בדיקה למייל שלך. בדקי גם בספאם.':(aud==='members'?'נשלח ל-'+d.sent+' חברות קהילה.':'נשלח ל-'+d.sent+' מנויים.'),'ok'); return; }
   if(d&&typeof d.sent==='number'){ say(msg,'נשלח ל-'+d.sent+', נכשל ב-'+d.failed+'. פירוט: '+d.error,'error'); return; }
   const why={missing_secrets:'השירות עוד לא הוגדר (חסר מפתח Brevo או כתובת שולחת).',not_admin:'רק מנהלת יכולה לשלוח.',not_signed_in:'צריך להתחבר מחדש.',net:'הפונקציה לא נמצאה. בדקי שהיא הועלתה ל-Supabase.'};
   say(msg,why[code]||('השליחה נכשלה: '+code),'error'); console.error(r.error,d);
 }
 $('#mTest').addEventListener('click',e=>sendMail(true,e.currentTarget));
+$('#mAud').addEventListener('change',()=>{ $('#mSend').textContent=$('#mAud').value==='members'?'שליחה לחברות הקהילה':'שליחה לכל המנויים'; });
 $('#mSend').addEventListener('click',e=>sendMail(false,e.currentTarget));
 async function copyText(t,ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ prompt('העתיקו:',t); } }
 $('#copyEmails').addEventListener('click',()=>{ if(!subs.length){ toast('אין מנויים'); return; } copyText(subs.join(', '),'הכתובות הועתקו ('+subs.length+')'); });
@@ -4343,7 +4355,7 @@ $('#abSave').addEventListener('click',async()=>{
 $('#abView').addEventListener('click',()=>{ location.hash='#/about'; });
 
 /* --- קהילה סגורה --- */
-let cmTimer=null, cmSig='';
+let cmTimer=null, cmSig='', cmApproved=0;
 async function loadCommunity(){
   if(!user) return;
   const [s,m]=await Promise.all([sb.from('community_settings').select('*').eq('id',1).maybeSingle(), sb.from('community_members').select('*').eq('user_id',user.id).maybeSingle()]);
@@ -4450,7 +4462,7 @@ async function loadAdminComm(){
   const [s,qs,cs,ms,us]=await Promise.all([sb.from('community_settings').select('*').eq('id',1).maybeSingle(), sb.from('community_questions').select('*').order('sort_order',{ascending:true}), sb.from('invite_codes').select('*').order('created_at',{ascending:false}), sb.rpc('admin_community'), sb.rpc('admin_users')]);
   root.textContent='';
   if(s.error||!s.data){ root.appendChild(mk('div','card')).appendChild(mk('p','muted','כדי להפעיל את הקהילה צריך קודם להריץ את קובץ ה-SQL של הקהילה (supabase-update-community.sql) ב-Supabase.')); console.error(s.error); return; }
-  const S=s.data; const members=ms.data||[]; const pend=members.filter(m=>m.status==='pending');
+  const S=s.data; const members=ms.data||[]; cmApproved=members.filter(m=>m.status==='approved').length; const pend=members.filter(m=>m.status==='pending');
   const bt=document.querySelector('#adminView [data-tab="tabComm"]'); if(bt) bt.textContent='קהילה'+(pend.length?' ('+pend.length+')':'');
   /* הגדרות */
   { const c=mk('div','card'); c.appendChild(mk('h3','sub','הגדרות הקהילה')).style.marginTop='0';
@@ -4539,7 +4551,7 @@ const TOUR_STEPS=[
   {sel:'#navAdmin',t:'ניהול האתר',p:'הכפתור הזה מופיע רק למנהלת. בהמשך הסיור נעבור על כל לשוניות הניהול.',admin:true,pre:toHome},
   {sel:'#upBtn',t:'שליחת קטע משלך ✍️',p:'לחיצה על הכפתור פותחת את טופס שליחת קטע. בהמשך נראה אותו מקרוב.',pre:toHome},
   {sel:'#bellBtn',t:'התראות 🔔',p:'מספר אדום על הפעמון אומר שיש חדש: לבבות או תגובות על קטעים שלך, תשובה מניהול האתר בצ\'אט, או קטע חדש מסופרת שאת עוקבת אחריה. לחיצה על שורה בהתראות מובילה ישר למקום.',pre:toHome},
-  {sel:'#avBtn',t:'התפריט שלי',p:'כאן: האיזור האישי, דף הסופרת שלך, אודות האתר, סיור באתר (כדי לראות אותו שוב), מצב כהה לקריאה נוחה בערב, והתנתקות.',pre:toHome,open:'#avMenu',target:'#avMenu'},
+  {sel:'#avBtn',t:'התפריט שלי',p:'כאן: האיזור האישי, דף הסופרת שלך, אודות האתר, הקהילה (כשהיא פתוחה), סיור באתר (כדי לראות אותו שוב), מצב כהה לקריאה נוחה בערב, והתנתקות.',pre:toHome,open:'#avMenu',target:'#avMenu'},
   {sel:'#chatFab',t:'צ\'אט עם ניהול האתר 💬',p:'שאלה, בעיה או רעיון? אפשר לכתוב לנו כאן ישירות, ונענה בתוך האתר. כשיש תשובה חדשה מופיע מספר אדום על העיגול.',pre:toHome},
   {sel:'#cvSort',t:'דף קטגוריה',p:'בדף של קטגוריה רואים את הקטעים שלה ואפשר לבחור סדר: חדשים או ישנים קודם. בקטגוריה ראשית שיש לה תתי-קטגוריות, מוצגים בראש הדף כרטיסי התתי-קטגוריות, והקטעים האחרונים מכולן (אפשר ללחוץ "הצגת עוד").',pre:async()=>{ const c=await tourFindCat(); if(!c) return; navTo('#/c/'+c.id); await wait(900); },needs:'#cvSort'},
   {sel:'#rMeta',t:'קריאת קטע',p:'בראש הקטע רואים את הכותרת, שם הכותבת ותאריך. שם הכותבת הוא קישור לדף שלה. בצד אפשר לראות זמן קריאה, והקטגוריה מסומנת כתגית.',pre:async()=>{ const p=await tourFindPiece(); if(!p) return; navTo('#/w/'+p.id); await wait(900); },needs:'#rMeta'},
@@ -4553,17 +4565,20 @@ const TOUR_STEPS=[
   {sel:hOf('הקטעים ששמרתי'),t:'הקטעים ששמרתי',p:'קטעים ששמרת בכפתור "שמירה באיזור האישי" שבתחתית הקטע, כדי שיהיה קל לחזור אליהם.',pre:toMe},
   {sel:'#subSec',t:'שליחת קטע לפרסום',p:'הטופס שמתחת: כותרת וטקסט, בחירת קטגוריה ראשית ואז קטגוריה משנית, "שליחה בתור" (אני או אחד הכינויים שלי), ושדה "לשלוח למנהלת רק בתאריך ושעה" כדי לתזמן. "שליחה לאישור" שולחת למנהלת, ו"שמירה כטיוטה" שומרת רק אצלך, כדי להמשיך מאוחר יותר. כל קטע מתפרסם רק אחרי אישור.',pre:toMe},
   {sel:'#abTitle',t:'אודות האתר',p:'כאן מסופר על האתר. אפשר להגיע אליו גם מהתפריט הראשי, מהתפריט של העיגול העליון ומתחתית דף הבית.',pre:async()=>{ navTo('#/about'); await wait(700); },needs:'#abTitle'},
+  {sel:'#navComm',t:'הקהילה 🌟',p:'כשהקהילה הסגורה פתוחה אפשר להצטרף אליה כאן: בבקשה (לפעמים עם כמה שאלות) שמנהלת האתר מאשרת, או בקוד הזמנה. חברות מקבלות קטגוריות סגורות, צ\'אט קבוצתי פרטי והטבות לכותבות. קטגוריה סגורה מסומנת ב-🔒.',pre:toHome,needs:'#navComm:not([hidden])'},
+  {sel:'#cmTitle',t:'דף הקהילה',p:'לפני ההצטרפות רואים כאן מה הקהילה נותנת, והצטרפות בקוד או בבקשה. אחרי שמתקבלים רואים את הודעת הברוכות הבאות, ההטבות והקבוצה הפרטית שבה כותבים הודעות לכל החברות.',pre:async()=>{ navTo('#/community'); await wait(800); },needs:'#cmTitle'},
   /* מנהלת בלבד */
   {sel:tabOf('tabPend'),t:'ניהול: ממתינים לאישור',p:'כל קטע שנשלח מגיע לכאן. אפשר לאשר מיד, לאשר ולתזמן לפרסום בתאריך ושעה, לדחות, או לדחות עם הערה שהכותבת תראה ותוכל לתקן ולשלוח שוב. קטע שמשתמשת תזמנה לשליחה עתידית יופיע כאן רק כשיגיע המועד.',admin:true,pre:toAdmin('tabPend')},
   {sel:tabOf('tabAll'),t:'ניהול: כל הקטעים',p:'כל הקטעים באתר, עם סטטיסטיקה: כמה מפורסמים, מתוזמנים, ממתינים ונדחו. לכל קטע אפשר לערוך, למחוק, להסתיר, להגדיר כציטוט שמופיע בראש דף הבית ("ציטוט לבית"), ולשנות את מועד הפרסום.',admin:true,pre:toAdmin('tabAll')},
   {sel:tabOf('tabNew'),t:'ניהול: הוספת קטע',p:'כאן את כותבת וממפרסמת קטע בעצמך: בחירת קטגוריה ראשית ומשנית, "פרסום בתור" (השם שלך או אחד הכינויים שלך, בלי הגבלה), ותזמון פרסום לתאריך ושעה.',admin:true,pre:toAdmin('tabNew')},
-  {sel:tabOf('tabCats'),t:'ניהול: קטגוריות',p:'יצירה ועריכה של קטגוריות: קטגוריה ראשית או תת-קטגוריה ("בתוך"), אפשר לתת שמות זהים בקטגוריות שונות, צבע לכל קטגוריה מגלגל צבעים מלא, ושינוי שם, תיאור וסדר. קטגוריה פרטית של כותבת מסומנת 🔒.',admin:true,pre:toAdmin('tabCats')},
+  {sel:tabOf('tabCats'),t:'ניהול: קטגוריות',p:'יצירה ועריכה של קטגוריות: קטגוריה ראשית או תת-קטגוריה ("בתוך"), אפשר לתת שמות זהים בקטגוריות שונות, צבע לכל קטגוריה מגלגל צבעים מלא, ושינוי שם, תיאור וסדר. קטגוריה פרטית של כותבת מסומנת 🔒. לכל קטגוריה אפשר לבחור אייקון (🙂 אייקון: אימוג\'ים, דגלים ואייקונים של האתר, עם חיפוש בעברית), ואפשר לסגור אותה לחברות הקהילה בלבד (🔒 לחברות בלבד).',admin:true,pre:toAdmin('tabCats')},
   {sel:tabOf('tabPens'),t:'ניהול: כינויים',p:'כל הכינויים באתר ושל מי הם (רק את רואה את זה). את יכולה ליצור כינויים בלי הגבלה, ולערוך ולמחוק. אי אפשר למחוק כינוי שיש לו קטעים.',admin:true,pre:toAdmin('tabPens')},
   {sel:tabOf('tabReqs'),t:'ניהול: בקשות לפינה',p:'בקשות של כותבות לבלוג, סיפור בהמשכים או פינה. באישור נפתחת קטגוריה פרטית ששייכת לכותבת, ואפשר לשנות לפני כן את השם והתיאור. אפשר גם לדחות עם הערה.',admin:true,pre:toAdmin('tabReqs')},
   {sel:tabOf('tabChats'),t:'ניהול: צ\'אטים',p:'השיחות עם משתמשות. שיחה חדשה מסומנת באדום, ואת עונה בתוך האתר והמשתמשת רואה את התשובה בצ\'אט שלה.',admin:true,pre:toAdmin('tabChats')},
   {sel:tabOf('tabAnn'),t:'ניהול: הודעות באתר',p:'הודעות שמופיעות לכולן: באנר עם איקס שאפשר לסגור, או מידע קבוע בתוך הדף. בוחרים באילו דפים להציג, ואפשר להסתיר, להציג מחדש, לערוך ולמחוק. כאן גם שולחים התראה במייל למנויות.',admin:true,pre:toAdmin('tabAnn')},
   {sel:tabOf('tabAbout'),t:'ניהול: עריכת אודות',p:'עורך עם כלי עיצוב לדף "אודות האתר": כותרות, גדלים, צבעים, מירכוז, רשימות וקישורים, וגם יישור לכותרת.',admin:true,pre:toAdmin('tabAbout')},
-  {sel:tabOf('tabComm'),t:'ניהול: קהילה סגורה',p:'כאן מגדירים את הקהילה: מי יכולה להצטרף (בקשה עם שאלון שאני מאשרת, קוד הזמנה, או הוספה ידנית), מה כתוב לחברות, קודי הזמנה, וצ\'אט הקבוצה. קטגוריות סגורות מסמנים בלשונית קטגוריות עם הכפתור 🔒.',admin:true},
+  {sel:tabOf('tabComm'),t:'ניהול: קהילה סגורה',p:'כאן מגדירים את הקהילה: הפעלה וכיבוי, שם וטקסטים לחברות, בקשות הצטרפות שאת מאשרת או דוחה (עם תשובות השאלון), רשימת החברות והוספה ידנית, קודי הזמנה (עם הגבלת שימושים ותאריך), ושאלון הצטרפות שאת כותבת. הצ\'אט של הקבוצה נמצא בדף הקהילה.',admin:true,pre:toAdmin('tabComm')},
+  {sel:'#mailCard',t:'ניהול: מיילים למנויות',p:'שליחת מייל על קטע חדש או הודעה כללית. בוחרים למי לשלוח: לכל המנויות לעדכונים, או רק לחברות הקהילה. אפשר קודם לשלוח בדיקה רק אלייך.',admin:true,pre:toAdmin('tabUsers'),needs:'#mailCard'},
   {sel:tabOf('tabAuthors'),t:'ניהול: סופרות ועוקבות',p:'כל הסופרות והכינויים, כמה קטעים וכמה עוקבות לכל אחת, ובלחיצה "מי עוקבת" רואים שמות ותאריכים. "לדף הסופרת" פותח את הדף שלה, ואם יש לה כינויים, בוחרים לאיזה דף להיכנס.',admin:true,pre:toAdmin('tabAuthors')},
   {sel:tabOf('tabUsers'),t:'ניהול: משתמשים',p:'רשימת כל המשתמשות, סימון מי מנהלת, ומי מאחורי כל כינוי. מכאן גם נכנסים לדף הסופרת של כל אחת.',admin:true,pre:toAdmin('tabUsers')},
   {t:'הכול מוכן! 🎉',p:'מומלץ להתחיל בקריאה, לסמן לב לקטע שאהבת, ואולי גם לשלוח קטע משלך. אפשר לראות את הסיור שוב בכל זמן מהתפריט של העיגול העליון ← "סיור באתר".',pre:async()=>{ await toHome(); }}
